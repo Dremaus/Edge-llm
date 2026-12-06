@@ -28,7 +28,8 @@ def test_token_roundtrip_and_hash_only_on_disk(tmp_path):
     raw = path.read_text()
     assert secret not in raw  # na dysku tylko skrót
     assert json.loads(raw)["tokens"][0]["sha256"] == record.sha256
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    if os.name == "posix":
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
 
 
 def test_wrong_and_malformed_tokens_rejected():
@@ -51,6 +52,7 @@ def test_revoke_takes_effect_for_running_server(tmp_path):
     assert server_view.verify(secret) is None
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Uprawnienia POSIX nie mapują się na Windows")
 def test_refuses_world_readable_tokens_file(tmp_path):
     path = tmp_path / "tokens.json"
     path.write_text('{"tokens": []}')

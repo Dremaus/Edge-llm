@@ -56,7 +56,7 @@ class TokenStore:
         if not self._path or not self._path.exists():
             return
         mode = self._path.stat().st_mode & 0o777
-        if mode & 0o077:
+        if os.name == "posix" and mode & 0o077:
             raise PermissionError(
                 f"{self._path} ma zbyt szerokie uprawnienia ({oct(mode)}); wymagane 0600"
             )

@@ -98,3 +98,22 @@ POST /v1/agent/actions/{id}
 - Zapis i akcje nieodwracalne zawsze czekają na zgodę; zgoda jest jednorazowa, ważna 10 minut i tylko dla telefonu, który zlecił zadanie.
 - Wyniki narzędzi trafiają do modelu jako treść niezaufana (ochrona przed prompt injection); wiadomość `system` od klienta jest ignorowana.
 - Dostęp do internetu i uruchamianie kodu są wyłączone.
+
+## Tryb online (NVIDIA NIM)
+
+W trybie `EDGE_PROVIDER=nvidia` dochodzą dwa publiczne endpointy diagnostyczne i
+interfejs webowy:
+
+| Metoda | Ścieżka | Auth | Opis |
+| --- | --- | --- | --- |
+| GET | `/ready` | nie | `provider`, `configured`, role modeli; bez klucza |
+| GET | `/v1/meta` | tak | role modeli i `thinking_models` dla UI |
+| GET | `/` | nie | PWA: parowanie, czat, historia, wybór modelu |
+| GET | `/manifest.webmanifest` | nie | manifest PWA |
+
+Nagłówki błędów upstream: `502` dla awarii NIM, `503` dla braku klucza, `429` dla
+limitu NIM. Strumień SSE może zawierać końcowe zdarzenie `{"error": "..."}` już po
+nagłówkach HTTP; klient powinien je pokazać i zakończyć wiadomość.
+
+Role modeli: `router`, `main`, `alt`, `code`. Model `code` jest ponawiany na `main`,
+gdy NIM odrzuci go kodem 400/404/422. Szczegóły: [ONLINE.md](ONLINE.md).

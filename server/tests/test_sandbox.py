@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from app.agent import sandbox
@@ -15,6 +17,7 @@ def make(tmp_path, runner):
     return reg["run_python"][2]
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Ścieżki kontenera są POSIX-owe")
 def test_run_python_builds_locked_command_and_cleans_up(tmp_path):
     seen = {}
 
@@ -34,6 +37,7 @@ def test_run_python_builds_locked_command_and_cleans_up(tmp_path):
     assert not Path(seen["dir"]).exists()  # katalog usunięty po uruchomieniu
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Ścieżki kontenera są POSIX-owe")
 def test_run_python_output_and_errors(tmp_path):
     assert "Kod wyjścia 1" in make(tmp_path, lambda c: (1, "Traceback"))({"code": "1/0"}, "d")
     assert "limit czasu" in make(tmp_path, lambda c: (124, ""))({"code": "while 1: pass"}, "d")

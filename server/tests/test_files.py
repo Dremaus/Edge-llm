@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import os
 import zipfile
 
 import pytest
@@ -30,9 +31,10 @@ def test_save_unique_isolated_and_symlink_refused(tmp_path):
     with pytest.raises(FileError):
         fs.path("b", "n.txt")
     d = fs._dir("a")
-    (d / "link.txt").symlink_to("/etc/hostname")
-    with pytest.raises(FileError):
-        fs.path("a", "link.txt")
+    if os.name != "nt":
+        (d / "link.txt").symlink_to("/etc/hostname")
+        with pytest.raises(FileError):
+            fs.path("a", "link.txt")
 
 
 def test_limits(tmp_path):
@@ -47,7 +49,7 @@ def test_read_csv_and_merge(env):
     fs.save("a", "b.csv", "miasto,wiek\nGdańsk,30\n".encode())
     out = t["merge_csv"]({"names": ["a.csv", "b.csv"], "output": "all.csv"}, "a")
     assert "2 wierszy" in out
-    merged = fs.path("a", "all.csv").read_text()
+    merged = fs.path("a", "all.csv").read_bytes().decode("utf-8")
     assert merged.splitlines()[0] == "imię,miasto,wiek,źródło"
     assert "Ania,Kraków,,a.csv" in merged and ",Gdańsk,30,b.csv" in merged
     assert "Kraków" in t["read_file"]({"name": "a.csv"}, "a")

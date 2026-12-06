@@ -19,6 +19,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from .agent import sandbox
 from .agent.builtin import SPECS, build_registry
@@ -26,8 +27,10 @@ from .agent.policy import PolicyConfig, ToolPolicy
 from .agent.runner import AgentRunner
 from .files import FileError, FileStore
 from .config import SYSTEM_PROMPTS, Settings, get_settings
+from .fallback import ModelFallback
 from .thinking import apply_thinking
 from .llm import LLMClient, OllamaClient
+from .nvidia import NvidiaClient, NvidiaError
 from .router import ModelRouter
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
@@ -42,12 +45,18 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("edge.api")
 
 AUTO_MODEL = "auto"
+API_CSP = "default-src 'none'; frame-ancestors 'none'"
+UI_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; connect-src 'self'; font-src 'self'; "
+    "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+)
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
-    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": API_CSP,
     "Strict-Transport-Security": "max-age=31536000",
 }
 
@@ -61,7 +70,19 @@ def create_app(
     stt: Transcriber | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
-    llm = llm or OllamaClient(settings.ollama_url, settings.request_timeout_s)
+    if llm is None:
+        if settings.provider == "nvidia":
+            primary = NvidiaClient(
+                settings.nvidia_base_url,
+                settings.nvidia_api_key,
+                settings.request_timeout_s,
+            )
+            llm = ModelFallback(
+                primary,
+                {settings.code_model: settings.main_model} if settings.code_model_enabled else {},
+            )
+        else:
+            llm = OllamaClient(settings.ollama_url, settings.request_timeout_s)
     tokens = tokens if tokens is not None else TokenStore(settings.tokens_file)
     pairing = pairing if pairing is not None else PairingManager(tokens, settings.pairing_file)
     store = store if store is not None else Storage(settings.db_file, settings.language)
@@ -106,7 +127,10 @@ def create_app(
         elif request.method in ("POST", "PUT", "PATCH"):
             return JSONResponse({"error": "Wymagany nagłówek Content-Length"}, 411, headers=SECURITY_HEADERS)
         response = await call_next(request)
+        is_api = request.url.path.startswith("/v1/") or request.url.path in ("/health", "/ready")
         for key, value in SECURITY_HEADERS.items():
+            if key == "Content-Security-Policy" and not is_api:
+                value = UI_CSP
             response.headers.setdefault(key, value)
         return response
 
@@ -128,6 +152,14 @@ def create_app(
             raise HTTPException(429, "Zbyt wiele zapytań. Zwolnij.")
         return device
 
+    @app.exception_handler(NvidiaError)
+    async def nvidia_failure(request: Request, exc: NvidiaError):
+        status = 429 if exc.status_code == 429 else 503 if exc.status_code == 503 else 502
+        log.warning("nvidia error status=%s on %s", exc.status_code, request.url.path)
+        return JSONResponse(
+            {"error": str(exc), "code": "upstream"}, status, headers=SECURITY_HEADERS
+        )
+
     @app.exception_handler(Exception)
     async def unhandled(request: Request, exc: Exception):
         # Bez szczegółów wewnętrznych w odpowiedzi.
@@ -137,6 +169,24 @@ def create_app(
     @app.get("/health")
     async def health() -> dict[str, Any]:
         return {"status": "ok"}
+
+    @app.get("/ready")
+    async def ready() -> dict[str, Any]:
+        """Diagnostyka bez sekretów: tryb, skonfigurowanie klucza i role modeli."""
+        configured = settings.provider != "nvidia" or bool(settings.nvidia_api_key)
+        models = {
+            "router": settings.router_model,
+            "main": settings.main_model,
+            "alt": settings.alt_model,
+        }
+        if settings.code_model_enabled:
+            models["code"] = settings.code_model
+        return {
+            "status": "ok" if configured else "degraded",
+            "provider": settings.provider,
+            "configured": configured,
+            "models": models,
+        }
 
     @app.post("/v1/pair")
     async def pair(request: Request) -> dict[str, Any]:
@@ -167,6 +217,22 @@ def create_app(
     async def models(device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
         ids = [AUTO_MODEL, *sorted(settings.allowed_models)]
         return {"object": "list", "data": [{"id": i, "object": "model"} for i in ids]}
+
+    @app.get("/v1/meta")
+    async def meta(device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
+        """Role modeli dla interfejsu. Bez kluczy i bez adresów wewnętrznych."""
+        return {
+            "provider": settings.provider,
+            "models": {
+                "auto": AUTO_MODEL,
+                "router": settings.router_model,
+                "main": settings.main_model,
+                "alt": settings.alt_model,
+                "code": settings.code_model if settings.code_model_enabled else None,
+            },
+            "code_model_enabled": settings.code_model_enabled,
+            "thinking_models": list(settings.thinking_models),
+        }
 
     @app.post("/v1/chat/completions")
     async def chat_completions(request: Request, device: DeviceToken = Depends(require_device)):
@@ -216,11 +282,22 @@ def create_app(
             if conv_id and text:
                 store.add_message(device.id, conv_id, "assistant", text, model=model)
 
+        async def guarded_stream(source: Any) -> Any:
+            """Po nagłówkach SSE nie zmienimy statusu, więc błąd wysyłamy jako zdarzenie."""
+            try:
+                async for chunk in tee_stream(source, save_reply):
+                    yield chunk
+            except NvidiaError as exc:
+                log.warning("nvidia stream error device=%s status=%s", device.id, exc.status_code)
+                yield f"data: {json.dumps({'error': str(exc)})}\n\n".encode()
+                yield b"data: [DONE]\n\n"
+
         if body.get("stream") is True:
+            stream_headers = {**headers, "X-Accel-Buffering": "no", "Cache-Control": "no-cache, no-transform"}
             return StreamingResponse(
-                tee_stream(llm.stream(model, messages, **params), save_reply),
+                guarded_stream(llm.stream(model, messages, **params)),
                 media_type="text/event-stream",
-                headers=headers,
+                headers=stream_headers,
             )
 
         content = await llm.complete(model, messages, **params)
@@ -404,6 +481,12 @@ def create_app(
         if not file_store.delete(device.id, name):
             raise HTTPException(404, "Nie znaleziono pliku")
         return {"deleted": name}
+
+    # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
+    # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.
+    web_dir = Path(__file__).parent / "web"
+    if web_dir.is_dir():
+        app.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")
 
     return app
 

@@ -1,6 +1,13 @@
 # edge-llm
 
-Prywatny asystent AI działający w całości na małym urządzeniu w domu lub firmie, z dostępem z aplikacji na smartfonie — także spoza sieci lokalnej. Dane nie opuszczają urządzenia.
+Asystent AI w dwóch trybach:
+
+- **lokalny** — Ollama na małym urządzeniu; dane nie opuszczają domu ani firmy,
+- **online** — NVIDIA NIM przez API zgodne z OpenAI; szybciej i mocniej, ale treść
+  rozmowy jest wysyłana do dostawcy modeli.
+
+Oba tryby mają ten sam router, tokeny per urządzenie, historię i strumieniowanie SSE.
+Tryb online uruchamia się jednym skryptem: [docs/ONLINE.md](docs/ONLINE.md).
 
 Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jest w dokumencie projektowym: https://claude.ai/artifact/WgErVzXtiF86DtRptPqoMX
 
@@ -8,13 +15,26 @@ Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jes
 
 | Katalog | Zawartość |
 | --- | --- |
-| `server/` | Serwer API (FastAPI) z orkiestratorem LangGraph: router modeli, API zgodne z OpenAI, strumieniowanie SSE, uwierzytelnianie |
+| `server/` | Serwer API (FastAPI) z orkiestratorem LangGraph: router modeli, API zgodne z OpenAI, strumieniowanie SSE, uwierzytelnianie, interfejs webowy |
+| `server/app/web/` | Ciemny interfejs PWA: parowanie, czat, historia, wybór modelu |
+| `mobile/android-native/` | Natywny wrapper APK (Java + WebView) dla trybu online |
+| `mobile/app/` | Starszy klient Flutter: kreator, parowanie QR, czat, pliki, głos |
 | `device/` | Instalacja urządzenia: skrypt instalacyjny, katalog modeli z Hugging Face, usługa systemd |
-| `mobile/` | Aplikacja na Androida i iOS (Flutter): kreator, parowanie QR, czat |
-| `docs/` | API (`api.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
+| `docs/` | API (`api.md`), online (`ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
 | `eval/`, `tools/` | Zestaw 100 pytań PL/EN i benchmark na tydzień testów |
 
-## Założenia (stan na 31.10.2026)
+## Tryby pracy
+
+| | Lokalny | Online |
+| --- | --- | --- |
+| Model | Ollama, GGUF | NVIDIA NIM |
+| Prywatność | dane zostają na urządzeniu | treść trafia do NVIDIA |
+| Sprzęt | mini PC / laptop | dowolny serwer z HTTPS |
+| Start | `device/install.sh` | `server/run-online.ps1 -Tunnel` |
+| Klient | Flutter / API | PWA + APK WebView |
+| Router | Qwen 0.8B | Nemotron Bolt E4B |
+
+## Założenia lokalne (stan na 31.10.2026)
 
 - **Modele:** gotowe, otwarte wagi z Hugging Face w formacie GGUF, uruchamiane przez Ollamę.
   - Model główny: Qwen3.5-4B (polski i angielski, obrazy).
@@ -25,7 +45,19 @@ Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jes
 - **Zdalny dostęp:** Tailscale na start, później własny serwer przekaźnikowy.
 - **Sprzęt:** mini PC z AMD Ryzen AI (zalecane 32 GB DDR5 w dwóch modułach), Ubuntu 24.04, Ollama na zintegrowanym Radeonie przez Vulkan. Szczegóły: [docs/hardware.md](docs/hardware.md).
 
-## Szybki start (serwer, tryb deweloperski)
+## Szybki start online (NVIDIA NIM)
+
+```powershell
+cd server
+$env:NVIDIA_API_KEY = (Get-Content "$env:USERPROFILE\API nvidia.txt" -Raw).Trim()
+.\run-online.ps1 -Port 8088 -Tunnel
+```
+
+Serwer wystawia się pod `https://gabaryt.taildc8d03.ts.net/edge/`. APK jest w
+`mobile/android-native/app/build/outputs/apk/release/`. Pełna instrukcja:
+[docs/ONLINE.md](docs/ONLINE.md).
+
+## Szybki start lokalny (serwer, tryb deweloperski)
 
 Wymagania: Python 3.10+, działająca Ollama (`http://localhost:11434`).
 
@@ -63,7 +95,12 @@ Skrypt instaluje Ollamę, pobiera modele z `device/models.yaml` i uruchamia serw
 
 ## Bezpieczeństwo
 
-Urządzenie nie ma żadnych portów dostępnych z internetu ani z sieci lokalnej: serwer i Ollama nasłuchują tylko na `127.0.0.1`, a telefon łączy się przez szyfrowany tunel Tailscale. Każdy telefon ma własny, unieważnialny token. Model zagrożeń i pełna lista zabezpieczeń: [docs/security.md](docs/security.md). Zgłaszanie podatności: [SECURITY.md](SECURITY.md).
+W trybie lokalnym urządzenie nie ma portów dostępnych z internetu: serwer i Ollama
+nasłuchują tylko na `127.0.0.1`, a telefon łączy się przez szyfrowany tunel Tailscale.
+W trybie online publiczny jest wyłącznie interfejs FastAPI, nadal bez bezpośredniego
+portu do modeli. Każdy telefon ma własny, unieważnialny token; klucz NVIDIA zostaje
+na serwerze. Model zagrożeń i pełna lista zabezpieczeń: [docs/security.md](docs/security.md).
+Zgłaszanie podatności: [SECURITY.md](SECURITY.md).
 
 ## Licencja
 

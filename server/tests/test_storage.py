@@ -20,7 +20,8 @@ def test_onboarding_update_persists(tmp_path):
     Storage(path).update_settings({"language": "pl", "chat_model": "bielik", "onboarding_done": True})
     again = Storage(path).get_settings()
     assert again.chat_model == "bielik" and again.onboarding_done
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    if os.name == "posix":
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
 
 
 @pytest.mark.parametrize(

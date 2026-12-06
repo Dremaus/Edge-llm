@@ -1,0 +1,929 @@
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+const TOKEN_KEY = "edge.token";
+const DEVICE_KEY = "edge.device";
+const MODEL_KEY = "edge.model";
+
+function baseUrl() {
+  const path = location.pathname;
+  if (path.endsWith("/")) return new URL("./", location.origin + path);
+  if (path.endsWith(".html")) return new URL("./", location.origin + path);
+  return new URL(path + "/", location.origin);
+}
+
+const BASE = baseUrl();
+
+const MODEL_LABELS = {
+  "nvidia/nemotron-3-ultra-550b-a55b": "Ultra 550B",
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": "Super VL 120B",
+  "nvidia/nemotron-3.5-bolt-e4b": "Bolt E4B",
+  "bigcode/starcoder2-15b": "StarCoder2 15B",
+  "nvidia/nemotron-3.5-lightning-30b-a3b": "Lightning 30B",
+  "qwen3.5:4b": "Qwen 3.5 4B",
+  "qwen3.5:0.8b": "Qwen 3.5 0.8B",
+};
+
+const state = {
+  token: localStorage.getItem(TOKEN_KEY) || "",
+  deviceId: localStorage.getItem(DEVICE_KEY) || "",
+  meta: null,
+  settings: null,
+  conversations: [],
+  messages: [],
+  currentId: null,
+  currentTitle: "Nowa rozmowa",
+  streaming: false,
+  controller: null,
+  renderQueued: false,
+};
+
+const els = {
+  pairing: $("#pairing"),
+  app: $("#app"),
+  sidebar: $("#sidebar"),
+  scrim: $("#scrim"),
+  messages: $("#messages"),
+  welcome: $("#welcome"),
+  chatTitle: $("#chat-title"),
+  model: $("#model-select"),
+  statusDot: $("#status-dot"),
+  statusText: $("#status-text"),
+  provider: $("#provider-label"),
+  conversations: $("#conversations"),
+  input: $("#input"),
+  form: $("#chat-form"),
+  send: $("#send"),
+  stop: $("#stop"),
+  toast: $("#toast"),
+  settings: $("#settings"),
+};
+
+/* ---------- small helpers ---------- */
+
+function toast(message, kind = "") {
+  els.toast.textContent = message;
+  els.toast.className = `toast show ${kind}`.trim();
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => {
+    els.toast.className = "toast";
+  }, 4200);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value, location.origin);
+    return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function modelLabel(id) {
+  if (!id || id === "auto") return "Auto";
+  return MODEL_LABELS[id] || id.split("/").pop().replaceAll("-", " ");
+}
+
+function shortModel(id) {
+  return modelLabel(id).replace(/\s+\d+B$/, "");
+}
+
+function formatDate(epoch) {
+  if (!epoch) return "";
+  return new Intl.DateTimeFormat("pl", { day: "numeric", month: "short" }).format(new Date(epoch * 1000));
+}
+
+/* ---------- markdown (safe, bez zewnętrznych bibliotek) ---------- */
+
+function renderMarkdown(text) {
+  let source = escapeHtml(text || "");
+  const blocks = [];
+  const inline = [];
+
+  source = source.replace(/```([\w+#.-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const cls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
+    blocks.push(`<pre><code${cls}>${code.replace(/\n$/, "")}</code></pre>`);
+    return `\u0000B${blocks.length - 1}\u0000`;
+  });
+
+  source = source.replace(/`([^`\n]+)`/g, (_, code) => {
+    inline.push(`<code>${code}</code>`);
+    return `\u0000I${inline.length - 1}\u0000`;
+  });
+
+  source = source.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  source = source.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+  source = source.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
+    const url = safeUrl(href);
+    return url ? `<a href="${escapeHtml(url)}" rel="noopener noreferrer" target="_blank">${label}</a>` : label;
+  });
+
+  const lines = source.split("\n");
+  let html = "";
+  let list = null;
+  let paragraph = [];
+
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    html += `<p>${paragraph.join("<br>")}</p>`;
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (!list) return;
+    html += `</${list}>`;
+    list = null;
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    const bullet = trimmed.match(/^[-*]\s+(.+)$/);
+    const numbered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+    if (!trimmed) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    if (heading) {
+      flushParagraph();
+      flushList();
+      const level = Math.min(3, heading[1].length);
+      html += `<h${level}>${heading[2]}</h${level}>`;
+      continue;
+    }
+    if (bullet || numbered) {
+      flushParagraph();
+      const kind = bullet ? "ul" : "ol";
+      if (list !== kind) {
+        flushList();
+        list = kind;
+        html += `<${kind}>`;
+      }
+      html += `<li>${(bullet || numbered)[1]}</li>`;
+      continue;
+    }
+    if (list) {
+      // dalsza linia tego samego punktu
+      html = html.replace(/<\/li>$/, `<br>${trimmed}</li>`);
+      continue;
+    }
+    paragraph.push(trimmed);
+  }
+  flushParagraph();
+  flushList();
+
+  html = html
+    .replace(/\u0000B(\d+)\u0000/g, (_, index) => blocks[Number(index)])
+    .replace(/\u0000I(\d+)\u0000/g, (_, index) => inline[Number(index)]);
+  return html || "<p></p>";
+}
+
+/* ---------- API ---------- */
+
+async function api(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+  let body;
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(options.body);
+  }
+  const response = await fetch(new URL(path, BASE), {
+    method: options.method || "GET",
+    headers,
+    body,
+    signal: options.signal,
+    cache: "no-store",
+  });
+  if (response.status === 401) {
+    signOut(true);
+    throw new Error("Sesja wygasła. Połącz urządzenie ponownie.");
+  }
+  if (!response.ok) {
+    let message = `Błąd ${response.status}`;
+    try {
+      const data = await response.json();
+      message = data.error || data.detail || message;
+    } catch {
+      // odpowiedź nie jest JSON-em
+    }
+    throw new Error(message);
+  }
+  return response;
+}
+
+/* ---------- pairing / session ---------- */
+
+function showPairing() {
+  els.pairing.hidden = false;
+  els.app.hidden = true;
+  els.pairing.querySelector("input")?.focus();
+}
+
+function showApp() {
+  els.pairing.hidden = true;
+  els.app.hidden = false;
+}
+
+async function signOut(expired = false) {
+  if (state.token && !expired) {
+    try {
+      await api("v1/devices/me", { method: "DELETE" });
+    } catch {
+      // token mógł już wygasnąć
+    }
+  }
+  state.token = "";
+  state.deviceId = "";
+  state.meta = null;
+  state.settings = null;
+  state.conversations = [];
+  state.messages = [];
+  state.currentId = null;
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(DEVICE_KEY);
+  showPairing();
+  if (expired) toast("Token wygasł. Połącz urządzenie ponownie.", "error");
+}
+
+async function useToken(token, deviceId = "") {
+  state.token = token.trim();
+  state.deviceId = deviceId;
+  localStorage.setItem(TOKEN_KEY, state.token);
+  if (deviceId) localStorage.setItem(DEVICE_KEY, deviceId);
+  await bootstrap();
+}
+
+async function bootstrap() {
+  showApp();
+  setConnection("loading", "Łączenie…");
+  try {
+    const [metaResponse, settingsResponse, readyResponse] = await Promise.all([
+      api("v1/meta"),
+      api("v1/settings"),
+      fetch(new URL("ready", BASE), { cache: "no-store" }),
+    ]);
+    state.meta = await metaResponse.json();
+    state.settings = await settingsResponse.json();
+    const ready = await readyResponse.json();
+    applyReady(ready);
+    buildModelOptions();
+    await loadConversations();
+    await openConversation(null);
+    if (!state.token) showPairing();
+  } catch (error) {
+    setConnection("error", "Brak połączenia");
+    if (state.token) {
+      showPairing();
+      const box = $("#pair-error");
+      box.hidden = false;
+      box.textContent = error.message;
+    }
+  }
+}
+
+function applyReady(ready) {
+  if (ready.status === "ok" && ready.configured !== false) {
+    setConnection("ok", "Online");
+  } else {
+    setConnection("error", "Klucz API nieaktywny");
+  }
+  const names = { nvidia: "NVIDIA NIM", ollama: "Ollama (lokalnie)" };
+  els.provider.textContent = `${names[ready.provider] || ready.provider} · ${shortModel(ready.models?.main || state.meta?.models?.main)}`;
+}
+
+function setConnection(kind, text) {
+  els.statusDot.dataset.state = kind;
+  els.statusText.textContent = text;
+}
+
+/* ---------- models ---------- */
+
+function buildModelOptions() {
+  const models = state.meta?.models || {};
+  const seen = new Set();
+  const options = [{ value: "auto", label: "Auto — router dobierze model" }];
+
+  const add = (value, label) => {
+    if (!value || seen.has(value)) return;
+    seen.add(value);
+    options.push({ value, label });
+  };
+
+  add(models.main, `${modelLabel(models.main)} · rozmowa`);
+  add(models.alt, `${modelLabel(models.alt)} · vision`);
+  add(models.router, `${modelLabel(models.router)} · szybki`);
+  if (models.code) add(models.code, `${modelLabel(models.code)} · kod`);
+
+  els.model.innerHTML = "";
+  for (const option of options) {
+    const node = document.createElement("option");
+    node.value = option.value;
+    node.textContent = option.label;
+    els.model.append(node);
+  }
+  const saved = localStorage.getItem(MODEL_KEY);
+  els.model.value = options.some((o) => o.value === saved) ? saved : "auto";
+  els.model.onchange = () => localStorage.setItem(MODEL_KEY, els.model.value);
+
+  const supportsThinking = (state.meta?.thinking_models || []).length > 0;
+  $("#setting-thinking").disabled = !supportsThinking;
+  $("#thinking-note").hidden = supportsThinking;
+
+  $("#meta-provider").textContent = state.meta?.provider || "—";
+  $("#meta-router").textContent = models.router || "—";
+  $("#meta-main").textContent = models.main || "—";
+  $("#meta-code").textContent = models.code || "—";
+}
+
+/* ---------- conversations ---------- */
+
+async function loadConversations() {
+  const response = await api("v1/conversations");
+  const data = await response.json();
+  state.conversations = data.data || [];
+  renderConversations();
+}
+
+function renderConversations() {
+  els.conversations.innerHTML = "";
+  if (!state.conversations.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-conv";
+    empty.textContent = "Historia pojawi się po pierwszej rozmowie.";
+    els.conversations.append(empty);
+    return;
+  }
+  for (const conversation of state.conversations) {
+    const row = document.createElement("div");
+    row.className = "conv";
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+    row.setAttribute("aria-current", String(conversation.id === state.currentId));
+    row.dataset.id = conversation.id;
+
+    const title = document.createElement("span");
+    title.className = "conv-title";
+    title.textContent = conversation.title || "Rozmowa";
+    title.title = conversation.title || "";
+
+    const remove = document.createElement("button");
+    remove.className = "conv-del";
+    remove.type = "button";
+    remove.dataset.delete = conversation.id;
+    remove.setAttribute("aria-label", `Usuń rozmowę: ${conversation.title || ""}`);
+    remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
+
+    row.append(title, remove);
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("[data-delete]")) return;
+      openConversation(conversation.id);
+    });
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openConversation(conversation.id);
+      }
+    });
+    remove.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      await deleteConversation(conversation.id);
+    });
+    els.conversations.append(row);
+  }
+}
+
+async function deleteConversation(id) {
+  if (!confirm("Usunąć tę rozmowę?")) return;
+  try {
+    await api(`v1/conversations/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (state.currentId === id) newChat();
+    await loadConversations();
+    toast("Rozmowa usunięta.");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function openConversation(id) {
+  if (state.streaming) stopStreaming();
+  if (!id) {
+    newChat();
+    return;
+  }
+  try {
+    const response = await api(`v1/conversations/${encodeURIComponent(id)}`);
+    const conversation = await response.json();
+    state.currentId = conversation.id;
+    state.currentTitle = conversation.title || "Rozmowa";
+    state.messages = (conversation.messages || []).map((message) => ({
+      role: message.role,
+      content: typeof message.content === "string" ? message.content : JSON.stringify(message.content),
+      model: message.model || null,
+    }));
+    els.chatTitle.textContent = state.currentTitle;
+    renderThread();
+    renderConversations();
+    closeSidebar();
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+function newChat() {
+  if (state.streaming) stopStreaming();
+  state.currentId = null;
+  state.currentTitle = "Nowa rozmowa";
+  state.messages = [];
+  els.chatTitle.textContent = state.currentTitle;
+  els.messages.innerHTML = "";
+  els.messages.append(els.welcome);
+  els.welcome.hidden = false;
+  renderConversations();
+  closeSidebar();
+  els.input.focus();
+}
+
+/* ---------- messages ---------- */
+
+function hideWelcome() {
+  if (els.welcome.parentElement === els.messages) els.welcome.hidden = true;
+}
+
+function renderThread() {
+  els.messages.innerHTML = "";
+  hideWelcome();
+  if (!state.messages.length) {
+    els.messages.append(els.welcome);
+    els.welcome.hidden = false;
+    return;
+  }
+  const thread = document.createElement("div");
+  thread.className = "thread";
+  for (const message of state.messages) {
+    thread.append(messageElement(message));
+  }
+  els.messages.append(thread);
+  scrollToBottom();
+}
+
+function messageElement(message) {
+  const article = document.createElement("article");
+  article.className = `msg ${message.role}`;
+  article.dataset.role = message.role;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = message.role === "user" ? "Ty" : "E";
+
+  const body = document.createElement("div");
+  body.className = "msg-body";
+
+  const meta = document.createElement("div");
+  meta.className = "msg-meta";
+  const author = document.createElement("strong");
+  author.textContent = message.role === "user" ? "Ty" : "Edge LLM";
+  meta.append(author);
+  if (message.model) {
+    const badge = document.createElement("span");
+    badge.className = "msg-model";
+    badge.textContent = modelLabel(message.model);
+    meta.append(badge);
+  }
+  if (message.pending) {
+    const badge = document.createElement("span");
+    badge.className = "msg-model";
+    badge.textContent = "strumień";
+    meta.append(badge);
+  }
+
+  const text = document.createElement("div");
+  text.className = "msg-text";
+  if (message.error) {
+    text.innerHTML = `<p class="msg-error">${escapeHtml(message.content)}</p>`;
+  } else if (message.content) {
+    text.innerHTML = renderMarkdown(message.content);
+  } else if (message.pending) {
+    text.innerHTML = '<span class="typing" aria-label="Model pisze"><i></i><i></i><i></i></span>';
+  } else {
+    text.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  }
+
+  body.append(meta, text);
+
+  if (message.role === "assistant" && message.content && !message.pending) {
+    const actions = document.createElement("div");
+    actions.className = "msg-actions";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "msg-action";
+    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg> Kopiuj';
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(message.content);
+        toast("Skopiowane.");
+      } catch {
+        toast("Nie udało się skopiować.", "error");
+      }
+    });
+    actions.append(copy);
+    body.append(actions);
+  }
+
+  article.append(avatar, body);
+  return article;
+}
+
+function appendMessage(message) {
+  hideWelcome();
+  let thread = els.messages.querySelector(".thread");
+  if (!thread) {
+    els.messages.innerHTML = "";
+    thread = document.createElement("div");
+    thread.className = "thread";
+    els.messages.append(thread);
+  }
+  if (!state.messages.length) thread.innerHTML = "";
+  const node = messageElement(message);
+  thread.append(node);
+  scrollToBottom();
+  return { node, text: node.querySelector(".msg-text") };
+}
+
+function scrollToBottom(force = false) {
+  const distance = els.messages.scrollHeight - els.messages.scrollTop - els.messages.clientHeight;
+  if (force || distance < 220) els.messages.scrollTop = els.messages.scrollHeight;
+}
+
+function updateStreamingNode(ref, content, pending = true) {
+  if (!ref?.text) return;
+  const current = state.messages[state.messages.length - 1];
+  ref.text.innerHTML = current?.error
+    ? `<p class="msg-error">${escapeHtml(content)}</p>`
+    : renderMarkdown(content || "");
+  if (pending) {
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
+    ref.text.append(cursor);
+  } else {
+    const message = ref.node && state.messages[state.messages.length - 1];
+    if (message) {
+      const article = ref.node;
+      if (!article.querySelector(".msg-actions") && content) {
+        const body = article.querySelector(".msg-body");
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "msg-action";
+        copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg> Kopiuj';
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(content);
+            toast("Skopiowane.");
+          } catch {
+            toast("Nie udało się skopiować.", "error");
+          }
+        });
+        actions.append(copy);
+        body.append(actions);
+      }
+    }
+  }
+  scrollToBottom();
+}
+
+/* ---------- streaming ---------- */
+
+function setStreaming(value) {
+  state.streaming = value;
+  els.send.disabled = value;
+  els.stop.hidden = !value;
+  els.input.disabled = value;
+  if (value) els.stop.focus();
+  else els.input.focus();
+}
+
+function stopStreaming() {
+  if (state.controller) state.controller.abort();
+  state.controller = null;
+  const last = state.messages[state.messages.length - 1];
+  if (last?.pending) {
+    last.pending = false;
+    if (!last.content) last.error = true;
+  }
+  setStreaming(false);
+}
+
+function parseSseBlock(raw) {
+  const lines = raw.split("\n");
+  const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trimStart());
+  if (!data.length) return null;
+  return data.join("\n");
+}
+
+async function sendMessage(text) {
+  if (state.streaming) return;
+  const content = (text ?? els.input.value).trim();
+  if (!content) return;
+
+  els.input.value = "";
+  resizeInput();
+  hideWelcome();
+
+  const user = { role: "user", content };
+  state.messages.push(user);
+  appendMessage(user);
+  scrollToBottom(true);
+
+  const assistant = {
+    role: "assistant",
+    content: "",
+    model: els.model.value === "auto" ? state.meta?.models?.main : els.model.value,
+    pending: true,
+  };
+  state.messages.push(assistant);
+  const ref = appendMessage(assistant);
+
+  state.controller = new AbortController();
+  setStreaming(true);
+  let streamed = "";
+  let pendingRender = false;
+  let finished = false;
+
+  const schedule = () => {
+    if (pendingRender) return;
+    pendingRender = true;
+    requestAnimationFrame(() => {
+      pendingRender = false;
+      updateStreamingNode(ref, streamed, true);
+    });
+  };
+
+  try {
+    const payload = {
+      model: els.model.value,
+      stream: true,
+      save: true,
+      messages: state.messages
+        .filter((m) => !m.error && !m.pending && m.content)
+        .map((m) => ({ role: m.role, content: m.content })),
+    };
+    if (state.currentId) payload.conversation_id = state.currentId;
+
+    const response = await api("v1/chat/completions", {
+      method: "POST",
+      body: payload,
+      signal: state.controller.signal,
+    });
+
+    const conversation = response.headers.get("X-Edge-Conversation");
+    if (conversation && conversation !== state.currentId) {
+      state.currentId = conversation;
+      renderConversations();
+    }
+    const usedModel = response.headers.get("X-Edge-Model");
+    if (usedModel) {
+      assistant.model = usedModel;
+      const badge = ref.node.querySelector(".msg-model");
+      if (badge) badge.textContent = modelLabel(usedModel);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true }).replaceAll("\r\n", "\n");
+      let boundary;
+      while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        const data = parseSseBlock(block);
+        if (!data) continue;
+        if (data === "[DONE]") {
+          finished = true;
+          continue;
+        }
+        let event;
+        try {
+          event = JSON.parse(data);
+        } catch {
+          continue;
+        }
+        if (event.error) throw new Error(event.error);
+        const delta = event.choices?.[0]?.delta?.content;
+        if (typeof delta === "string" && delta) {
+          streamed += delta;
+          schedule();
+        }
+      }
+    }
+
+    if (!streamed) {
+      assistant.pending = false;
+      assistant.error = true;
+      assistant.content = "Model nie zwrócił treści. Spróbuj ponownie.";
+      updateStreamingNode(ref, assistant.content, false);
+      ref.text.querySelector(".msg-error")?.classList.add("msg-error");
+      setStreaming(false);
+      state.controller = null;
+      return;
+    }
+
+    assistant.content = streamed;
+    assistant.pending = false;
+    updateStreamingNode(ref, streamed, false);
+    // Ostatnia aktualizacja z markdownem i akcjami.
+    const lastNode = messageElement(assistant);
+    ref.node.replaceWith(lastNode);
+    setStreaming(false);
+    state.controller = null;
+    scrollToBottom(true);
+    await loadConversations();
+    if (!state.currentTitle || state.currentTitle === "Nowa rozmowa") {
+      state.currentTitle = content.slice(0, 70);
+      els.chatTitle.textContent = state.currentTitle;
+    }
+    if (!finished) {
+      // Serwer mógł zakończyć strumień bez [DONE]; to nie jest błąd.
+    }
+  } catch (error) {
+    if (error.name === "AbortError") {
+      assistant.pending = false;
+      if (!streamed) {
+        assistant.error = true;
+        assistant.content = "Zatrzymano.";
+      } else {
+        assistant.content = streamed;
+      }
+      updateStreamingNode(ref, assistant.content, false);
+    } else {
+      assistant.pending = false;
+      assistant.error = true;
+      assistant.content = error.message || "Nie udało się połączyć z modelem.";
+      updateStreamingNode(ref, assistant.content, false);
+      toast(assistant.content, "error");
+    }
+    setStreaming(false);
+    state.controller = null;
+  }
+}
+
+/* ---------- composer ---------- */
+
+function resizeInput() {
+  els.input.style.height = "auto";
+  els.input.style.height = `${Math.min(els.input.scrollHeight, 190)}px`;
+}
+
+els.input.addEventListener("input", resizeInput);
+els.input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    els.form.requestSubmit();
+  }
+});
+
+els.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendMessage();
+});
+
+els.stop.addEventListener("click", stopStreaming);
+
+$$("[data-prompt]").forEach((button) => {
+  button.addEventListener("click", () => {
+    els.input.value = button.dataset.prompt || "";
+    resizeInput();
+    els.input.focus();
+    els.form.requestSubmit();
+  });
+});
+
+/* ---------- navigation ---------- */
+
+function openSidebar() {
+  els.sidebar.classList.add("open");
+  els.scrim.hidden = false;
+}
+function closeSidebar() {
+  els.sidebar.classList.remove("open");
+  els.scrim.hidden = true;
+}
+
+$("#new-chat").addEventListener("click", newChat);
+$("#open-sidebar").addEventListener("click", openSidebar);
+$("#close-sidebar").addEventListener("click", closeSidebar);
+els.scrim.addEventListener("click", closeSidebar);
+$("#logout").addEventListener("click", () => signOut(false));
+
+$("#open-settings").addEventListener("click", async () => {
+  if (state.settings) {
+    $("#setting-language").value = state.settings.language || "pl";
+    $("#setting-thinking").value = state.settings.thinking || "off";
+    $("#setting-prefer-alt").checked = state.settings.chat_model === "bielik";
+  }
+  buildModelOptions();
+  els.settings.showModal();
+});
+
+$("#save-settings").addEventListener("click", async (event) => {
+  event.preventDefault();
+  try {
+    const response = await api("v1/settings", {
+      method: "PATCH",
+      body: {
+        language: $("#setting-language").value,
+        thinking: $("#setting-thinking").value,
+        chat_model: $("#setting-prefer-alt").checked ? "bielik" : "qwen",
+      },
+    });
+    state.settings = await response.json();
+    els.settings.close();
+    toast("Ustawienia zapisane.");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+});
+
+/* ---------- pairing events ---------- */
+
+$("#pair-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const code = $("#pair-code").value.trim();
+  const name = $("#pair-name").value.trim() || "Telefon";
+  const errorBox = $("#pair-error");
+  errorBox.hidden = true;
+  if (!code) {
+    errorBox.hidden = false;
+    errorBox.textContent = "Wpisz kod parowania.";
+    return;
+  }
+  try {
+    const response = await fetch(new URL("v1/pair", BASE), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, device_name: name }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || data.detail || "Nie udało się sparować.");
+    await useToken(data.token, data.device_id);
+    toast("Urządzenie połączone.");
+  } catch (error) {
+    errorBox.hidden = false;
+    errorBox.textContent = error.message;
+  }
+});
+
+$("#token-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const token = $("#token-value").value.trim();
+  if (!token) return;
+  try {
+    await useToken(token);
+  } catch (error) {
+    toast(error.message, "error");
+  }
+});
+
+/* ---------- boot ---------- */
+
+window.addEventListener("online", () => checkReady());
+window.addEventListener("offline", () => setConnection("error", "Offline"));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") checkReady();
+});
+
+async function checkReady() {
+  try {
+    const response = await fetch(new URL("ready", BASE), { cache: "no-store" });
+    applyReady(await response.json());
+  } catch {
+    setConnection("error", "Brak połączenia");
+  }
+}
+
+if (state.token) {
+  bootstrap().catch((error) => {
+    showPairing();
+    const box = $("#pair-error");
+    box.hidden = false;
+    box.textContent = error.message;
+  });
+} else {
+  showPairing();
+}

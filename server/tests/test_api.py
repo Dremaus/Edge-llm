@@ -374,3 +374,41 @@ def test_thinking_setting_reaches_model_params():
     assert r.status_code == 200
     params = llm.seen[-1][2]
     assert params["reasoning_effort"] == "low" and params["max_tokens"] == 1500
+
+
+def test_ready_reports_provider_without_secrets():
+    client, *_ = make_client(provider="nvidia", nvidia_api_key="nvapi-secret-value")
+    body = client.get("/ready").json()
+    assert body["status"] == "ok"
+    assert body["provider"] == "nvidia"
+    assert body["configured"] is True
+    assert body["models"]["main"] == "main"
+    assert "nvapi-secret-value" not in str(body)
+
+
+def test_ready_degraded_without_nvidia_key():
+    client, *_ = make_client(provider="nvidia", nvidia_api_key="")
+    body = client.get("/ready").json()
+    assert body["status"] == "degraded"
+    assert body["configured"] is False
+
+
+def test_web_ui_is_served_with_ui_csp():
+    client, *_ = make_client()
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Edge LLM" in response.text
+    assert "/app.js" in response.text
+    csp = response.headers["Content-Security-Policy"]
+    assert "script-src 'self'" in csp
+    assert "default-src 'none'" not in csp
+
+
+def test_meta_returns_model_roles_and_requires_auth():
+    client, _, headers, _ = make_client(code_model="coder", code_model_enabled=True)
+    assert client.get("/v1/meta").status_code == 401
+    body = client.get("/v1/meta", headers=headers).json()
+    assert body["models"]["main"] == "main"
+    assert body["models"]["router"] == "small"
+    assert body["models"]["code"] == "coder"
+    assert body["code_model_enabled"] is True

@@ -69,7 +69,8 @@ def test_only_hash_on_disk_with_strict_permissions(tmp_path):
     code, _ = mgr.new_code()
     path = tmp_path / "pairing.json"
     assert code.replace("-", "") not in path.read_text()
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    if os.name == "posix":
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
 
 
 def test_code_created_by_cli_process_is_redeemable_by_server(tmp_path):

@@ -4,6 +4,11 @@ Zasada nadrzędna: **obrona warstwowa i domyślna odmowa**. Każda warstwa zakł
 że poprzednia mogła zawieść. Rozmowy, dokumenty i zdjęcia użytkownika nie opuszczają
 urządzenia, a nic nie jest dostępne z internetu bez uwierzytelnionego, szyfrowanego kanału.
 
+> **Tryb online (NVIDIA NIM):** treść rozmowy jest wysyłana do dostawcy modeli, więc
+> poufność zależy od umowy i polityki NVIDIA. Publiczny jest wyłącznie FastAPI przez
+> tunel HTTPS; Ollama i klucze pozostają lokalnie. Szczegóły i hardening APK:
+> [ONLINE.md](ONLINE.md).
+
 ## Co chronimy
 
 | Zasób | Dlaczego |

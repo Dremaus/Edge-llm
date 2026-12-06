@@ -69,7 +69,7 @@ class PairingManager:
             return self._mem
         if not self._path.exists():
             return {"codes": [], "bad_attempts": 0}
-        if self._path.stat().st_mode & 0o077:
+        if self._path.stat().st_mode & 0o077 and os.name == "posix":
             raise PermissionError(f"{self._path} musi mieć uprawnienia 0600")
         return json.loads(self._path.read_text("utf-8"))
 

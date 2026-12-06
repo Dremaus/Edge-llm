@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePath = System.getenv("EDGE_KEYSTORE")
+def keystorePassword = System.getenv("EDGE_KEYSTORE_PASSWORD")
+def keyAliasValue = System.getenv("EDGE_KEY_ALIAS")
+def keyPasswordValue = System.getenv("EDGE_KEY_PASSWORD")
+
+android {
+    namespace 'pl.edgellm.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "pl.edgellm.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName "0.2.0"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias keyAliasValue
+                keyPassword keyPasswordValue
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources.excludes += ["META-INF/*.kotlin_module"]
+    }
+}

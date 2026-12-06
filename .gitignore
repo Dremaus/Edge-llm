@@ -6,13 +6,27 @@ __pycache__/
 .ruff_cache/
 .env
 *.env
+.env.online
 .tokens.json
 tokens.json
 *.pem
 *.key
+*.jks
+*.keystore
 *.db
 *.gguf
 models/
+# Dane serwera online
+server/.data/
+# Sekrety lokalne (keystore, hasła)
+secrets/
+# Android (natywny wrapper APK)
+mobile/android-native/.gradle/
+mobile/android-native/build/
+mobile/android-native/app/build/
+mobile/android-native/local.properties
+# Paczki
+dist/
 # Flutter
 mobile/**/build/
 mobile/**/.dart_tool/
