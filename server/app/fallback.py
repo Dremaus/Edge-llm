@@ -13,7 +13,7 @@ from .nvidia import NvidiaError
 
 log = logging.getLogger("edge.fallback")
 
-RETRY_ON = {400, 404, 422}
+RETRY_ON = {400, 404, 408, 409, 422, 425, 429, 500, 502, 503, 504}
 
 
 class ModelFallback:

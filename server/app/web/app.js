@@ -30,6 +30,7 @@ const state = {
   meta: null,
   settings: null,
   conversations: [],
+  conversationQuery: "",
   messages: [],
   currentId: null,
   currentTitle: "Nowa rozmowa",
@@ -52,6 +53,7 @@ const els = {
   statusText: $("#status-text"),
   provider: $("#provider-label"),
   conversations: $("#conversations"),
+  convSearch: $("#conv-search"),
   input: $("#input"),
   form: $("#chat-form"),
   send: $("#send"),
@@ -505,14 +507,18 @@ async function loadConversations() {
 
 function renderConversations() {
   els.conversations.innerHTML = "";
-  if (!state.conversations.length) {
+  const query = state.conversationQuery.trim().toLowerCase();
+  const conversations = query
+    ? state.conversations.filter((conversation) => (conversation.title || "").toLowerCase().includes(query))
+    : state.conversations;
+  if (!conversations.length) {
     const empty = document.createElement("p");
     empty.className = "empty-conv";
-    empty.textContent = "Historia pojawi się po pierwszej rozmowie.";
+    empty.textContent = query ? "Brak wyników." : "Historia pojawi się po pierwszej rozmowie.";
     els.conversations.append(empty);
     return;
   }
-  for (const conversation of state.conversations) {
+  for (const conversation of conversations) {
     const row = document.createElement("div");
     row.className = "conv-item";
 
@@ -1010,6 +1016,17 @@ function closeSidebar() {
 }
 
 $("#new-chat").addEventListener("click", newChat);
+els.convSearch.addEventListener("input", () => {
+  state.conversationQuery = els.convSearch.value;
+  renderConversations();
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    newChat();
+  }
+  if (event.key === "Escape") closeSidebar();
+});
 $("#open-sidebar").addEventListener("click", openSidebar);
 $("#close-sidebar").addEventListener("click", closeSidebar);
 els.scrim.addEventListener("click", closeSidebar);

@@ -32,6 +32,12 @@ $env:NVIDIA_API_KEY = (Get-Content "$env:USERPROFILE\API nvidia.txt" -Raw).Trim(
 **If it fails:** check `Get-NetTCPConnection -LocalPort 8088`; stop the stale process
 with `taskkill /PID <pid> /T /F`, then retry.
 
+Ręczny start w tle (bez okna):
+
+```powershell
+.\start-edge.cmd
+```
+
 With public Funnel:
 
 ```powershell

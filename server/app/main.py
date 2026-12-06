@@ -48,8 +48,8 @@ AUTO_MODEL = "auto"
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
 UI_CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-    "img-src 'self' data:; connect-src 'self'; font-src 'self'; "
-    "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
+    "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -58,6 +58,10 @@ SECURITY_HEADERS = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": API_CSP,
     "Strict-Transport-Security": "max-age=31536000",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Permitted-Cross-Domain-Policies": "none",
 }
 
 
@@ -77,10 +81,15 @@ def create_app(
                 settings.nvidia_api_key,
                 settings.request_timeout_s,
             )
-            llm = ModelFallback(
-                primary,
-                {settings.code_model: settings.main_model} if settings.code_model_enabled else {},
-            )
+            mapping: dict[str, str] = {}
+            if settings.code_model_enabled:
+                mapping[settings.code_model] = settings.main_model
+            mapping[settings.router_model] = settings.main_model
+            mapping[settings.vision_model] = settings.main_model
+            mapping[settings.alt_model] = settings.main_model
+            if settings.alt_model != settings.main_model:
+                mapping[settings.main_model] = settings.alt_model
+            llm = ModelFallback(primary, mapping)
         else:
             llm = OllamaClient(settings.ollama_url, settings.request_timeout_s)
     tokens = tokens if tokens is not None else TokenStore(settings.tokens_file)

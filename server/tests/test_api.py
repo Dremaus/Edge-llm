@@ -402,6 +402,8 @@ def test_web_ui_is_served_with_ui_csp():
     csp = response.headers["Content-Security-Policy"]
     assert "script-src 'self'" in csp
     assert "default-src 'none'" not in csp
+    assert "camera=()" in response.headers["Permissions-Policy"]
+    assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
 
 
 def test_meta_returns_model_roles_and_requires_auth():

@@ -156,6 +156,13 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   margin: 1.3rem .35rem .55rem; font: 700 .64rem/1 var(--mono);
   letter-spacing: .17em; text-transform: uppercase; color: var(--dim);
 }
+.conv-search {
+  width: 100%; min-height: 36px; margin-bottom: .45rem; padding: .4rem .6rem;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); font-size: .8rem; outline: none;
+}
+.conv-search:focus { border-color: var(--mint); box-shadow: 0 0 0 2px rgba(126, 240, 192, .12); }
+.conv-search::placeholder { color: var(--dim); }
 .conversations { display: grid; gap: .18rem; overflow-y: auto; min-height: 0; padding-right: .2rem; overscroll-behavior: contain; }
 .conv-item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;

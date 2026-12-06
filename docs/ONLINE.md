@@ -158,7 +158,8 @@ cd C:\Users\witek\Edge-llm\server
 
 Wpis trafia do `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (bez uprawnień
 administratora). Skrypt `run-online.ps1` najpierw sprawdza `/ready`; jeśli usługa
-już działa, kończy się bez tworzenia drugiej kopii. Usunięcie:
+już działa, kończy się bez tworzenia drugiej kopii. Ręczny start w tle:
+`start-edge.cmd`. Usunięcie:
 
 ```powershell
 .\uninstall-autostart.ps1
