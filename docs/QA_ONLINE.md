@@ -39,6 +39,7 @@ Nowe pokrycie:
 
 | Krok | Wynik |
 | --- | --- |
+| Wydanie | [v0.2.0](https://github.com/Dremaus/Edge-llm/releases/tag/v0.2.0) z APK i zrzutem |
 | Build | Gradle 8.7 + AGP 8.5.2, `assembleRelease` |
 | Podpis | v2, RSA 4096, certyfikat `CN=Edge LLM` |
 | Emulator | Android 14 (API 34), x86_64 |

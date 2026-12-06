@@ -54,8 +54,9 @@ $env:NVIDIA_API_KEY = (Get-Content "$env:USERPROFILE\API nvidia.txt" -Raw).Trim(
 ```
 
 Serwer wystawia się pod `https://gabaryt.taildc8d03.ts.net/edge/`. APK jest w
-`mobile/android-native/app/build/outputs/apk/release/`. Pełna instrukcja:
-[docs/ONLINE.md](docs/ONLINE.md).
+`mobile/android-native/app/build/outputs/apk/release/` oraz w
+[wydaniu v0.2.0](https://github.com/Dremaus/Edge-llm/releases/tag/v0.2.0). Pełna
+instrukcja: [docs/ONLINE.md](docs/ONLINE.md).
 
 ## Szybki start lokalny (serwer, tryb deweloperski)
 
