@@ -112,6 +112,7 @@ def test_nvidia_is_default_when_key_present(monkeypatch):
     settings = Settings()
     assert settings.provider == "nvidia"
     assert settings.main_model == "nvidia/nemotron-3-ultra-550b-a55b"
+    assert settings.vision_model == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     assert settings.code_model_enabled is True
     assert "poolside/laguna-xs-2.1" in settings.allowed_models
 

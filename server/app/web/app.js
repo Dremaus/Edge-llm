@@ -18,7 +18,7 @@ const MODEL_LABELS = {
   "nvidia/nemotron-3-ultra-550b-a55b": "Ultra 550B",
   "nvidia/nemotron-3.5-super-vl-120b-a12b": "Super VL 120B",
   "nvidia/nemotron-3.5-bolt-e4b": "Bolt E4B",
-  "bigcode/starcoder2-15b": "StarCoder2 15B",
+  "poolside/laguna-xs-2.1": "Laguna XS 2.1",
   "nvidia/nemotron-3.5-lightning-30b-a3b": "Lightning 30B",
   "qwen3.5:4b": "Qwen 3.5 4B",
   "qwen3.5:0.8b": "Qwen 3.5 0.8B",
@@ -36,6 +36,7 @@ const state = {
   streaming: false,
   controller: null,
   renderQueued: false,
+  attachment: null,
 };
 
 const els = {
@@ -55,6 +56,13 @@ const els = {
   form: $("#chat-form"),
   send: $("#send"),
   stop: $("#stop"),
+  attach: $("#attach"),
+  imageInput: $("#image-input"),
+  attachment: $("#attachment"),
+  attachmentPreview: $("#attachment-preview"),
+  attachmentName: $("#attachment-name"),
+  attachmentSize: $("#attachment-size"),
+  removeAttachment: $("#remove-attachment"),
   toast: $("#toast"),
   settings: $("#settings"),
 };
@@ -100,6 +108,143 @@ function shortModel(id) {
 function formatDate(epoch) {
   if (!epoch) return "";
   return new Intl.DateTimeFormat("pl", { day: "numeric", month: "short" }).format(new Date(epoch * 1000));
+}
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** History may contain string content or an OpenAI-style parts array. */
+function normalizeContent(content) {
+  if (typeof content === "string") {
+    const trimmed = content.trim();
+    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .filter((part) => part && part.type === "text" && typeof part.text === "string")
+            .map((part) => part.text)
+            .join("\n");
+        }
+      } catch {
+        // zwykły tekst zaczynający się od [ lub {
+      }
+    }
+    return content;
+  }
+  if (Array.isArray(content)) {
+    return content
+      .filter((part) => part && part.type === "text" && typeof part.text === "string")
+      .map((part) => part.text)
+      .join("\n");
+  }
+  if (content == null) return "";
+  return String(content);
+}
+
+function apiContent(message) {
+  if (!message.images?.length) return message.content;
+  const parts = [];
+  if (message.content) parts.push({ type: "text", text: message.content });
+  for (const url of message.images) {
+    parts.push({ type: "image_url", image_url: { url } });
+  }
+  return parts;
+}
+
+/* ---------- images ---------- */
+
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const IMAGE_MAX_EDGE = 1600;
+const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+function setAttachment(attachment) {
+  state.attachment = attachment;
+  if (!attachment) {
+    els.attachment.hidden = true;
+    els.attachmentPreview.removeAttribute("src");
+    els.attachmentName.textContent = "";
+    els.attachmentSize.textContent = "";
+    els.imageInput.value = "";
+    return;
+  }
+  els.attachmentPreview.src = attachment.dataUrl;
+  els.attachmentName.textContent = attachment.name;
+  els.attachmentSize.textContent = `${formatBytes(attachment.size)} · gotowy do wysłania`;
+  els.attachment.hidden = false;
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Nie udało się odczytać pliku."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImageElement(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("To nie jest poprawny obraz."));
+    image.src = src;
+  });
+}
+
+async function prepareImage(file) {
+  if (!IMAGE_TYPES.has(file.type)) {
+    throw new Error("Dodaj PNG, JPEG albo WebP.");
+  }
+  if (file.size > IMAGE_MAX_BYTES) {
+    throw new Error("Obraz może mieć maksymalnie 5 MB.");
+  }
+  const original = await readFileAsDataUrl(file);
+  const image = await loadImageElement(original);
+  const edge = Math.max(image.naturalWidth, image.naturalHeight);
+  const scale = edge > IMAGE_MAX_EDGE ? IMAGE_MAX_EDGE / edge : 1;
+  const width = Math.max(1, Math.round(image.naturalWidth * scale));
+  const height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Przeglądarka nie może przetworzyć obrazu.");
+  // Białe tło: JPEG nie ma kanału alfa, a czarne tło psułoby jasne grafiki.
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(image, 0, 0, width, height);
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+  if (dataUrl.length > 7_500_000) {
+    throw new Error("Obraz jest zbyt duży po kompresji.");
+  }
+  const encoded = Math.round((dataUrl.length - dataUrl.indexOf(",") - 1) * 0.75);
+  return {
+    dataUrl,
+    name: (file.name || "obraz").replace(/\.[^.]+$/, "") + ".jpg",
+    size: encoded,
+    width,
+    height,
+  };
+}
+
+async function attachFile(file) {
+  if (!file) return;
+  try {
+    els.attach.disabled = true;
+    const attachment = await prepareImage(file);
+    setAttachment(attachment);
+    toast("Obraz gotowy. Możesz go wysłać.");
+  } catch (error) {
+    toast(error.message, "error");
+  } finally {
+    els.attach.disabled = state.streaming;
+    els.imageInput.value = "";
+  }
 }
 
 /* ---------- markdown (safe, bez zewnętrznych bibliotek) ---------- */
@@ -250,6 +395,7 @@ async function signOut(expired = false) {
   state.conversations = [];
   state.messages = [];
   state.currentId = null;
+  setAttachment(null);
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(DEVICE_KEY);
   showPairing();
@@ -321,6 +467,7 @@ function buildModelOptions() {
   };
 
   add(models.main, `${modelLabel(models.main)} · rozmowa`);
+  add(models.vision, `${modelLabel(models.vision)} · vision`);
   add(models.alt, `${modelLabel(models.alt)} · vision`);
   add(models.router, `${modelLabel(models.router)} · szybki`);
   if (models.code) add(models.code, `${modelLabel(models.code)} · kod`);
@@ -343,6 +490,7 @@ function buildModelOptions() {
   $("#meta-provider").textContent = state.meta?.provider || "—";
   $("#meta-router").textContent = models.router || "—";
   $("#meta-main").textContent = models.main || "—";
+  $("#meta-vision").textContent = models.vision || "—";
   $("#meta-code").textContent = models.code || "—";
 }
 
@@ -366,16 +514,18 @@ function renderConversations() {
   }
   for (const conversation of state.conversations) {
     const row = document.createElement("div");
-    row.className = "conv";
-    row.setAttribute("role", "button");
-    row.tabIndex = 0;
-    row.setAttribute("aria-current", String(conversation.id === state.currentId));
-    row.dataset.id = conversation.id;
+    row.className = "conv-item";
+
+    const open = document.createElement("button");
+    open.className = "conv";
+    open.type = "button";
+    open.setAttribute("aria-current", String(conversation.id === state.currentId));
+    open.dataset.id = conversation.id;
+    open.title = conversation.title || "Rozmowa";
 
     const title = document.createElement("span");
     title.className = "conv-title";
     title.textContent = conversation.title || "Rozmowa";
-    title.title = conversation.title || "";
 
     const remove = document.createElement("button");
     remove.className = "conv-del";
@@ -384,21 +534,12 @@ function renderConversations() {
     remove.setAttribute("aria-label", `Usuń rozmowę: ${conversation.title || ""}`);
     remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
 
-    row.append(title, remove);
-    row.addEventListener("click", (event) => {
-      if (event.target.closest("[data-delete]")) return;
-      openConversation(conversation.id);
-    });
-    row.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openConversation(conversation.id);
-      }
-    });
-    remove.addEventListener("click", async (event) => {
-      event.stopPropagation();
+    open.append(title);
+    open.addEventListener("click", () => openConversation(conversation.id));
+    remove.addEventListener("click", async () => {
       await deleteConversation(conversation.id);
     });
+    row.append(open, remove);
     els.conversations.append(row);
   }
 }
@@ -428,7 +569,8 @@ async function openConversation(id) {
     state.currentTitle = conversation.title || "Rozmowa";
     state.messages = (conversation.messages || []).map((message) => ({
       role: message.role,
-      content: typeof message.content === "string" ? message.content : JSON.stringify(message.content),
+      content: normalizeContent(message.content),
+      images: [],
       model: message.model || null,
     }));
     els.chatTitle.textContent = state.currentTitle;
@@ -449,6 +591,7 @@ function newChat() {
   els.messages.innerHTML = "";
   els.messages.append(els.welcome);
   els.welcome.hidden = false;
+  setAttachment(null);
   renderConversations();
   closeSidebar();
   els.input.focus();
@@ -508,6 +651,18 @@ function messageElement(message) {
     meta.append(badge);
   }
 
+  const gallery = document.createElement("div");
+  gallery.className = "msg-images";
+  for (const url of message.images || []) {
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = "Załączony obraz";
+    image.width = 320;
+    image.height = 220;
+    image.loading = "lazy";
+    gallery.append(image);
+  }
+
   const text = document.createElement("div");
   text.className = "msg-text";
   if (message.error) {
@@ -516,11 +671,13 @@ function messageElement(message) {
     text.innerHTML = renderMarkdown(message.content);
   } else if (message.pending) {
     text.innerHTML = '<span class="typing" aria-label="Model pisze"><i></i><i></i><i></i></span>';
-  } else {
+  } else if (!gallery.childElementCount) {
     text.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
   }
 
-  body.append(meta, text);
+  body.append(meta);
+  if (gallery.childElementCount) body.append(gallery);
+  body.append(text);
 
   if (message.role === "assistant" && message.content && !message.pending) {
     const actions = document.createElement("div");
@@ -611,6 +768,9 @@ function setStreaming(value) {
   els.send.disabled = value;
   els.stop.hidden = !value;
   els.input.disabled = value;
+  els.attach.disabled = value;
+  els.removeAttachment.disabled = value;
+  els.messages.setAttribute("aria-busy", value ? "true" : "false");
   if (value) els.stop.focus();
   else els.input.focus();
 }
@@ -636,15 +796,21 @@ function parseSseBlock(raw) {
 async function sendMessage(text) {
   if (state.streaming) return;
   const content = (text ?? els.input.value).trim();
-  if (!content) return;
+  const attachment = state.attachment;
+  if (!content && !attachment) return;
 
   els.input.value = "";
   resizeInput();
   hideWelcome();
 
-  const user = { role: "user", content };
+  const user = {
+    role: "user",
+    content: content || "Co jest na obrazie?",
+    images: attachment ? [attachment.dataUrl] : [],
+  };
   state.messages.push(user);
   appendMessage(user);
+  setAttachment(null);
   scrollToBottom(true);
 
   const assistant = {
@@ -677,8 +843,8 @@ async function sendMessage(text) {
       stream: true,
       save: true,
       messages: state.messages
-        .filter((m) => !m.error && !m.pending && m.content)
-        .map((m) => ({ role: m.role, content: m.content })),
+        .filter((m) => !m.error && !m.pending && (m.content || m.images?.length))
+        .map((m) => ({ role: m.role, content: apiContent(m) })),
     };
     if (state.currentId) payload.conversation_id = state.currentId;
 
@@ -796,6 +962,24 @@ els.input.addEventListener("keydown", (event) => {
     event.preventDefault();
     els.form.requestSubmit();
   }
+});
+els.input.addEventListener("paste", (event) => {
+  const item = [...(event.clipboardData?.items || [])].find((entry) => entry.type.startsWith("image/"));
+  if (!item) return;
+  event.preventDefault();
+  attachFile(item.getAsFile());
+});
+els.attach.addEventListener("click", () => els.imageInput.click());
+els.imageInput.addEventListener("change", () => attachFile(els.imageInput.files?.[0]));
+els.removeAttachment.addEventListener("click", () => setAttachment(null));
+els.form.addEventListener("dragover", (event) => {
+  if (event.dataTransfer?.types?.includes("Files")) event.preventDefault();
+});
+els.form.addEventListener("drop", (event) => {
+  const file = event.dataTransfer?.files?.[0];
+  if (!file) return;
+  event.preventDefault();
+  attachFile(file);
 });
 
 els.form.addEventListener("submit", (event) => {

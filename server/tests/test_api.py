@@ -411,4 +411,23 @@ def test_meta_returns_model_roles_and_requires_auth():
     assert body["models"]["main"] == "main"
     assert body["models"]["router"] == "small"
     assert body["models"]["code"] == "coder"
+    assert body["models"]["vision"] == "qwen3.5:4b"
     assert body["code_model_enabled"] is True
+
+
+def test_auto_image_routes_to_configured_vision_model():
+    client, llm, headers, _ = make_client(vision_model="vision")
+    messages = [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "Co jest na obrazie?"},
+                {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAA"}},
+            ],
+        }
+    ]
+    r = chat(client, headers, model="auto", messages=messages)
+    assert r.status_code == 200
+    model, seen, _ = llm.seen[-1]
+    assert model == "vision"
+    assert seen[-1]["content"][1]["type"] == "image_url"

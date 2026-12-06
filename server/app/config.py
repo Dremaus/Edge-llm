@@ -71,6 +71,14 @@ class Settings:
             "hf.co/speakleash/Bielik-4.5B-v3.0-Instruct-GGUF:Q8_0",
         )
     )
+    # Obrazy idą do modelu vision; w trybie lokalnym to zwykle model główny.
+    vision_model: str = field(
+        default_factory=lambda: _role_model(
+            "EDGE_VISION_MODEL",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "qwen3.5:4b",
+        )
+    )
     code_model: str = field(
         default_factory=lambda: _role_model(
             "EDGE_CODE_MODEL",
@@ -110,7 +118,7 @@ class Settings:
 
     @property
     def allowed_models(self) -> set[str]:
-        models = {self.router_model, self.main_model, self.alt_model}
+        models = {self.router_model, self.main_model, self.alt_model, self.vision_model}
         if self.code_model_enabled:
             models.add(self.code_model)
         return models

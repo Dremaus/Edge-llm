@@ -20,7 +20,7 @@ Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jes
 | `mobile/android-native/` | Natywny wrapper APK (Java + WebView) dla trybu online |
 | `mobile/app/` | Starszy klient Flutter: kreator, parowanie QR, czat, pliki, głos |
 | `device/` | Instalacja urządzenia: skrypt instalacyjny, katalog modeli z Hugging Face, usługa systemd |
-| `docs/` | API (`api.md`), online (`ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
+| `docs/` | API (`api.md`), online (`ONLINE.md`), runbook (`RUNBOOK.md`), QA (`QA_ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
 | `eval/`, `tools/` | Zestaw 100 pytań PL/EN i benchmark na tydzień testów |
 
 ## Tryby pracy
@@ -55,8 +55,9 @@ $env:NVIDIA_API_KEY = (Get-Content "$env:USERPROFILE\API nvidia.txt" -Raw).Trim(
 
 Serwer wystawia się pod `https://gabaryt.taildc8d03.ts.net/edge/`. APK jest w
 `mobile/android-native/app/build/outputs/apk/release/` oraz w
-[wydaniu v0.2.0](https://github.com/Dremaus/Edge-llm/releases/tag/v0.2.0). Pełna
-instrukcja: [docs/ONLINE.md](docs/ONLINE.md).
+[wydaniu v0.3.0](https://github.com/Dremaus/Edge-llm/releases/tag/v0.3.0). Pełna
+instrukcja: [docs/ONLINE.md](docs/ONLINE.md), a procedury ops:
+[docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Szybki start lokalny (serwer, tryb deweloperski)
 

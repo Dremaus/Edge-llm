@@ -44,6 +44,7 @@ $env:EDGE_NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 $env:EDGE_ROUTER_MODEL = "nvidia/nemotron-3.5-bolt-e4b"
 $env:EDGE_MAIN_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 $env:EDGE_ALT_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+$env:EDGE_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 $env:EDGE_CODE_MODEL = "poolside/laguna-xs-2.1"
 $env:EDGE_CODE_MODEL_ENABLED = "1"
 $env:EDGE_TOKENS_FILE = Join-Path $DataDir "tokens.json"
@@ -57,6 +58,17 @@ $env:EDGE_RATE_BURST = "10"
 $env:EDGE_TIMEOUT_S = "300"
 $env:EDGE_MAX_BODY_BYTES = "8388608"
 $env:EDGE_DEBUG = "0"
+
+# Nie uruchamiaj drugiej kopii, jeśli usługa już odpowiada.
+try {
+    $existing = Invoke-RestMethod "http://127.0.0.1:$Port/ready" -TimeoutSec 2
+    if ($existing.status) {
+        Write-Host "Edge LLM już działa na porcie $Port. Nic nie zmieniam." -ForegroundColor Yellow
+        exit 0
+    }
+} catch {
+    # port wolny albo stary proces bez /ready
+}
 
 Push-Location $PSScriptRoot
 try {

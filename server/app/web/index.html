@@ -136,8 +136,22 @@
       <div id="composer" class="composer">
         <form id="chat-form" class="composer-box">
           <label class="sr-only" for="input">Wiadomość</label>
+          <div id="attachment" class="attachment" hidden aria-live="polite">
+            <img id="attachment-preview" src="" alt="Podgląd załączonego obrazu" width="64" height="64">
+            <div class="attachment-meta">
+              <strong id="attachment-name">obraz</strong>
+              <span id="attachment-size"></span>
+            </div>
+            <button id="remove-attachment" class="icon-btn attachment-remove" type="button" aria-label="Usuń obraz">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
           <textarea id="input" rows="1" placeholder="Napisz wiadomość…" autocomplete="off" enterkeyhint="send"></textarea>
+          <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
           <div class="composer-actions">
+            <button id="attach" class="icon-btn attach-btn" type="button" aria-label="Dodaj obraz">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.3 8.3a5 5 0 01-7.1-7.1L14 4a3.5 3.5 0 015 5l-8.2 8.2a2 2 0 01-2.8-2.8l7.7-7.7"/></svg>
+            </button>
             <span id="composer-hint" class="composer-hint">Enter wysyła · Shift+Enter nowa linia</span>
             <button id="send" class="send-btn" type="submit" aria-label="Wyślij">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 8 6 8-16-8z"/></svg>
@@ -191,6 +205,7 @@
         <p><span>Dostawca</span><strong id="meta-provider">—</strong></p>
         <p><span>Router</span><strong id="meta-router">—</strong></p>
         <p><span>Główny</span><strong id="meta-main">—</strong></p>
+        <p><span>Vision</span><strong id="meta-vision">—</strong></p>
         <p><span>Kod</span><strong id="meta-code">—</strong></p>
       </div>
 

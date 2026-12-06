@@ -115,5 +115,6 @@ Nagłówki błędów upstream: `502` dla awarii NIM, `503` dla braku klucza, `42
 limitu NIM. Strumień SSE może zawierać końcowe zdarzenie `{"error": "..."}` już po
 nagłówkach HTTP; klient powinien je pokazać i zakończyć wiadomość.
 
-Role modeli: `router`, `main`, `alt`, `code`. Model `code` jest ponawiany na `main`,
-gdy NIM odrzuci go kodem 400/404/422. Szczegóły: [ONLINE.md](ONLINE.md).
+Role modeli: `router`, `main`, `alt`, `vision`, `code`. Obrazy trafiają do `vision`.
+Model `code` jest ponawiany na `main`, gdy NIM odrzuci go kodem 400/404/422.
+Szczegóły: [ONLINE.md](ONLINE.md).

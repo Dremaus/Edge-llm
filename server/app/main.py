@@ -178,6 +178,7 @@ def create_app(
             "router": settings.router_model,
             "main": settings.main_model,
             "alt": settings.alt_model,
+            "vision": settings.vision_model,
         }
         if settings.code_model_enabled:
             models["code"] = settings.code_model
@@ -228,6 +229,7 @@ def create_app(
                 "router": settings.router_model,
                 "main": settings.main_model,
                 "alt": settings.alt_model,
+                "vision": settings.vision_model,
                 "code": settings.code_model if settings.code_model_enabled else None,
             },
             "code_model_enabled": settings.code_model_enabled,

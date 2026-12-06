@@ -31,6 +31,7 @@ def settings(**overrides: Any) -> Settings:
     base = dict(
         router_model="small",
         main_model="main",
+        vision_model="main",
         code_model="coder",
         code_model_enabled=True,
     )
@@ -58,6 +59,21 @@ async def test_image_goes_to_main_model_without_classifier():
     assert out["route"] == "vision"
     assert out["model"] == "main"
     assert llm.calls == []
+
+
+async def test_image_uses_configured_vision_model():
+    out = await ModelRouter(settings(vision_model="vision"), FakeLLM()).route(
+        [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAA"}}
+                ],
+            }
+        ]
+    )
+    assert out["route"] == "vision"
+    assert out["model"] == "vision"
 
 
 @pytest.mark.parametrize(

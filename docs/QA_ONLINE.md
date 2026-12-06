@@ -1,4 +1,4 @@
-# QA — Edge LLM Online (6 grudnia 2026)
+# QA — Edge LLM Online (7 grudnia 2026)
 
 ## Testy automatyczne
 
@@ -6,12 +6,12 @@
 cd server
 .\.venv\Scripts\python -m pytest -q
 
-203 passed, 4 skipped
+205 passed, 4 skipped
 ```
 
 Cztery testy są pominięte tylko na Windows, bo sprawdzają uprawnienia POSIX
 (`0600`), symlink do `/etc/hostname` i ścieżki kontenera. Na Linuksie w CI nie ma
-`skipif`; pełny zestaw to 207 testów.
+`skipif`; pełny zestaw to 209 testów.
 
 Nowe pokrycie:
 
@@ -19,39 +19,64 @@ Nowe pokrycie:
   401 bez retry, katalog modeli, `ModelFallback` (404 → main, brak retry po
   rozpoczęciu strumienia, brak retry przy 401).
 - `tests/test_api.py` — `/ready` bez sekretów, `/ready` degraded bez klucza,
-  `/v1/meta`, CSP interfejsu, statyczny `/`.
+  `/v1/meta`, CSP interfejsu, statyczny `/`, obraz `auto` → `vision`.
+- `tests/test_router.py` — obraz trafia do `EDGE_VISION_MODEL`.
 
 ## Live — serwer
 
 | Krok | Wynik |
 | --- | --- |
 | `GET /ready` | `status=ok`, `provider=nvidia`, `configured=true` |
-| Role modeli | router Bolt E4B, main Ultra 550B, alt Super VL 120B, code Laguna XS 2.1 |
+| Role modeli | router Bolt E4B, main Ultra 550B, alt/vision Super VL 120B, code Laguna XS 2.1 |
 | `GET /` | 200, ciemny interfejs, brak błędów konsoli |
 | `POST /v1/chat/completions` (`auto`, kod) | router → `code` → Laguna, poprawna odpowiedź |
 | `POST /v1/chat/completions` (`auto`, rozmowa) | router → `main` → Ultra |
+| `POST /v1/chat/completions` (`auto`, obraz) | router → `vision` → Super VL, „Czerwone.” |
 | SSE | strumień działa; `X-Edge-Model`, `X-Edge-Route`, `X-Edge-Conversation` |
 | Publiczny URL | `https://gabaryt.taildc8d03.ts.net/edge/` przez Tailscale Funnel |
 | `ready` przez publiczny URL | 200, ten sam JSON (sprawdzone z zewnątrz) |
 | Lighthouse (HTTP) | accessibility **100**, best practices **100**, SEO **100** |
 
-## Live — APK
+## Live — interfejs webowy
 
 | Krok | Wynik |
 | --- | --- |
-| Wydanie | [v0.2.0](https://github.com/Dremaus/Edge-llm/releases/tag/v0.2.0) z APK i zrzutem |
-| Build | Gradle 8.7 + AGP 8.5.2, `assembleRelease` |
+| Obraz z pliku | podgląd 64×64, nazwa, rozmiar, usuń |
+| Kompresja | canvas → max 1600 px → JPEG, bez EXIF |
+| Wysyłka obrazu | user message z miniaturą, odpowiedź modelu vision |
+| Historia | tekst zapisany; obraz nie jest trwale zapisywany |
+| Klawiatura | Enter wysyła, Shift+Enter nowa linia |
+| Dostępność | Lighthouse 100/100/100 |
+| Mobile | brak horizontal overflow, przycisk 48 px, sidebar off-canvas |
+
+## Live — APK 0.3.0
+
+| Krok | Wynik |
+| --- | --- |
+| Wydanie | `v0.3.0` (APK + zrzut) |
+| Build | Gradle 8.7 + AGP 8.5.2, `assembleRelease`, wrapper działa |
 | Podpis | v2, RSA 4096, certyfikat `CN=Edge LLM` |
 | Emulator | Android 14 (API 34), x86_64 |
 | Instalacja | `adb install -r` → Success |
 | Start | `MainActivity` na wierzchu, brak FATAL |
 | Ekran parowania | renderuje się, natywny pasek „Edge LLM / Ustawienia” |
 | Token | „Mam już token” → token → czat |
-| Wybór modelu | lista: Auto, Ultra, Super VL, Bolt, Laguna |
-| Wysyłka | wiadomość + strumieniowana odpowiedź w WebView |
+| Wybór modelu | Auto, Ultra, Super VL, Bolt, Laguna |
+| Wysyłka | wiadomość + strumieniowana odpowiedź |
+| Wybór zdjęcia | systemowy picker (`onShowFileChooser`) → podgląd |
+| Vision w APK | wybrane zdjęcie → Super VL → opis po polsku |
+| Adres lokalny | `http://10.0.2.2:8088/` działa na emulatorze |
+| Publiczny URL w emulatorze | `ERR_NAME_NOT_RESOLVED` (DNS emulatora; publiczny URL działa z zewnątrz) |
 | Release | debugowanie WebView wyłączone; debug tylko w buildzie debuggable |
 
-Zrzuty: `dist/apk-release.png`, `dist/apk-screen-7.png`, `dist/apk-screen-10.png`.
+Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png`,
+`dist/apk-local-chat.png`.
+
+## Autostart
+
+- `install-autostart.ps1` zapisuje wpis w `HKCU\...\Run` (bez admina).
+- `run-online.ps1` wykrywa działający `/ready` i nie tworzy drugiej kopii.
+- Test: ponowne `run-online.ps1` → „Edge LLM już działa”, exit 0.
 
 ## Inne klucze
 
@@ -71,10 +96,12 @@ Zrzuty: `dist/apk-release.png`, `dist/apk-screen-7.png`, `dist/apk-screen-10.png
 - Rate limit per device, lockout po nieudanych próbach.
 - WebView: brak `file://`, brak mixed content, SSL error anuluje, obce linki w przeglądarce.
 - APK release: `WebView.setWebContentsDebuggingEnabled` tylko dla debuggable.
+- Obrazy: tylko inline `data:`, bez pobierania URL-i (SSRF), bez EXIF.
 
 ## Czego nie sprawdzono
 
 - Fizycznego telefonu — tylko emulator Android 14.
 - Długotrwałego obciążenia i limitów NIM przy wielu użytkownikach.
 - Działania Funnela po restarcie komputera (URL jest stały, ale proces trzeba podnieść).
-- Voice/STT i uploadów w nowym web UI (są w starszym kliencie Flutter).
+- Voice/STT w nowym web UI (starszy klient Flutter ma osobną ścieżkę).
+- Uploadów PDF/CSV w nowym web UI; obsługiwane są obrazy.

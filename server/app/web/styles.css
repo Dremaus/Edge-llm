@@ -46,9 +46,11 @@ body::before {
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button, a, select, input, textarea { touch-action: manipulation; }
+body { -webkit-tap-highlight-color: rgba(126, 240, 192, .12); }
 a { color: var(--mint); text-underline-offset: 3px; }
-h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 500; letter-spacing: -.02em; }
-p { margin: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 500; letter-spacing: -.02em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -154,20 +156,24 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   margin: 1.3rem .35rem .55rem; font: 700 .64rem/1 var(--mono);
   letter-spacing: .17em; text-transform: uppercase; color: var(--dim);
 }
-.conversations { display: grid; gap: .18rem; overflow-y: auto; min-height: 0; padding-right: .2rem; }
+.conversations { display: grid; gap: .18rem; overflow-y: auto; min-height: 0; padding-right: .2rem; overscroll-behavior: contain; }
+.conv-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  border-radius: 9px; transition: background .15s ease;
+}
 .conv {
-  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .4rem;
-  width: 100%; padding: .62rem .65rem; border: 1px solid transparent; border-radius: 9px;
+  display: block; width: 100%; min-width: 0; padding: .62rem .65rem;
+  border: 1px solid transparent; border-radius: 9px;
   background: transparent; color: var(--muted); text-align: left; font-size: .88rem;
 }
-.conv:hover { background: rgba(126, 240, 192, .055); color: var(--ink); }
+.conv-item:hover .conv { background: rgba(126, 240, 192, .055); color: var(--ink); }
 .conv[aria-current="true"] { background: rgba(126, 240, 192, .08); border-color: var(--line); color: var(--ink); }
-.conv-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conv-del {
   opacity: 0; border: 0; background: transparent; color: var(--dim); padding: .2rem;
-  border-radius: 6px; line-height: 0;
+  border-radius: 6px; line-height: 0; margin-right: .3rem;
 }
-.conv:hover .conv-del, .conv:focus-within .conv-del { opacity: 1; }
+.conv-item:hover .conv-del, .conv-item:focus-within .conv-del { opacity: 1; }
 .conv-del:hover { color: var(--red); background: rgba(255, 141, 122, .1); }
 .conv-del svg { width: 14px; height: 14px; }
 .empty-conv { color: var(--dim); font-size: .84rem; padding: .6rem .65rem; }
@@ -205,7 +211,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .icon-btn:hover { color: var(--ink); border-color: var(--line-strong); background: rgba(126, 240, 192, .05); }
 .only-mobile { display: none; }
 
-.messages { flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; }
+.messages { flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; overscroll-behavior: contain; }
 .welcome {
   width: min(920px, 100% - 3rem); margin: 0 auto; padding: clamp(3rem, 9vh, 7rem) 0 2rem;
 }
@@ -252,6 +258,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 .msg-text pre code { background: none; border: 0; padding: 0; font-size: .82rem; line-height: 1.65; }
 .msg-text a { color: var(--mint); }
+.msg-images { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .7rem; }
+.msg-images img {
+  display: block; width: auto; max-width: min(100%, 420px); height: auto; max-height: 320px;
+  object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #080c0a;
+}
 .msg-actions { display: flex; gap: .3rem; margin-top: .55rem; opacity: 0; transition: opacity .15s ease; }
 .msg:hover .msg-actions, .msg:focus-within .msg-actions { opacity: 1; }
 .msg-action {
@@ -275,6 +286,18 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 16px;
   box-shadow: var(--shadow); transition: border-color .16s ease;
 }
+.attachment {
+  display: flex; align-items: center; gap: .65rem; margin: .75rem .9rem 0;
+  padding: .5rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(126, 240, 192, .04);
+}
+.attachment img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.attachment-meta { display: grid; gap: .15rem; min-width: 0; }
+.attachment-meta strong { font-size: .8rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42vw; }
+.attachment-meta span { font: .68rem/1.4 var(--mono); color: var(--dim); }
+.attachment-remove { width: 38px; height: 38px; margin-left: auto; flex: 0 0 auto; }
+.attach-btn { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; flex: 0 0 auto; }
+.attach-btn:hover { border-color: var(--line-strong); }
+.attach-btn:disabled { opacity: .4; cursor: not-allowed; }
 .composer-box:focus-within { border-color: rgba(126, 240, 192, .55); }
 .composer textarea {
   width: 100%; min-height: 58px; max-height: 190px; resize: none; border: 0; outline: none;
@@ -296,6 +319,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .settings {
   width: min(560px, calc(100% - 2rem)); border: 1px solid var(--line-strong); border-radius: 18px;
   background: var(--panel); color: var(--ink); padding: 0; box-shadow: var(--shadow);
+  overscroll-behavior: contain;
 }
 .settings::backdrop { background: rgba(4, 8, 6, .72); backdrop-filter: blur(4px); }
 .settings-panel { padding: 1.3rem; display: grid; gap: 1rem; }

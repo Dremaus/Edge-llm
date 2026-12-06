@@ -90,6 +90,32 @@ jobs:
           if [ $status -ne 0 ]; then tail -n 40 test.txt | while IFS= read -r line; do echo "::error title=flutter test::$line"; done; fi
           exit $status
 
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/android-native
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: SDK packages
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edge-llm-debug-apk
+          path: mobile/android-native/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
   shell-lint:
     runs-on: ubuntu-latest
     steps:

@@ -24,6 +24,7 @@ FastAPI 127.0.0.1:8088
        ├─ router  nvidia/nemotron-3.5-bolt-e4b
        ├─ main    nvidia/nemotron-3-ultra-550b-a55b
        ├─ alt     nvidia/nemotron-3.5-super-vl-120b-a12b
+       ├─ vision  nvidia/nemotron-3.5-super-vl-120b-a12b
        └─ code    poolside/laguna-xs-2.1
 ```
 
@@ -31,7 +32,7 @@ Router działa według reguł, a potem jednej klasyfikacji małym modelem:
 
 | Wejście | Model |
 | --- | --- |
-| obraz | `main` / `alt` (vision) |
+| obraz | `vision` (Super VL 120B) |
 | kod, skrypt, strona, debug | `code`, gdy włączony; inaczej `main` |
 | proste pytanie | `router` |
 | rozmowa, wyjaśnianie, plan | `main` albo `alt`, gdy użytkownik wybierze Super VL |
@@ -42,10 +43,10 @@ Router działa według reguł, a potem jednej klasyfikacji małym modelem:
 
 Role są mapowane na ID z katalogu NIM, nie na nazwy lokalnych plików GGUF. Domyślne
 wartości można nadpisać zmiennymi `EDGE_ROUTER_MODEL`, `EDGE_MAIN_MODEL`,
-`EDGE_ALT_MODEL`, `EDGE_CODE_MODEL`.
+`EDGE_ALT_MODEL`, `EDGE_VISION_MODEL`, `EDGE_CODE_MODEL`.
 
 - **Ultra 550B** — największa jakość rozmowy i rozumowania, najwyższe opóźnienie.
-- **Super VL 120B** — szybszy model z obsługą obrazów; dobry do auto-rozmów.
+- **Super VL 120B** — model vision do obrazów; dobry też do szybszych rozmów.
 - **Bolt E4B** — klasyfikator routingu i krótkie odpowiedzi.
 - **Laguna XS 2.1** — kod; można wyłączyć przez `EDGE_CODE_MODEL_ENABLED=0`.
 
@@ -146,6 +147,25 @@ Unieważnienie:
 .\.venv\Scripts\python -m app.security.tokens revoke <id>
 ```
 
+## Autostart
+
+Po jednorazowym uruchomieniu serwera można dodać start przy logowaniu:
+
+```powershell
+cd C:\Users\witek\Edge-llm\server
+.\install-autostart.ps1 -Port 8088
+```
+
+Wpis trafia do `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (bez uprawnień
+administratora). Skrypt `run-online.ps1` najpierw sprawdza `/ready`; jeśli usługa
+już działa, kończy się bez tworzenia drugiej kopii. Usunięcie:
+
+```powershell
+.\uninstall-autostart.ps1
+```
+
+Pełna procedura start/stop/restart i rollback: [RUNBOOK.md](RUNBOOK.md).
+
 ## APK
 
 APK to cienki, hardeningowany wrapper WebView. Domyślnie otwiera
@@ -191,6 +211,19 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 - Debugowanie WebView tylko w buildzie debuggable; release ma wyłączone.
 - HTTP dozwolone wyłącznie dla `localhost`, `127.0.0.1`, `10.0.2.2`.
 - Token nie jest wpisany w APK; pochodzi z parowania.
+
+## Obrazy (vision)
+
+Interfejs webowy przyjmuje PNG, JPEG i WebP do 5 MB. Obraz jest zmniejszany po
+stronie klienta do maks. 1600 px, ponownie kodowany do JPEG (bez EXIF) i wysyłany
+jako `data:image/jpeg;base64,...` w części `image_url`. APK otwiera systemowy
+wybór zdjęć (`WebChromeClient.onShowFileChooser`), więc ten sam mechanizm działa
+na telefonie.
+
+- Router kieruje obraz do `EDGE_VISION_MODEL` (Super VL 120B).
+- Serwer nie pobiera zdjęć z URL-i; przyjmuje wyłącznie inline `data:`.
+- W historii zapisywany jest tekst wiadomości; sam obraz nie jest trwale zapisywany.
+- Limity: 4 obrazy na zapytanie, 8 MB base64, body 8 MB.
 
 ## API
 

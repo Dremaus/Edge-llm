@@ -121,6 +121,8 @@ class ModelRouter:
         route = state["route"]
         if route == "simple":
             model = s.router_model
+        elif route == "vision":
+            model = s.vision_model
         elif route == "code" and s.code_model_enabled:
             model = s.code_model
         elif route in ("chat", "multistep") and state.get("prefer_alt"):
