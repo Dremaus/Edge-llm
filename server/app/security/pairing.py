@@ -35,7 +35,7 @@ from .tokens import TokenStore
 
 CODE_TTL_S = 600
 MAX_BAD_ATTEMPTS = 10
-DEFAULT_PATH = "/var/lib/edge-llm/pairing.json"
+DEFAULT_PATH = "/var/lib/versus/pairing.json"
 
 
 def _hash(code: str) -> str:
@@ -141,7 +141,7 @@ def _cli(argv: list[str]) -> int:
     if argv[:1] != ["new"]:
         print(__doc__)
         return 2
-    tokens = TokenStore(os.environ.get("EDGE_TOKENS_FILE", "/var/lib/edge-llm/tokens.json"))
+    tokens = TokenStore(os.environ.get("EDGE_TOKENS_FILE", "/var/lib/versus/tokens.json"))
     manager = PairingManager(tokens, os.environ.get("EDGE_PAIRING_FILE", DEFAULT_PATH))
     code, expires = manager.new_code()
     url = os.environ.get("EDGE_PUBLIC_URL", "")

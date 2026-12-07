@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:edge_llm_app/images.dart';
+import 'package:versus_app/images.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

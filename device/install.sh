@@ -13,10 +13,10 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-INSTALL_DIR=/opt/edge-llm
-STATE_DIR=/var/lib/edge-llm
-SERVICE_USER=edge
-ENV_FILE=/etc/edge-llm.env
+INSTALL_DIR=/opt/versus
+STATE_DIR=/var/lib/versus
+SERVICE_USER=versus
+ENV_FILE=/etc/versus.env
 WITH_CODE_MODEL=auto
 HARDEN_SSH=0
 PERFORMANCE=1
@@ -193,9 +193,9 @@ set_env EDGE_STT_ENABLED "$WITH_VOICE"
 [[ -n $CHOSEN_MAIN ]] && set_env EDGE_MAIN_MODEL "$CHOSEN_MAIN"
 [[ -n $CHOSEN_CODE && $WITH_CODE_MODEL -eq 1 ]] && set_env EDGE_CODE_MODEL "$CHOSEN_CODE"
 
-install -m 644 "$REPO_DIR/device/systemd/edge-llm.service" /etc/systemd/system/edge-llm.service
+install -m 644 "$REPO_DIR/device/systemd/versus.service" /etc/systemd/system/versus.service
 systemctl daemon-reload
-systemctl enable --now edge-llm
+systemctl enable --now versus
 
 install -d -m 700 -o "$SERVICE_USER" -g "$SERVICE_USER" "$STATE_DIR"
 
@@ -205,7 +205,7 @@ if [[ $HARDEN_SSH -eq 1 ]]; then
     echo "    POMINIĘTO: brak kluczy w authorized_keys — wyłączenie haseł odcięłoby dostęp." >&2
   else
     install -d -m 755 /etc/ssh/sshd_config.d
-    cat > /etc/ssh/sshd_config.d/50-edge-llm.conf <<'EOF'
+    cat > /etc/ssh/sshd_config.d/50-versus.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
@@ -217,16 +217,16 @@ EOF
       systemctl reload ssh 2>/dev/null || systemctl reload sshd
     else
       echo "    Błąd konfiguracji SSH — wycofuję zmianę." >&2
-      rm -f /etc/ssh/sshd_config.d/50-edge-llm.conf
+      rm -f /etc/ssh/sshd_config.d/50-versus.conf
     fi
   fi
 fi
 
-cat > /usr/local/bin/edge-llm-doctor <<'DOC'
+cat > /usr/local/bin/versus-doctor <<'DOC'
 #!/usr/bin/env bash
-cd /opt/edge-llm/server && exec /opt/edge-llm/venv/bin/python -m app.doctor "$@"
+cd /opt/versus/server && exec /opt/versus/venv/bin/python -m app.doctor "$@"
 DOC
-chmod 755 /usr/local/bin/edge-llm-doctor
+chmod 755 /usr/local/bin/versus-doctor
 
 cat <<'EOF'
 ==> Gotowe.
@@ -237,12 +237,12 @@ Kolejne kroki (wymagają interakcji):
                                   # HTTPS z certyfikatem, dostępne tylko w Twojej sieci Tailscale
   3. W panelu Tailscale włącz Tailnet Lock i ustaw ACL: dostęp do urządzenia tylko z Twoich telefonów.
   4. Sparuj telefon (kod QR ważny 10 minut, jednorazowy):
-       cd /opt/edge-llm/server && sudo -u edge EDGE_PUBLIC_URL=https://<nazwa>.<tailnet>.ts.net \
-         /opt/edge-llm/venv/bin/python -m app.security.pairing new
+       cd /opt/versus/server && sudo -u versus EDGE_PUBLIC_URL=https://<nazwa>.<tailnet>.ts.net \
+         /opt/versus/venv/bin/python -m app.security.pairing new
 
-Przegląd bezpieczeństwa i stanu (tylko odczyt): sudo edge-llm-doctor
+Przegląd bezpieczeństwa i stanu (tylko odczyt): sudo versus-doctor
 
 Zarządzanie tokenami telefonów:
-  cd /opt/edge-llm/server && sudo -u edge EDGE_TOKENS_FILE=/var/lib/edge-llm/tokens.json \
-    /opt/edge-llm/venv/bin/python -m app.security.tokens list|add <nazwa>|revoke <id>
+  cd /opt/versus/server && sudo -u versus EDGE_TOKENS_FILE=/var/lib/versus/tokens.json \
+    /opt/versus/venv/bin/python -m app.security.tokens list|add <nazwa>|revoke <id>
 EOF

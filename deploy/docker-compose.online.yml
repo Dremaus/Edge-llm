@@ -1,17 +1,17 @@
-name: edge-llm
+name: versus
 
 services:
-  edge-llm:
+  versus:
     build:
       context: ../server
-    image: edge-llm-online:0.4.0
+    image: versus-online:0.5.0
     restart: unless-stopped
     env_file:
       - ../server/.env.online
     environment:
       EDGE_PROVIDER: nvidia
       EDGE_TOKENS_FILE: /data/tokens.json
-      EDGE_DB_FILE: /data/edge.db
+      EDGE_DB_FILE: /data/versus.db
       EDGE_PAIRING_FILE: /data/pairing.json
       EDGE_FILES_DIR: /data/files
       EDGE_SANDBOX_DIR: /data/sandbox
@@ -19,7 +19,7 @@ services:
     ports:
       - "127.0.0.1:8088:8088"
     volumes:
-      - edge-data:/data
+      - versus-data:/data
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -28,4 +28,4 @@ services:
       - /tmp:size=64m,mode=1777
 
 volumes:
-  edge-data:
+  versus-data:

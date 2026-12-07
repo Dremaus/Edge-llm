@@ -1,8 +1,8 @@
-# Instaluje watchdog: co 5 minut sprawdza, czy Edge LLM działa, i w razie potrzeby
+# Instaluje watchdog: co 5 minut sprawdza, czy Versus działa, i w razie potrzeby
 # uruchamia start-edge.cmd. run-online.ps1 sam wykrywa żywy /ready i nie tworzy
 # drugiej kopii. Nie wymaga administratora.
 param(
-    [string]$TaskName = "EdgeLLMWatchdog",
+    [string]$TaskName = "VersusWatchdog",
     [int]$Minutes = 5
 )
 

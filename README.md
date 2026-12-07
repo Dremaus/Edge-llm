@@ -1,4 +1,4 @@
-# edge-llm
+# Versus
 
 Asystent AI w dwóch trybach:
 
@@ -6,8 +6,9 @@ Asystent AI w dwóch trybach:
 - **online** — NVIDIA NIM przez API zgodne z OpenAI; szybciej i mocniej, ale treść
   rozmowy jest wysyłana do dostawcy modeli.
 
-Oba tryby mają ten sam router, tokeny per urządzenie, historię i strumieniowanie SSE.
-Tryb online uruchamia się jednym skryptem: [docs/ONLINE.md](docs/ONLINE.md).
+Tryb online działa na serwerze **Acer** i jest dostępny pod
+**https://dremauslab.pl/versus/**. Versus ma też read-only przeglądarkę
+repozytoriów GitHub (`docs/ACER.md`, `docs/ONLINE.md`).
 
 Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jest w dokumencie projektowym: https://claude.ai/artifact/WgErVzXtiF86DtRptPqoMX
 
@@ -18,10 +19,11 @@ Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jes
 | `server/` | Serwer API (FastAPI) z orkiestratorem LangGraph: router modeli, API zgodne z OpenAI, strumieniowanie SSE, uwierzytelnianie, interfejs webowy |
 | `server/app/web/` | Ciemny interfejs PWA: parowanie, czat, historia, wybór modelu |
 | `mobile/android-native/` | Natywny wrapper APK (Java + WebView) dla trybu online |
-| `deploy/` | Docker Compose + Caddy dla VPS (online, 24/7) |
+| `deploy/` | Docker Compose + Caddy dla VPS i Acera (`deploy/acer/`) |
+| `deploy/acer/` | compose, env i snippet Caddy dla `/versus/` |
 | `mobile/app/` | Starszy klient Flutter: kreator, parowanie QR, czat, pliki, głos |
 | `device/` | Instalacja urządzenia: skrypt instalacyjny, katalog modeli z Hugging Face, usługa systemd |
-| `docs/` | API (`api.md`), online (`ONLINE.md`), wdrożenie (`DEPLOY.md`), runbook (`RUNBOOK.md`), QA (`QA_ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
+| `docs/` | API (`api.md`), online (`ONLINE.md`), Acer (`ACER.md`), wdrożenie (`DEPLOY.md`), runbook (`RUNBOOK.md`), QA (`QA_ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
 | `eval/`, `tools/` | Zestaw 100 pytań PL/EN i benchmark na tydzień testów |
 
 ## Tryby pracy
@@ -31,7 +33,7 @@ Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jes
 | Model | Ollama, GGUF | NVIDIA NIM |
 | Prywatność | dane zostają na urządzeniu | treść trafia do NVIDIA |
 | Sprzęt | mini PC / laptop | dowolny serwer z HTTPS |
-| Start | `device/install.sh` | `server/run-online.ps1 -Tunnel` |
+| Start | `device/install.sh` | Acer + Cloudflare Tunnel (`docs/ACER.md`) |
 | Klient | Flutter / API | PWA + APK WebView |
 | Router | Qwen 0.8B | Nemotron Bolt E4B |
 
@@ -54,12 +56,13 @@ $env:NVIDIA_API_KEY = (Get-Content "$env:USERPROFILE\API nvidia.txt" -Raw).Trim(
 .\run-online.ps1 -Port 8088 -Tunnel
 ```
 
-Serwer wystawia się pod `https://gabaryt.taildc8d03.ts.net/edge/`. APK jest w
+Serwer wystawia się lokalnie pod `http://127.0.0.1:8088/`, a publicznie pod
+**https://dremauslab.pl/versus/**. APK jest w
 `mobile/android-native/app/build/outputs/apk/release/` oraz w
-[wydaniu v0.4.0](https://github.com/Dremaus/Edge-llm/releases/tag/v0.4.0). Pełna
-instrukcja: [docs/ONLINE.md](docs/ONLINE.md), a procedury ops:
-[docs/RUNBOOK.md](docs/RUNBOOK.md). APK obsługuje obrazy, dokumenty TXT/PDF/XLSX
-oraz dyktowanie tekstu systemowym rozpoznawaniem mowy.
+[wydaniu v0.5.0](https://github.com/Dremaus/Versus/releases/tag/v0.5.0). Pełna
+instrukcja: [docs/ONLINE.md](docs/ONLINE.md), Acer: [docs/ACER.md](docs/ACER.md),
+procedury ops: [docs/RUNBOOK.md](docs/RUNBOOK.md). APK obsługuje obrazy,
+dokumenty TXT/PDF/XLSX, mikrofon i przeglądarkę GitHub.
 
 ## Szybki start lokalny (serwer, tryb deweloperski)
 

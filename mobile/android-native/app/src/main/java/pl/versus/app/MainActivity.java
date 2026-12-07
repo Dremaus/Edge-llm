@@ -1,4 +1,4 @@
-package pl.edgellm.app;
+package pl.versus.app;
 
 import android.annotation.SuppressLint;
 import android.Manifest;
@@ -46,7 +46,7 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 
 /**
- * Natywny wrapper APK dla interfejsu Edge LLM.
+ * Natywny wrapper APK dla interfejsu Versus.
  *
  * Aplikacja nie przechowuje tokenu sama: robi to strona w WebView (localStorage).
  * Warstwa natywna odpowiada za bezpieczną konfigurację WebView, wybór adresu
@@ -54,10 +54,10 @@ import java.util.ArrayList;
  */
 public class MainActivity extends Activity {
 
-    private static final String TAG = "EdgeLLM";
-    private static final String PREFS = "edge";
+    private static final String TAG = "Versus";
+    private static final String PREFS = "versus";
     private static final String KEY_URL = "url";
-    private static final String DEFAULT_URL = "https://gabaryt.taildc8d03.ts.net/edge/";
+    private static final String DEFAULT_URL = "https://dremauslab.pl/versus/";
     private static final int INK = Color.parseColor("#0b0f0e");
     private static final int PAPER = Color.parseColor("#e8f1ea");
     private static final int MINT = Color.parseColor("#7ef0c0");
@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         bar.setPadding(dp(16), 0, dp(6), 0);
 
         TextView brand = new TextView(this);
-        brand.setText("Edge LLM");
+        brand.setText("Versus");
         brand.setTextColor(PAPER);
         brand.setTextSize(16);
         brand.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -149,7 +149,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(INK);
         web.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        web.setWebViewClient(new EdgeWebViewClient());
+        web.setWebViewClient(new VersusWebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
@@ -208,7 +208,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             s.setSafeBrowsingEnabled(true);
         }
-        s.setUserAgentString(s.getUserAgentString() + " EdgeLLM/0.2");
+        s.setUserAgentString(s.getUserAgentString() + " Versus/0.5");
 
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         CookieManager.getInstance().setAcceptCookie(true);
@@ -241,7 +241,7 @@ public class MainActivity extends Activity {
         errorView.setVisibility(View.GONE);
 
         TextView mark = new TextView(this);
-        mark.setText("E");
+        mark.setText("V");
         mark.setTextColor(INK);
         mark.setTextSize(24);
         mark.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -320,7 +320,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private final class EdgeWebViewClient extends WebViewClient {
+    private final class VersusWebViewClient extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             return handleUrl(request.getUrl());
@@ -436,7 +436,7 @@ public class MainActivity extends Activity {
 
     private void insertVoiceText(String text) {
         if (text == null || text.trim().isEmpty() || web == null) return;
-        String script = "window.edgeInsertText && window.edgeInsertText(" + JSONObject.quote(text.trim()) + ");";
+        String script = "window.versusInsertText && window.versusInsertText(" + JSONObject.quote(text.trim()) + ");";
         web.evaluateJavascript(script, null);
     }
 
@@ -509,7 +509,7 @@ public class MainActivity extends Activity {
         input.setSelectAllOnFocus(true);
         input.setTextColor(PAPER);
         input.setHintTextColor(MUTED);
-        input.setHint("https://.../edge/");
+        input.setHint("https://dremauslab.pl/versus/");
         int pad = dp(20);
         FrameLayout holder = new FrameLayout(this);
         holder.setPadding(pad, dp(8), pad, 0);

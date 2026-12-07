@@ -1,23 +1,23 @@
 [Unit]
-Description=edge-llm API server (router LangGraph + Ollama)
+Description=versus API server (router LangGraph + Ollama)
 After=network-online.target ollama.service
 Wants=network-online.target
 Requires=ollama.service
 
 [Service]
-User=edge
-Group=edge
-EnvironmentFile=/etc/edge-llm.env
-Environment=EDGE_TOKENS_FILE=/var/lib/edge-llm/tokens.json
-WorkingDirectory=/opt/edge-llm/server
+User=versus
+Group=versus
+EnvironmentFile=/etc/versus.env
+Environment=EDGE_TOKENS_FILE=/var/lib/versus/tokens.json
+WorkingDirectory=/opt/versus/server
 # Tylko localhost. Z zewnątrz dostęp wyłącznie przez `tailscale serve` (HTTPS w sieci Tailscale).
-ExecStart=/opt/edge-llm/venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8080 --no-server-header --proxy-headers --forwarded-allow-ips=127.0.0.1
+ExecStart=/opt/versus/venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8080 --no-server-header --proxy-headers --forwarded-allow-ips=127.0.0.1
 Restart=on-failure
 RestartSec=5
 UMask=0077
 
-# Katalog na tokeny, historię rozmów (SQLite) i stan zadań: /var/lib/edge-llm (0700)
-StateDirectory=edge-llm
+# Katalog na tokeny, historię rozmów (SQLite) i stan zadań: /var/lib/versus (0700)
+StateDirectory=versus
 StateDirectoryMode=0700
 
 # --- Piaskownica systemd ---

@@ -26,8 +26,8 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-TOKEN_PREFIX = "edge_"
-DEFAULT_PATH = "/var/lib/edge-llm/tokens.json"
+TOKEN_PREFIX = "vs_"
+DEFAULT_PATH = "/var/lib/versus/tokens.json"
 
 
 @dataclass

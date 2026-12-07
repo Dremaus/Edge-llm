@@ -1,4 +1,4 @@
-# Obraz produkcyjny serwera Edge LLM (Linux, bez roota).
+# Obraz produkcyjny serwera Versus (Linux, bez roota).
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     EDGE_PROVIDER=nvidia \
     EDGE_TOKENS_FILE=/data/tokens.json \
-    EDGE_DB_FILE=/data/edge.db \
+    EDGE_DB_FILE=/data/versus.db \
     EDGE_PAIRING_FILE=/data/pairing.json \
     EDGE_FILES_DIR=/data/files \
     EDGE_SANDBOX_DIR=/data/sandbox \
@@ -14,8 +14,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN groupadd --gid 10001 edge \
-    && useradd --uid 10001 --gid edge --create-home --shell /usr/sbin/nologin edge
+RUN groupadd --gid 10001 versus \
+    && useradd --uid 10001 --gid versus --create-home --shell /usr/sbin/nologin versus
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
@@ -30,9 +30,9 @@ RUN pip install --require-hashes -r requirements.lock $PIP_TRUSTED_HOSTS
 
 COPY app ./app
 RUN mkdir -p /data/files /data/sandbox \
-    && chown -R edge:edge /app /data
+    && chown -R versus:versus /app /data
 
-USER edge
+USER versus
 
 EXPOSE 8088
 

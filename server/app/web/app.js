@@ -1,9 +1,9 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-const TOKEN_KEY = "edge.token";
-const DEVICE_KEY = "edge.device";
-const MODEL_KEY = "edge.model";
+const TOKEN_KEY = "versus.token";
+const DEVICE_KEY = "versus.device";
+const MODEL_KEY = "versus.model";
 
 function baseUrl() {
   const path = location.pathname;
@@ -38,6 +38,7 @@ const state = {
   controller: null,
   renderQueued: false,
   attachment: null,
+  github: { repos: [], repo: "", path: "", entries: [], selected: null },
 };
 
 const els = {
@@ -65,6 +66,17 @@ const els = {
   attachmentName: $("#attachment-name"),
   attachmentSize: $("#attachment-size"),
   removeAttachment: $("#remove-attachment"),
+  githubDialog: $("#github-dialog"),
+  githubRepo: $("#github-repo"),
+  githubRefresh: $("#github-refresh"),
+  githubPath: $("#github-path"),
+  githubUp: $("#github-up"),
+  githubList: $("#github-list"),
+  githubPreview: $("#github-preview"),
+  githubPreviewName: $("#github-preview-name"),
+  githubPreviewText: $("#github-preview-text"),
+  githubInsert: $("#github-insert"),
+  githubNote: $("#github-note"),
   toast: $("#toast"),
   settings: $("#settings"),
 };
@@ -716,13 +728,13 @@ async function exportConversation() {
   const lines = [`# ${state.currentTitle}`, ""];
   for (const message of state.messages) {
     if (message.pending || message.error) continue;
-    lines.push(`## ${message.role === "user" ? "Ty" : "Edge LLM"}${message.model ? ` (${modelLabel(message.model)})` : ""}`);
+    lines.push(`## ${message.role === "user" ? "Ty" : "Versus"}${message.model ? ` (${modelLabel(message.model)})` : ""}`);
     lines.push(displayText(message));
     if (message.images?.length) lines.push("_[załączony obraz]_");
     lines.push("");
   }
   const markdown = lines.join("\n");
-  if (navigator.userAgent.includes("EdgeLLM/")) {
+  if (navigator.userAgent.includes("Versus/")) {
     const copied = await copyText(markdown);
     toast(copied ? "Rozmowa skopiowana jako Markdown." : "Nie udało się skopiować.", copied ? "" : "error");
     return;
@@ -775,7 +787,7 @@ function messageElement(message) {
   const avatar = document.createElement("div");
   avatar.className = "avatar";
   avatar.setAttribute("aria-hidden", "true");
-  avatar.textContent = message.role === "user" ? "Ty" : "E";
+  avatar.textContent = message.role === "user" ? "Ty" : "V";
 
   const body = document.createElement("div");
   body.className = "msg-body";
@@ -783,7 +795,7 @@ function messageElement(message) {
   const meta = document.createElement("div");
   meta.className = "msg-meta";
   const author = document.createElement("strong");
-  author.textContent = message.role === "user" ? "Ty" : "Edge LLM";
+  author.textContent = message.role === "user" ? "Ty" : "Versus";
   meta.append(author);
   if (message.model) {
     const badge = document.createElement("span");
@@ -1017,12 +1029,12 @@ async function sendMessage(text) {
       signal: state.controller.signal,
     });
 
-    const conversation = response.headers.get("X-Edge-Conversation");
+    const conversation = response.headers.get("X-Versus-Conversation");
     if (conversation && conversation !== state.currentId) {
       state.currentId = conversation;
       renderConversations();
     }
-    const usedModel = response.headers.get("X-Edge-Model");
+    const usedModel = response.headers.get("X-Versus-Model");
     if (usedModel) {
       assistant.model = usedModel;
       const badge = ref.node.querySelector(".msg-model");
@@ -1163,6 +1175,148 @@ $$("[data-prompt]").forEach((button) => {
   });
 });
 
+/* ---------- GitHub browser ---------- */
+
+function githubRepoParts() {
+  const [owner, repo] = (state.github.repo || "").split("/");
+  return owner && repo ? { owner, repo } : null;
+}
+
+async function openGithub() {
+  els.githubDialog.showModal();
+  if (!state.github.repos.length) {
+    await loadGithubRepos();
+  } else {
+    renderGithubTree();
+  }
+}
+
+async function loadGithubRepos() {
+  els.githubList.innerHTML = '<p class="github-empty">Ładowanie repozytoriów…</p>';
+  try {
+    const [statusResponse, reposResponse] = await Promise.all([
+      api("v1/github/status"),
+      api("v1/github/repos?limit=50"),
+    ]);
+    const status = await statusResponse.json();
+    const data = await reposResponse.json();
+    state.github.repos = data.data || [];
+    els.githubNote.textContent = status.authenticated
+      ? `Tryb tokena GitHub (${status.user}). Odczyt plików i katalogów; bez zapisu.`
+      : `Tryb publiczny (${status.user}). Prywatne repozytoria wymagają GITHUB_TOKEN.`;
+    els.githubRepo.innerHTML = "";
+    for (const repo of state.github.repos) {
+      const option = document.createElement("option");
+      option.value = repo.full_name;
+      option.textContent = `${repo.full_name}${repo.private ? " · private" : ""}`;
+      els.githubRepo.append(option);
+    }
+    if (!state.github.repos.length) {
+      els.githubList.innerHTML = '<p class="github-empty">Brak repozytoriów do wyświetlenia.</p>';
+      return;
+    }
+    const saved = localStorage.getItem("versus.github.repo");
+    state.github.repo = state.github.repos.some((repo) => repo.full_name === saved)
+      ? saved
+      : state.github.repos[0].full_name;
+    els.githubRepo.value = state.github.repo;
+    state.github.path = "";
+    await loadGithubTree("");
+  } catch (error) {
+    els.githubList.innerHTML = `<p class="github-empty">${escapeHtml(error.message)}</p>`;
+    els.githubNote.textContent = "Nie udało się pobrać listy repozytoriów.";
+  }
+}
+
+async function loadGithubTree(path) {
+  const parts = githubRepoParts();
+  if (!parts) return;
+  state.github.path = path;
+  state.github.selected = null;
+  els.githubPreview.hidden = true;
+  els.githubPath.textContent = `/${path}`;
+  els.githubList.innerHTML = '<p class="github-empty">Ładowanie…</p>';
+  try {
+    const response = await api(
+      `v1/github/repos/${encodeURIComponent(parts.owner)}/${encodeURIComponent(parts.repo)}/tree?path=${encodeURIComponent(path)}`,
+    );
+    const data = await response.json();
+    state.github.entries = data.entries || [];
+    renderGithubTree();
+  } catch (error) {
+    els.githubList.innerHTML = `<p class="github-empty">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function renderGithubTree() {
+  els.githubPath.textContent = `/${state.github.path}`;
+  els.githubUp.disabled = !state.github.path;
+  els.githubList.innerHTML = "";
+  if (!state.github.entries.length) {
+    els.githubList.innerHTML = '<p class="github-empty">Katalog jest pusty.</p>';
+    return;
+  }
+  for (const entry of state.github.entries) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "github-entry";
+    button.dataset.type = entry.type === "dir" ? "dir" : "file";
+    const kind = document.createElement("span");
+    kind.className = "github-kind";
+    kind.textContent = entry.type === "dir" ? "DIR" : "FILE";
+    const name = document.createElement("span");
+    name.className = "github-entry-name";
+    name.textContent = entry.name || entry.path;
+    const size = document.createElement("span");
+    size.className = "github-entry-size";
+    size.textContent = entry.type === "file" && entry.size ? formatBytes(entry.size) : "";
+    button.append(kind, name, size);
+    button.addEventListener("click", () => {
+      if (entry.type === "dir") {
+        loadGithubTree(entry.path);
+      } else {
+        loadGithubFile(entry.path);
+      }
+    });
+    els.githubList.append(button);
+  }
+}
+
+async function loadGithubFile(path) {
+  const parts = githubRepoParts();
+  if (!parts) return;
+  els.githubPreview.hidden = false;
+  els.githubPreviewName.textContent = path;
+  els.githubPreviewText.textContent = "Ładowanie…";
+  try {
+    const response = await api(
+      `v1/github/repos/${encodeURIComponent(parts.owner)}/${encodeURIComponent(parts.repo)}/file?path=${encodeURIComponent(path)}`,
+    );
+    const data = await response.json();
+    state.github.selected = data;
+    els.githubPreviewName.textContent = `${data.path}${data.truncated ? " · skrócono" : ""}`;
+    els.githubPreviewText.textContent = data.text || "(pusty plik)";
+  } catch (error) {
+    state.github.selected = null;
+    els.githubPreviewText.textContent = error.message;
+  }
+}
+
+function insertGithubFile() {
+  const file = state.github.selected;
+  if (!file?.text) {
+    toast("Najpierw wybierz plik.", "error");
+    return;
+  }
+  const text = file.text.length > 20_000 ? `${file.text.slice(0, 20_000)}\n\n[skrócono]` : file.text;
+  const block = `\n\nPlik ${file.path}:\n\n\`\`\`\n${text}\n\`\`\`\n`;
+  els.input.value = `${els.input.value.trimEnd()}${block}`.trimStart();
+  els.input.dispatchEvent(new Event("input", { bubbles: true }));
+  els.githubDialog.close();
+  els.input.focus();
+  toast("Plik wstawiony do czatu.");
+}
+
 /* ---------- navigation ---------- */
 
 function openSidebar() {
@@ -1177,6 +1331,20 @@ function closeSidebar() {
 }
 
 $("#new-chat").addEventListener("click", newChat);
+$("#open-github").addEventListener("click", openGithub);
+els.githubRefresh.addEventListener("click", loadGithubRepos);
+els.githubRepo.addEventListener("change", () => {
+  state.github.repo = els.githubRepo.value;
+  localStorage.setItem("versus.github.repo", state.github.repo);
+  state.github.path = "";
+  loadGithubTree("");
+});
+els.githubUp.addEventListener("click", () => {
+  const parts = state.github.path.split("/").filter(Boolean);
+  parts.pop();
+  loadGithubTree(parts.join("/"));
+});
+els.githubInsert.addEventListener("click", insertGithubFile);
 $("#export-chat").addEventListener("click", exportConversation);
 els.convSearch.addEventListener("input", () => {
   state.conversationQuery = els.convSearch.value;
@@ -1292,7 +1460,7 @@ if (state.token) {
 }
 
 // Mostek dla natywnego mikrofonu APK (SpeechRecognizer).
-window.edgeInsertText = (text) => {
+window.versusInsertText = (text) => {
   if (!text) return;
   const input = els.input;
   input.value = `${input.value.trim()} ${String(text).trim()}`.trim();

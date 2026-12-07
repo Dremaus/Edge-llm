@@ -33,7 +33,7 @@ Wszystkie endpointy poza `/health` i `/v1/pair` wymagają nagłówka `Authorizat
 POST /v1/pair
 {"code": "K7Q2-M9XA-3F", "device_name": "Pixel Witka"}
 
-200 {"device_id": "a1b2c3d4", "token": "edge_..."}
+200 {"device_id": "a1b2c3d4", "token": "vs_..."}
 401 kod nieprawidłowy lub wygasły · 429 zbyt wiele prób (blokada 30 min)
 ```
 
@@ -56,7 +56,7 @@ POST /v1/chat/completions
 - Obrazy: `{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,..."}}` — tylko inline, maks. 4.
 - Parametry: `temperature` (0–2), `top_p` (0–1), `max_tokens` (≤ 4096), `stop` (≤ 4). Inne pola są ignorowane.
 
-Nagłówki odpowiedzi: `X-Edge-Model` (użyty model), `X-Edge-Route` (`simple`/`chat`/`vision`/`code`/`multistep`), `X-Edge-Conversation` (id rozmowy).
+Nagłówki odpowiedzi: `X-Versus-Model` (użyty model), `X-Versus-Route` (`simple`/`chat`/`vision`/`code`/`multistep`), `X-Versus-Conversation` (id rozmowy).
 
 ## Ustawienia
 
@@ -110,6 +110,10 @@ interfejs webowy:
 | GET | `/ready` | nie | `provider`, `configured`, role modeli; bez klucza |
 | GET | `/v1/meta` | tak | role modeli i `thinking_models` dla UI |
 | POST | `/v1/extract?name=plik.pdf` | tak | tekst z dokumentu (TXT/MD/CSV/JSON/PDF/XLSX), bez zapisu |
+| GET | `/v1/github/status` | tak | tryb public/token i login |
+| GET | `/v1/github/repos` | tak | repozytoria użytkownika (read-only) |
+| GET | `/v1/github/repos/{owner}/{repo}/tree` | tak | katalog repo |
+| GET | `/v1/github/repos/{owner}/{repo}/file` | tak | treść pliku (max 100k znaków) |
 | GET | `/` | nie | PWA: parowanie, czat, historia, wybór modelu |
 | GET | `/manifest.webmanifest` | nie | manifest PWA |
 

@@ -80,7 +80,7 @@ def test_code_created_by_cli_process_is_redeemable_by_server(tmp_path):
     code, _ = cli.new_code()
     server = PairingManager(TokenStore(tokens_path), path)
     _, token = server.redeem(code, "Telefon")
-    assert token.startswith("edge_")
+    assert token.startswith("vs_")
 
 
 @pytest.mark.parametrize("bad", ["", "123", "X" * 50, None])

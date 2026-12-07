@@ -1,5 +1,5 @@
-# Usuwa autostart Edge LLM z HKCU. Nie zatrzymuje działającego serwera.
-param([string]$Name = "EdgeLLMOnline")
+# Usuwa autostart Versus z HKCU. Nie zatrzymuje działającego serwera.
+param([string]$Name = "VersusOnline")
 
 $ErrorActionPreference = "Stop"
 $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"

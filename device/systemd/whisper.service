@@ -1,5 +1,5 @@
 [Unit]
-Description=Edge-LLM: rozpoznawanie mowy (whisper.cpp)
+Description=Versus: rozpoznawanie mowy (whisper.cpp)
 After=network.target
 
 [Service]

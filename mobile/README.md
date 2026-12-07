@@ -8,7 +8,7 @@ Utworzenie katalogów platform (android/, ios/) — jednorazowo:
 
 ```bash
 cd mobile/app
-flutter create --org pl.edgellm --project-name edge_llm_app --platforms android,ios .
+flutter create --org pl.versus --project-name versus_app --platforms android,ios .
 flutter pub get
 flutter test
 ```
@@ -44,8 +44,8 @@ Zakaz zrzutów ekranu i podglądu w przełączniku aplikacji (Android): w `MainA
 
 ## Kontrakt z serwerem
 
-- Uwierzytelnianie: nagłówek `Authorization: Bearer <token>` (token per telefon, prefiks `edge_`).
+- Uwierzytelnianie: nagłówek `Authorization: Bearer <token>` (token per telefon, prefiks `vs_`).
 - Obrazy tylko jako `data:image/...;base64` (maks. 4 na zapytanie).
 - Odpowiedzi 401 = token nieważny (wróć do parowania); 429 = limit zapytań lub blokada po nieudanych próbach.
 - Czat: `POST /v1/chat/completions` (format OpenAI), `"model": "auto"`, `"stream": true`.
-- Serwer zwraca wybrany model i ścieżkę w nagłówkach `X-Edge-Model` i `X-Edge-Route`.
+- Serwer zwraca wybrany model i ścieżkę w nagłówkach `X-Versus-Model` i `X-Versus-Route`.

@@ -1,5 +1,5 @@
-# Usuwa watchdog Edge LLM. Nie zatrzymuje działającego serwera.
-param([string]$TaskName = "EdgeLLMWatchdog")
+# Usuwa watchdog Versus. Nie zatrzymuje działającego serwera.
+param([string]$TaskName = "VersusWatchdog")
 
 $ErrorActionPreference = "Stop"
 schtasks /Delete /TN $TaskName /F

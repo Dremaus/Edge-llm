@@ -29,6 +29,7 @@ from .files import FileError, FileStore, clean_name
 from .config import SYSTEM_PROMPTS, Settings, get_settings
 from .extract import ExtractError, extract_text
 from .fallback import ModelFallback
+from .github import GitHubClient, GitHubError
 from .thinking import apply_thinking
 from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaClient, NvidiaError
@@ -73,6 +74,7 @@ def create_app(
     pairing: PairingManager | None = None,
     store: Storage | None = None,
     stt: Transcriber | None = None,
+    github: GitHubClient | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     if llm is None:
@@ -93,6 +95,12 @@ def create_app(
             llm = ModelFallback(primary, mapping)
         else:
             llm = OllamaClient(settings.ollama_url, settings.request_timeout_s)
+    github = github or GitHubClient(
+        settings.github_token,
+        settings.github_user,
+        settings.github_base_url,
+        settings.github_timeout_s,
+    )
     tokens = tokens if tokens is not None else TokenStore(settings.tokens_file)
     pairing = pairing if pairing is not None else PairingManager(tokens, settings.pairing_file)
     store = store if store is not None else Storage(settings.db_file, settings.language)
@@ -116,8 +124,8 @@ def create_app(
     pair_lockout = FailureLockout(max_failures=5, window_s=600, lockout_s=1800)
 
     app = FastAPI(
-        title="edge-llm",
-        version="0.1.0",
+        title="versus",
+        version="0.5.0",
         docs_url="/docs" if settings.debug else None,
         redoc_url=None,
         openapi_url="/openapi.json" if settings.debug else None,
@@ -290,11 +298,11 @@ def create_app(
 
         params = apply_thinking(user_settings.thinking, model, settings.thinking_models, params)
         log.info("chat device=%s model=%s route=%s", device.id, model, route_info.get("route"))
-        headers = {**SECURITY_HEADERS, "X-Edge-Model": model}
+        headers = {**SECURITY_HEADERS, "X-Versus-Model": model}
         if route_info:
-            headers["X-Edge-Route"] = str(route_info["route"])
+            headers["X-Versus-Route"] = str(route_info["route"])
         if conv_id:
-            headers["X-Edge-Conversation"] = conv_id
+            headers["X-Versus-Conversation"] = conv_id
             last = messages[-1]
             store.add_message(device.id, conv_id, last["role"], last["content"])
 
@@ -537,6 +545,56 @@ def create_app(
             raise HTTPException(400, str(exc)) from None
         log.info("extract device=%s ext=%s bytes=%d chars=%d", device.id, Path(safe_name).suffix, len(data), len(text))
         return {"name": safe_name, "text": text, "chars": len(text)}
+
+    # --- GitHub (tylko odczyt) -----------------------------------------
+    def github_status(exc: GitHubError) -> int:
+        return exc.status_code if exc.status_code in (400, 401, 403, 404, 429) else 502
+
+    @app.get("/v1/github/status")
+    async def github_status_endpoint(device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
+        return {
+            "authenticated": bool(settings.github_token),
+            "user": settings.github_user,
+            "mode": "token" if settings.github_token else "public",
+        }
+
+    @app.get("/v1/github/repos")
+    async def github_repos(
+        limit: int = 30, device: DeviceToken = Depends(require_device)
+    ) -> dict[str, Any]:
+        try:
+            return {"data": await github.repos(limit)}
+        except GitHubError as exc:
+            raise HTTPException(github_status(exc), str(exc)) from None
+
+    @app.get("/v1/github/repos/{owner}/{repo}/tree")
+    async def github_tree(
+        owner: str,
+        repo: str,
+        path: str = "",
+        ref: str = "",
+        device: DeviceToken = Depends(require_device),
+    ) -> dict[str, Any]:
+        try:
+            entries = await github.tree(owner, repo, path, ref)
+        except GitHubError as exc:
+            raise HTTPException(github_status(exc), str(exc)) from None
+        return {"owner": owner, "repo": repo, "path": path, "ref": ref, "entries": entries}
+
+    @app.get("/v1/github/repos/{owner}/{repo}/file")
+    async def github_file(
+        owner: str,
+        repo: str,
+        path: str,
+        ref: str = "",
+        device: DeviceToken = Depends(require_device),
+    ) -> dict[str, Any]:
+        try:
+            file = await github.file(owner, repo, path, ref)
+        except GitHubError as exc:
+            raise HTTPException(github_status(exc), str(exc)) from None
+        log.info("github file device=%s repo=%s/%s chars=%d", device.id, owner, repo, len(file["text"]))
+        return {"owner": owner, "repo": repo, "ref": ref, **file}
 
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
     # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.

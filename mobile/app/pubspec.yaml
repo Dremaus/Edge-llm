@@ -1,4 +1,4 @@
-name: edge_llm_app
+name: versus_app
 description: Aplikacja do prywatnego asystenta AI działającego na urządzeniu w domu.
 publish_to: "none"
 version: 0.1.0+1

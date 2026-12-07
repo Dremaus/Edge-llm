@@ -1,5 +1,5 @@
-/* Edge LLM PWA: świeży interfejs online, cache tylko jako fallback offline. */
-const CACHE = "edge-llm-v1";
+/* Versus PWA: świeży interfejs online, cache tylko jako fallback offline. */
+const CACHE = "versus-v1";
 const ASSETS = [
   "./",
   "./index.html",

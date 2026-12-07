@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "edge-llm-android"
+rootProject.name = "versus-android"
 include ":app"

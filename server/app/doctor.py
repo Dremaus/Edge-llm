@@ -1,6 +1,6 @@
-"""edge-llm doctor: szybki przegląd bezpieczeństwa i stanu urządzenia.
+"""versus doctor: szybki przegląd bezpieczeństwa i stanu urządzenia.
 
-Uruchom: `sudo edge-llm-doctor` (po instalacji) albo `python -m app.doctor`.
+Uruchom: `sudo versus-doctor` (po instalacji) albo `python -m app.doctor`.
 Tylko odczyt — niczego nie zmienia. `--deep` dodatkowo uruchamia ssh-audit i Lynis (jeśli są zainstalowane). Kod wyjścia: 0 = bez błędów, 1 = są FAIL, 2 = tylko ostrzeżenia.
 Sprawdza to, co da się ustalić z systemu; ustawień BIOS (hasło, Secure Boot w firmware) nie widzi.
 """
@@ -17,12 +17,12 @@ from pathlib import Path
 from typing import Callable
 
 PASS, WARN, FAIL = "PASS", "WARN", "FAIL"
-SERVICES = ["edge-llm", "ollama"]
+SERVICES = ["versus", "ollama"]
 OPTIONAL_SERVICES = ["tailscaled", "whisper", "fail2ban"]
 # Porty, które mogą słuchać poza localhost (SSH). Reszta tylko na 127.0.0.1 / ::1.
 PUBLIC_PORTS_ALLOWED = {22}
 
-DEFAULT_SCAN_PATHS = [Path("/etc/edge-llm.env"), Path("/etc/systemd/system"), Path("/opt/edge-llm/app")]
+DEFAULT_SCAN_PATHS = [Path("/etc/versus.env"), Path("/etc/systemd/system"), Path("/opt/versus/app")]
 
 Runner = Callable[[list[str]], tuple[int, str]]
 
@@ -212,7 +212,7 @@ def scan_config(paths: list[Path], max_files: int = 2000) -> list[str]:
         for f in files:
             if seen >= max_files:
                 return findings
-            if f.is_symlink() or not f.is_file() or f.suffix not in SCAN_SUFFIXES and f.name != "edge-llm.env":
+            if f.is_symlink() or not f.is_file() or f.suffix not in SCAN_SUFFIXES and f.name != "versus.env":
                 continue
             seen += 1
             try:
@@ -272,7 +272,7 @@ def check_sandbox(env_file: Path) -> list[Result]:
     return [Result(WARN, "uruchamianie kodu", f"włączone, ale brak: {missing} (narzędzie run_python nie jest rejestrowane)", "sudo device/sandbox-setup.sh")]
 
 
-def collect(sh: Runner = run, env_file: Path = Path("/etc/edge-llm.env"), state_dir: Path = Path("/var/lib/edge-llm"),
+def collect(sh: Runner = run, env_file: Path = Path("/etc/versus.env"), state_dir: Path = Path("/var/lib/versus"),
             dropin: Path = Path("/etc/systemd/system/ollama.service.d/egress.conf"), deep: bool = False,
             config_paths: list[Path] | None = None) -> list[Result]:
     results: list[Result] = []

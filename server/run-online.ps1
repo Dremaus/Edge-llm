@@ -1,4 +1,4 @@
-﻿# Uruchamia serwer Edge LLM w trybie online (NVIDIA NIM).
+﻿# Uruchamia serwer Versus w trybie online (NVIDIA NIM).
 # Przykład:
 #   .\run-online.ps1
 #   .\run-online.ps1 -Tunnel
@@ -7,7 +7,7 @@ param(
     [int]$Port = 8088,
     [string]$DataDir = (Join-Path $PSScriptRoot ".data"),
     [switch]$Tunnel,
-    [string]$PublicUrl = "https://gabaryt.taildc8d03.ts.net/edge"
+    [string]$PublicUrl = "https://dremauslab.pl/versus"
 )
 
 $ErrorActionPreference = "Stop"
@@ -24,6 +24,18 @@ if (-not $key) {
 if (-not $key) {
     throw "Brak klucza NVIDIA. Ustaw NVIDIA_API_KEY albo zapisz klucz w $env:USERPROFILE\API nvidia.txt."
 }
+
+if (-not $env:GITHUB_TOKEN) {
+    try {
+        $ghToken = (& gh auth token 2>$null)
+        if ($LASTEXITCODE -eq 0 -and $ghToken) {
+            $env:GITHUB_TOKEN = $ghToken.Trim()
+        }
+    } catch {
+        # GitHub jest opcjonalny; bez tokena działają publiczne repozytoria.
+    }
+}
+if (-not $env:GITHUB_USER) { $env:GITHUB_USER = "Dremaus" }
 
 $python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
@@ -48,7 +60,7 @@ $env:EDGE_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 $env:EDGE_CODE_MODEL = "poolside/laguna-xs-2.1"
 $env:EDGE_CODE_MODEL_ENABLED = "1"
 $env:EDGE_TOKENS_FILE = Join-Path $DataDir "tokens.json"
-$env:EDGE_DB_FILE = Join-Path $DataDir "edge.db"
+$env:EDGE_DB_FILE = Join-Path $DataDir "versus.db"
 $env:EDGE_PAIRING_FILE = Join-Path $DataDir "pairing.json"
 $env:EDGE_FILES_DIR = Join-Path $DataDir "files"
 $env:EDGE_SANDBOX_DIR = Join-Path $DataDir "sandbox"
@@ -63,7 +75,7 @@ $env:EDGE_DEBUG = "0"
 try {
     $existing = Invoke-RestMethod "http://127.0.0.1:$Port/ready" -TimeoutSec 2
     if ($existing.status) {
-        Write-Host "Edge LLM już działa na porcie $Port. Nic nie zmieniam." -ForegroundColor Yellow
+        Write-Host "Versus już działa na porcie $Port. Nic nie zmieniam." -ForegroundColor Yellow
         exit 0
     }
 } catch {
@@ -81,14 +93,14 @@ try {
 
     if ($Tunnel) {
         Write-Host "Dodaję Tailscale Funnel: $PublicUrl -> http://127.0.0.1:$Port" -ForegroundColor Cyan
-        & tailscale funnel --bg --https=443 --set-path=/edge "http://127.0.0.1:$Port"
+        & tailscale funnel --bg --https=443 --set-path=/versus "http://127.0.0.1:$Port"
         if ($LASTEXITCODE -ne 0) {
             Write-Warning "Nie udało się dodać ścieżki Funnel. Sprawdź: tailscale funnel status"
         }
     }
 
     Write-Host ""
-    Write-Host "Edge LLM online" -ForegroundColor Green
+    Write-Host "Versus online" -ForegroundColor Green
     Write-Host "  lokalnie: http://127.0.0.1:$Port/"
     if ($Tunnel) { Write-Host "  publicznie: $PublicUrl/" }
     Write-Host "  dane: $DataDir"
