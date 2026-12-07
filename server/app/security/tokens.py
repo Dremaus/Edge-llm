@@ -2,15 +2,19 @@
 
 - Token ma 256 bitów entropii i jest pokazywany tylko raz, przy tworzeniu.
 - Na dysku trzymamy wyłącznie skrót SHA-256 (przy 256 bitach losowości wolny
-  hash typu Argon2 nie jest potrzebny — nie da się go odgadnąć słownikowo).
+  hash typu Argon2 nie jest potrzebny, nie da się go odgadnąć słownikowo).
 - Porównanie w stałym czasie; plik zapisywany atomowo z uprawnieniami 0600.
 - Każde urządzenie można osobno unieważnić.
 
 Użycie (na urządzeniu):
-    python -m app.security.tokens add "Telefon Witka"
-    python -m app.security.tokens add-service signalsend "SignalSend prod" --scopes chat
+    python -m app.security.tokens add "Telefon Witka" [--out plik]
+    python -m app.security.tokens add-service signalsend "SignalSend prod" --scopes chat [--out plik]
     python -m app.security.tokens list
     python -m app.security.tokens revoke <id>
+
+Token nie jest wypisywany na standardowe wyjście. CLI zapisuje go do nowego
+pliku z uprawnieniami 0600 (domyślnie `token-<id>.txt` obok pliku tokenów)
+i pokazuje tylko ścieżkę. Po przekazaniu tokenu operator usuwa plik.
 
 Token usługowy (`add-service`) ma zakresy `chat`, `extract`, `stt` i nie daje
 dostępu do plików, pamięci, agenta, GitHuba, historii ani ustawień. Profil
@@ -171,19 +175,83 @@ class TokenStore:
             return match
 
 
+def _take_out(argv: list[str]) -> tuple[list[str], str | None]:
+    """Wydziela `--out <ścieżka>` z argumentów CLI."""
+    if "--out" not in argv:
+        return argv, None
+    index = argv.index("--out")
+    if index + 1 >= len(argv) or argv[index + 1].startswith("--"):
+        raise ValueError("--out wymaga ścieżki pliku")
+    return argv[:index] + argv[index + 2 :], argv[index + 1]
+
+
+def _token_file(default_path: str, token_id: str, out: str | None) -> Path:
+    if out:
+        return Path(out)
+    return Path(default_path).parent / f"token-{token_id}.txt"
+
+
+def _save_token_file(path: Path, secret: str) -> None:
+    """Zapisuje token do nowego pliku 0600; istniejącego pliku nie nadpisuje."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(secret + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+
+
+def _report_token(
+    store: TokenStore,
+    record: DeviceToken,
+    secret: str,
+    out: str | None,
+    default_path: str,
+    fields: list[str],
+) -> int:
+    target = _token_file(default_path, record.id, out)
+    try:
+        _save_token_file(target, secret)
+    except OSError as exc:
+        store.revoke(record.id)
+        print(f"Błąd: nie zapisano tokenu w {target}: {exc}")
+        print("Token unieważniony; spróbuj ponownie z inną ścieżką.")
+        return 1
+    print("\n".join([f"id: {record.id}", *fields, f"token: {target} (0600)"]))
+    print("Przekaż token operatorowi, a potem usuń plik.")
+    return 0
+
+
 def _cli(argv: list[str]) -> int:
     path = os.environ.get("EDGE_TOKENS_FILE", DEFAULT_PATH)
     store = TokenStore(path)
-    if argv[:1] == ["add"] and len(argv) >= 2:
-        record, secret = store.create(" ".join(argv[1:]))
-        print(f"id: {record.id}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # codeql[py/clear-text-logging-sensitive-data]
-        return 0
+    if argv[:1] == ["add"]:
+        try:
+            rest, out = _take_out(argv[1:])
+        except ValueError as exc:
+            print(f"Błąd: {exc}")
+            return 2
+        name = " ".join(rest).strip()
+        if not name:
+            print(__doc__)
+            return 2
+        record, secret = store.create(name)
+        return _report_token(store, record, secret, out, path, [f"nazwa: {record.name}"])
     if argv[:1] == ["add-service"]:
         rest = argv[1:]
+        try:
+            rest, out = _take_out(rest)
+        except ValueError as exc:
+            print(f"Błąd: {exc}")
+            return 2
         scopes: list[str] = ["chat"]
         if "--scopes" in rest:
             index = rest.index("--scopes")
-            if index + 1 >= len(rest):
+            if index + 1 >= len(rest) or rest[index + 1].startswith("--"):
                 print("--scopes wymaga listy, np. chat,extract")
                 return 2
             scopes = rest[index + 1].split(",")
@@ -197,9 +265,18 @@ def _cli(argv: list[str]) -> int:
         except ValueError as exc:
             print(f"Błąd: {exc}")
             return 2
-        # Token jest pokazywany raz, to cel CLI; nie trafia do logów serwera.
-        print(f"id: {record.id}\naplikacja: {record.app}\nzakresy: {', '.join(record.scopes)}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # codeql[py/clear-text-logging-sensitive-data]
-        return 0
+        return _report_token(
+            store,
+            record,
+            secret,
+            out,
+            path,
+            [
+                f"aplikacja: {record.app}",
+                f"zakresy: {', '.join(record.scopes)}",
+                f"nazwa: {record.name}",
+            ],
+        )
     if argv[:1] == ["list"]:
         for t in store.list():
             state = "UNIEWAŻNIONY" if t.revoked else "aktywny"

@@ -80,7 +80,9 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
 export EDGE_TOKENS_FILE="$PWD/.tokens.json"
-python -m app.security.tokens add "Mój laptop"   # token pokazywany tylko raz
+python -m app.security.tokens add "Mój laptop"   # token trafi do pliku 0600
+CLI zapisuje token do nowego pliku z uprawnieniami 0600 (domyślnie `token-<id>.txt` obok pliku tokenów) i pokazuje tylko ścieżkę. Opcjonalnie wskaż plik przez `--out <ścieżka>`. Po przekazaniu tokenu operator usuwa plik.
+
 export EDGE_DB_FILE="$PWD/.edge.db" EDGE_PAIRING_FILE="$PWD/.pairing.json"
 uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8080
 ```

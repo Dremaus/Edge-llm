@@ -98,6 +98,8 @@ docker compose -f deploy/docker-compose.online.yml exec versus \
   python -m app.security.tokens add "Telefon"
 ```
 
+CLI zapisuje token do nowego pliku z uprawnieniami 0600 (domyślnie `token-<id>.txt` obok pliku tokenów) i pokazuje tylko ścieżkę. Opcjonalnie wskaż plik przez `--out <ścieżka>`. Po przekazaniu tokenu operator usuwa plik.
+
 Unieważnienie:
 
 ```bash
