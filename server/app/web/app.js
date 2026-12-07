@@ -424,6 +424,9 @@ async function api(path, options = {}) {
     body,
     signal: options.signal,
     cache: "no-store",
+  }).catch((error) => {
+    if (error.name === "AbortError") throw error;
+    throw new Error("Brak połączenia z serwerem. Sprawdź sieć i adres.");
   });
   if (response.status === 401) {
     signOut(true);
