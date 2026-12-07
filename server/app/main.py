@@ -38,7 +38,7 @@ from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
 from .providers import ProviderRouter, build_provider_clients, model_providers
 from .router import ModelRouter
-from .security.redact import mask_content_pii
+from .security.redact import mask_content_pii, mask_secrets
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
@@ -431,28 +431,54 @@ def create_app(
 
         if profile is not None and profile.structured:
             getter = getattr(llm, "complete_usage", None)
-            if getter is not None:
-                content, usage = await getter(model, messages, **params)
-            else:
-                content = await llm.complete(model, messages, **params)
-                usage = {}
+
+            async def complete_structured(
+                msgs: list[dict[str, Any]], **kw: Any
+            ) -> tuple[str, dict[str, Any]]:
+                if getter is not None:
+                    return await getter(model, msgs, **kw)
+                return await llm.complete(model, msgs, **kw), {}
+
+            content, usage = await complete_structured(messages, **params)
+            allowed_ids = {s["id"] for s in sources}
             try:
-                parsed = parse_structured(content, {s["id"] for s in sources})
+                parsed = parse_structured(content, allowed_ids)
             except CitationError as exc:
-                record_usage(usage, content, "invalid_response")
-                log.warning("structured response rejected app=%s code=%s", profile.key, exc.code)
-                messages_by_code = {
-                    "invalid_citation": "Odpowiedź wskazała źródło spoza dostarczonych",
-                    "invalid_response": "Nieprawidłowa odpowiedź modelu",
-                }
-                return JSONResponse(
+                # Jedna próba naprawy, tylko dla złego JSON. Cytat spoza źródeł
+                # nie jest naprawialny przez ponowienie i kończy się od razu.
+                if exc.code != "invalid_response":
+                    record_usage(usage, content, "invalid_response")
+                    log.warning("structured response rejected app=%s code=%s", profile.key, exc.code)
+                    return _structured_error(exc.code, headers)
+                repair_messages = [
+                    *messages,
+                    {"role": "assistant", "content": content[:4000]},
                     {
-                        "error": messages_by_code.get(exc.code, "Nieprawidłowa odpowiedź modelu"),
-                        "code": exc.code,
+                        "role": "user",
+                        "content": (
+                            "Poprzednia odpowiedź nie była poprawnym JSON. Zwróć wyłącznie "
+                            "poprawny JSON z polami answer, citations, confidence, notices. "
+                            "Bez markdown i bez komentarza."
+                        ),
                     },
-                    422,
-                    headers=headers,
-                )
+                ]
+                try:
+                    repaired, usage2 = await complete_structured(repair_messages, **params)
+                    parsed = parse_structured(repaired, allowed_ids)
+                except CitationError as second:
+                    record_usage(usage, content, "invalid_response")
+                    record_usage(usage2, repaired, "invalid_response")
+                    log.warning(
+                        "structured response rejected after repair app=%s code=%s",
+                        profile.key,
+                        second.code,
+                    )
+                    return _structured_error(second.code, headers)
+                usage = _sum_usage(usage, usage2)
+                content = repaired
+                log.info("structured response repaired app=%s", profile.key)
+            parsed["answer"] = mask_secrets(parsed["answer"])
+            parsed["notices"] = [mask_secrets(n) for n in parsed["notices"]]
             record_usage(usage, content)
             return JSONResponse(
                 {
@@ -491,6 +517,8 @@ def create_app(
         else:
             content = await llm.complete(model, messages, **params)
             usage = {}
+        # Sekrety w odpowiedzi maskujemy zawsze, niezależnie od decyzji o VIN.
+        content = mask_secrets(content)
         save_reply(content)
         record_usage(usage, content)
         payload: dict[str, Any] = {
@@ -773,6 +801,29 @@ def create_app(
         app.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")
 
     return app
+
+
+def _structured_error(code: str, headers: dict[str, str]) -> JSONResponse:
+    messages_by_code = {
+        "invalid_citation": "Odpowiedź wskazała źródło spoza dostarczonych",
+        "invalid_response": "Nieprawidłowa odpowiedź modelu",
+    }
+    return JSONResponse(
+        {
+            "error": messages_by_code.get(code, "Nieprawidłowa odpowiedź modelu"),
+            "code": code,
+        },
+        422,
+        headers=headers,
+    )
+
+
+def _sum_usage(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
+    total = dict(first)
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        if isinstance(first.get(key), int) or isinstance(second.get(key), int):
+            total[key] = (first.get(key) or 0) + (second.get(key) or 0)
+    return total
 
 
 def _content_chars(messages: list[dict[str, Any]]) -> int:

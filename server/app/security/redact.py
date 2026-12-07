@@ -34,6 +34,10 @@ _PATTERNS = [
     re.compile(r"\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}"),  # JWT
     re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/\-]{20,}=*"),
     re.compile(r"\btskey-[A-Za-z0-9\-]{20,}"),  # Tailscale
+    re.compile(r"\bnvapi-[A-Za-z0-9_\-]{10,}"),  # NVIDIA NIM
+    re.compile(r"\boc_sk_[A-Za-z0-9_\-]{10,}"),  # OpenCode Console
+    re.compile(r"\bgsk_[A-Za-z0-9]{20,}"),  # Groq
+    re.compile(r"\bAIza[A-Za-z0-9_\-]{20,}"),  # Google API
 ]
 # hasło=..., password: ..., api_key = ... — maskujemy wartość, zostawiamy nazwę pola
 _ASSIGNMENT = re.compile(
