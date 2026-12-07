@@ -18,9 +18,14 @@ from typing import Any
 from .config import Settings
 from .llm import LLMClient
 from .nvidia import NvidiaClient, NvidiaError
-from .profiles import AppProfile, ProfileError
+from .profiles import PROVIDERS, AppProfile, ProfileError
 
-PROVIDERS = ("nvidia", "groq", "google", "opencode")
+__all__ = [
+    "PROVIDERS",
+    "ProviderRouter",
+    "build_provider_clients",
+    "model_providers",
+]
 
 
 def build_provider_clients(settings: Settings) -> dict[str, LLMClient]:
@@ -64,13 +69,14 @@ def model_providers(profiles: dict[str, AppProfile]) -> dict[str, str]:
     mapping: dict[str, str] = {}
     for profile in profiles.values():
         for model in profile.models:
+            provider = profile.providers.get(model, profile.provider)
             previous = mapping.get(model)
-            if previous is not None and previous != profile.provider:
+            if previous is not None and previous != provider:
                 raise ProfileError(
                     f"Model {model!r} jest przypisany do dwóch dostawców: "
-                    f"{previous} i {profile.provider} (profil {profile.key})"
+                    f"{previous} i {provider} (profil {profile.key})"
                 )
-            mapping[model] = profile.provider
+            mapping[model] = provider
     return mapping
 
 

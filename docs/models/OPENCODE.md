@@ -172,7 +172,44 @@ Wszystkie rekomendacje są **płatne**. Nie istnieje darmowa ścieżka API w tym
 - **Model może zwrócić 200 z pustą treścią.** Wymagany walidator niepustej odpowiedzi i retry na fallback.
 - **Ten klucz nie widzi konsoli (403).** Saldo i faktury trzeba sprawdzać w przeglądarce, nie API.
 
-## 9. Odtworzenie pomiaru
+## 9. DeepSeek vs Nemotron Ultra (decyzja właściciela)
+
+Właściciel polecił zostać przy API NVIDIA i zamiast `nvidia/nemotron-3-ultra-550b-a55b` dodać DeepSeek.
+NVIDIA **nie ma DeepSeek w katalogu** — sprawdzone na żywo: 32 modele, zero trafień „deep”. Jedynym działającym
+źródłem jest OpenCode (`deepseek-v4.1-flash`, retencja 0 dni, płatny).
+
+Bezpośredni test na tych samych sześciu zadaniach (`docs/models/results/nvidia-ultra-vs-deepseek-2026-12-07.jsonl`):
+
+| Zadanie | Nemotron Ultra (NVIDIA, free trial) | DeepSeek V4.1 Flash (OpenCode, płatny) | Wygrywa |
+| --- | --- | --- | --- |
+| OSK | policzył udział kosztów 41%, zauważył 1,5 h na lekcję i ryzyko nadgodzin | powtórzył liczby, urwał się w połowie zdania | **Ultra** |
+| SignalSend | wymyślił „case’y referencyjne” i załącznik, którego nie ma | bez wymyślonych materiałów, ale urwał się | **DeepSeek** (fakty) |
+| SerwisPro | „pompa odpompująca”, dopisał sprawdzenie szczelności | tylko to, co było w zgłoszeniu | **DeepSeek** (bezpieczniejszy) |
+| ePapug | nie odpowiedział na „kiedy”, dodał ozdobnik prawny | nie odpowiedział na „kiedy” | remis — problem promptu |
+| eSkarbonka | poprawny cytat i disclaimer | poprawny cytat i disclaimer | remis |
+| Fleet Tech | dopowiedział przyczynę (utrata komunikacji, uszkodzenie układu) | odmówił zgadywania bez dokumentacji | **DeepSeek** |
+
+Czas: Ultra 2,39–4,73 s, DeepSeek 2,64–6,87 s. Ultra jest darmowy w trialu, DeepSeek kosztuje ~$0,00026
+za zapytanie. Wniosek: **DeepSeek nie jest lepszy globalnie** — wygrywa na dyscyplinie faktów (SignalSend,
+SerwisPro, Fleet), przegrywa na analizie liczb (OSK). Nie ma podstaw, żeby zastąpić Ultra wszędzie.
+
+### Jak to włączono
+
+Profil może łączyć dostawców: domyślny `provider` plus nadpisania `providers` per model.
+
+```json
+"models": ["nvidia/nemotron-3.5-bolt-e4b", "deepseek-v4.1-flash"],
+"providers": {"deepseek-v4.1-flash": "opencode"}
+```
+
+Router (`server/app/providers.py`) wysyła każdy model do jego dostawcy, a konflikt (ten sam model u dwóch
+dostawców) blokuje start serwera. W `deploy/acer/app-profiles.example.json` Ultra w SignalSend zastąpiono
+DeepSeekiem — jako model zapasowy, bo Bolt zostaje darmowy i pierwszy.
+
+Wymaga: `OPENCODE_API_KEY` w `/etc/versus.env` i salda pay-as-you-go. Bez klucza profil z DeepSeek zwróci
+czytelne 503, a reszta Versus działa dalej na NVIDIA.
+
+## 10. Odtworzenie pomiaru
 
 ```bash
 # klucz tylko ze środowiska, nigdy w komendzie

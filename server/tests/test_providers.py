@@ -106,6 +106,54 @@ def test_model_providers_maps_each_model():
     assert mapping["gemini-3.5-flash-lite"] == "google"
 
 
+def test_mixed_profile_overrides_single_model_provider():
+    mixed = AppProfile(
+        key="signalsend",
+        name="SignalSend",
+        system="test",
+        models=("nvidia/nemotron-3.5-bolt-e4b", "deepseek-v4.1-flash"),
+        provider="nvidia",
+        providers={"deepseek-v4.1-flash": "opencode"},
+    )
+    mapping = model_providers({"signalsend": mixed})
+    assert mapping["nvidia/nemotron-3.5-bolt-e4b"] == "nvidia"
+    assert mapping["deepseek-v4.1-flash"] == "opencode"
+
+
+def test_profile_rejects_override_for_unknown_model(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        '{"apps": {"osk": {"name": "OSK", "system": "test", "models": ["m"], '
+        '"providers": {"inny": "opencode"}}}}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ProfileError):
+        load_profiles(path)
+
+
+def test_profile_rejects_unknown_override_provider(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        '{"apps": {"osk": {"name": "OSK", "system": "test", "models": ["m"], '
+        '"providers": {"m": "openrouter"}}}}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ProfileError):
+        load_profiles(path)
+
+
+def test_override_conflict_between_profiles_is_rejected():
+    a = AppProfile(
+        key="a", name="a", system="test", models=("deepseek-v4.1-flash",), provider="nvidia",
+        providers={"deepseek-v4.1-flash": "opencode"},
+    )
+    b = AppProfile(
+        key="b", name="b", system="test", models=("deepseek-v4.1-flash",), provider="groq",
+    )
+    with pytest.raises(ProfileError):
+        model_providers({"a": a, "b": b})
+
+
 class FakeClient:
     def __init__(self, label: str) -> None:
         self.label = label
