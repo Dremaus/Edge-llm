@@ -2,7 +2,8 @@
 
 Przebieg:
 1. Na urządzeniu (konsola/SSH) uruchamiamy `python -m app.security.pairing new`.
-   Powstaje kod ważny 10 minut, wyświetlany jako QR z adresem urządzenia.
+   Powstaje kod ważny 10 minut (TTL zmienia `EDGE_PAIRING_TTL_S`, 60 s – 7 dni),
+   wyświetlany jako QR z adresem urządzenia. `new N` tworzy N kodów (1-50).
 2. Aplikacja skanuje QR i wysyła kod na `POST /v1/pair`.
 3. Serwer wymienia kod na token urządzenia (pokazywany tylko raz) i spala kod.
 
@@ -34,8 +35,21 @@ from pathlib import Path
 from .tokens import TokenStore
 
 CODE_TTL_S = 600
+MIN_TTL_S = 60
+MAX_TTL_S = 7 * 24 * 3600
+MAX_BATCH = 50
 MAX_BAD_ATTEMPTS = 10
 DEFAULT_PATH = "/var/lib/versus/pairing.json"
+
+
+def _env_ttl_s() -> int:
+    """TTL kodu z `EDGE_PAIRING_TTL_S` (60 s – 7 dni); domyślnie 10 minut."""
+    raw = os.environ.get("EDGE_PAIRING_TTL_S", "").strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return CODE_TTL_S
+    return max(MIN_TTL_S, min(MAX_TTL_S, value))
 
 
 def _hash(code: str) -> str:
@@ -56,10 +70,12 @@ class PairingManager:
         tokens: TokenStore,
         path: str | os.PathLike[str] | None = None,
         clock: Callable[[], float] = time.time,
+        ttl_s: int | None = None,
     ) -> None:
         self._tokens = tokens
         self._path = Path(path) if path else None
         self._clock = clock
+        self._ttl_s = max(MIN_TTL_S, min(MAX_TTL_S, ttl_s)) if ttl_s else _env_ttl_s()
         self._lock = threading.Lock()
         self._mem: dict = {"codes": [], "bad_attempts": 0}
 
@@ -97,7 +113,7 @@ class PairingManager:
     def new_code(self) -> tuple[str, float]:
         """Zwraca kod (np. 'K7Q2-M9XA-3F') i czas wygaśnięcia."""
         raw = base64.b32encode(secrets.token_bytes(7)).decode()[:10]  # 50 bitów
-        expires = self._clock() + CODE_TTL_S
+        expires = self._clock() + self._ttl_s
         with self._lock:
             data = self._prune(self._read())
             data["codes"].append({"sha256": _hash(raw), "expires": expires})
@@ -138,19 +154,37 @@ def _print_qr(payload: str) -> None:
 
 
 def _cli(argv: list[str]) -> int:
-    if argv[:1] != ["new"]:
+    if not argv or argv[0] != "new":
         print(__doc__)
         return 2
+    try:
+        count = int(argv[1]) if len(argv) > 1 else 1
+    except ValueError:
+        print(f"Liczba kodów musi być liczbą 1-{MAX_BATCH}")
+        return 2
+    if not 1 <= count <= MAX_BATCH:
+        print(f"Liczba kodów musi być w zakresie 1-{MAX_BATCH}")
+        return 2
+
     tokens = TokenStore(os.environ.get("EDGE_TOKENS_FILE", "/var/lib/versus/tokens.json"))
     manager = PairingManager(tokens, os.environ.get("EDGE_PAIRING_FILE", DEFAULT_PATH))
-    code, expires = manager.new_code()
     url = os.environ.get("EDGE_PUBLIC_URL", "")
-    payload = json.dumps({"v": 1, "url": url, "code": code}, separators=(",", ":"))
-    _print_qr(payload)
-    print(f"Kod parowania: {code}")
-    print(f"Ważny do: {time.strftime('%H:%M:%S', time.localtime(expires))} (jednorazowy)")
+    codes = [manager.new_code() for _ in range(count)]
+
+    if count == 1:
+        code, _ = codes[0]
+        payload = json.dumps({"v": 1, "url": url, "code": code}, separators=(",", ":"))
+        _print_qr(payload)
+    else:
+        ttl_min = max(1, round((codes[0][1] - time.time()) / 60))
+        print(f"Kody parowania: {count} (jednorazowe, ważne {ttl_min} min)")
+
+    for index, (code, expires) in enumerate(codes, start=1):
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(expires))
+        prefix = f"{index:2d}. " if count > 1 else ""
+        print(f"{prefix}{code}  (ważny do {stamp})")
     if not url:
-        print("Wskazówka: ustaw EDGE_PUBLIC_URL (np. https://urzadzenie.tailnet.ts.net), żeby QR zawierał adres.")
+        print("Wskazówka: ustaw EDGE_PUBLIC_URL, żeby QR zawierał adres.")
     return 0
 
 

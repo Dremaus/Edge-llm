@@ -48,6 +48,29 @@ def test_code_expires():
         mgr.redeem(code, "a")
 
 
+def test_ttl_from_env_is_clamped(monkeypatch):
+    monkeypatch.setenv("EDGE_PAIRING_TTL_S", "43200")
+    mgr, _, clock = make()
+    _, expires = mgr.new_code()
+    assert expires - clock.t == 43200
+    monkeypatch.setenv("EDGE_PAIRING_TTL_S", "5")
+    mgr, _, clock = make()
+    _, expires = mgr.new_code()
+    assert expires - clock.t == 60
+
+
+def test_cli_batch_creates_unique_codes(tmp_path, monkeypatch, capsys):
+    from app.security.pairing import _cli
+
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(tmp_path / "tokens.json"))
+    monkeypatch.setenv("EDGE_PAIRING_FILE", str(tmp_path / "pairing.json"))
+    assert _cli(["new", "3"]) == 0
+    lines = [line for line in capsys.readouterr().out.splitlines() if "ważny do" in line]
+    codes = [line.split()[1] for line in lines]
+    assert len(codes) == 3 and len(set(codes)) == 3
+    assert _cli(["new", "0"]) == 2
+
+
 def test_code_accepts_formatting_variants():
     mgr, *_ = make()
     code, _ = mgr.new_code()
