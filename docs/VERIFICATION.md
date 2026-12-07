@@ -8,7 +8,7 @@ ani deklaracji bez dowodu.
 ```text
 cd server
 .venv\Scripts\python -m pytest -q
-266 passed, 4 skipped
+270 passed, 4 skipped
 ```
 
 ```text
@@ -51,12 +51,13 @@ files=28 findings=0
 
 ## CI
 
-- Versus: PR #9, https://github.com/Dremaus/Versus/pull/9.
-  CI: https://github.com/Dremaus/Versus/actions/runs/47860927560 (wszystkie joby pass).
-  Security: https://github.com/Dremaus/Versus/actions/runs/47860927501 (CodeQL, ZAP,
-  Trivy, gitleaks pass). Dwa alerty CodeQL `py/clear-text-logging-sensitive-data`
-  w CLI tokenów zostały odrzucone z uzasadnieniem: to jednorazowe wyświetlenie
-  tokenu operatorowi, nie log serwera ani HTTP.
+- Versus: PR #9 scalony, https://github.com/Dremaus/Versus/pull/9.
+- Versus: PR #10 (draft) poprawia CLI tokenów, https://github.com/Dremaus/Versus/pull/10.
+  CLI nie wypisuje już tokenu; zapisuje go do pliku 0600 i pokazuje ścieżkę.
+  CodeQL: https://github.com/Dremaus/Versus/actions/runs/47864810508 (pass).
+  Alert py/clear-text-logging-sensitive-data dla server/app/security/tokens.py
+  nie występuje. Poprzednie odrzucenie alertów w PR #9 zostało zastąpione
+  poprawką kodu, bo komentarz # codeql[...] nie wyciszał alertu.
 - SignalSend: PR #7 (draft), https://github.com/Dremaus/signalsend/pull/7.
   Checków nie uruchamiano lokalnie; GitHub Actions pokaże wynik po pushu.
 
