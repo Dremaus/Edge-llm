@@ -10,6 +10,10 @@
 - Cloudflare Tunnel (już działający) kieruje `dremauslab.pl` na `localhost:80`.
 - Caddy na Acerze ma trasę `/versus/*` → `versus:8088` (bez zmian DNS).
 - Nie publikujemy portu 8088 na hoście; Caddy i Versus są w sieci `fleet-home`.
+- Repozytorium: https://github.com/Dremaus/Versus (rename z `Edge-llm`, redirecty działają).
+- Wydanie: https://github.com/Dremaus/Versus/releases/tag/v0.5.0 (APK + zrzut).
+- Obraz zbudowany z `main` po poprawce tytułów rozmów i allowlisty GitHub API.
+- Backup danych: `/var/backups/versus-YYYY-MM-DD.tgz`.
 
 ## Deploy / aktualizacja
 

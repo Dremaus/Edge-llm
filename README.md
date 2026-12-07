@@ -10,6 +10,12 @@ Tryb online działa na serwerze **Acer** i jest dostępny pod
 **https://dremauslab.pl/versus/**. Versus ma też read-only przeglądarkę
 repozytoriów GitHub (`docs/ACER.md`, `docs/ONLINE.md`).
 
+![Czat Versus z wyborem modelu](docs/assets/versus-chat.jpg)
+
+Przeglądarka repozytoriów GitHub (tylko odczyt, z tokenem lub publicznie):
+
+![Repozytoria GitHub w Versus](docs/assets/versus-github.jpg)
+
 Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jest w dokumencie projektowym: https://claude.ai/artifact/WgErVzXtiF86DtRptPqoMX
 
 ## Struktura repozytorium
