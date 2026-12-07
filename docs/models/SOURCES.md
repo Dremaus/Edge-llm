@@ -1,35 +1,46 @@
 # Źródła — stan faktyczny
 
-Cel zlecenia: 500 źródeł. **Zebrano 80 zweryfikowanych URL-i** (żądanie HTTP 200/202 w dniu 2026-12-07).
-Nie uzupełnialiśmy liczby wymyślonymi adresami ani twierdzeniami. Jeden kandydat
-(`console.groq.com/docs/zero-data-retention`) zwrócił 404 i został odrzucony; nie ma go w CSV.
+Cel zlecenia: 500 źródeł. **Zebrano 507 zweryfikowanych URL-i** (żądanie HTTP 200/202 w dniu 2026-12-07).
+Nie uzupełnialiśmy liczby wymyślonymi adresami ani twierdzeniami.
 
 Pełna lista: `docs/models/SOURCES.csv` (kolumny: URL, tytuł, data sprawdzenia, typ, co potwierdza, wiarygodność).
+Partie: `SOURCES-BATCH-01.md` … `SOURCES-BATCH-05.md`. Zbieranie: `tools/research_sources.py`
+(arXiv API + wskazana dokumentacja, deduplikacja po URL, kontrola HTTP).
 
 ## Skład
 
 | Typ | Liczba |
 | --- | --- |
+| preprint (arXiv) | 406 |
 | karta modelu | 20 |
-| dokumentacja API | 16 |
+| dokumentacja API | 17 |
 | dokumentacja dostawcy | 11 |
+| dokumentacja | 11 |
+| standard | 8 |
+| regulamin | 7 |
 | benchmark niezależny | 6 |
-| regulamin | 5 |
 | licencja | 5 |
 | raport techniczny | 5 |
 | leaderboard PL | 3 |
 | katalog publiczny | 2 |
 | cennik | 2 |
-| pozostałe (komunikat, artykuł rządowy, przegląd, narzędzie, standard) | 5 |
-| **Razem** | **80** |
+| pozostałe | 4 |
+| **Razem** | **507** |
 
-Wiarygodność: **A** — 72 źródła oficjalne (dostawca, licencja, regulamin, raport), **B** — 7 niezależnych
-benchmarków/mediów z metodologią, **C** — 1 agregacja bez pełnej metodologii.
+Wiarygodność: **A** — 93 źródła oficjalne (dostawca, licencja, regulamin, standard),
+**B** — 413 preprintów i niezależnych benchmarków, **C** — 1 agregacja bez pełnej metodologii.
+
+## Jakość, nie tylko liczba
+
+- 406 wpisów to preprinty z arXiv. Twierdzenie każdego to **pierwsze zdanie abstraktu**
+  (oznaczone „Abstrakt:”), a nie niezależna weryfikacja. To materiał do przeglądu, nie dowód.
+- Każdy preprint ma wiarygodność **B** i status „jedno źródło”. Nie traktujemy go jako
+  potwierdzenia bez drugiego, niezależnego źródła.
+- 93 źródła **A** to dokumentacja, regulaminy i standardy użyte w decyzjach.
+- Deduplikacja: 78 duplikatów pominiętych w pięciu partiach; 0 odrzuconych HTTP.
 
 ## Czego nie ma i dlaczego
 
-- **Nie ma 500 źródeł.** Rynek modeli z 2026-12-07 ma ograniczoną liczbę oficjalnych kart i niezależnych
-  testów; dalsze wpisy byłyby duplikatami albo adresami bez treści.
 - **Brak polskich leaderboardów dla nowych modeli NVIDIA.** Open PL LLM Leaderboard obejmuje modele otwarte
   i nie zawiera Nemotronów 3.x, Kimi K3.1, GLM-5.3 ani Mistral Large 4. PLCC i CPTUB również ich nie mają.
   Dlatego jakość polskiego tych modeli opieramy na własnym pomiarze (30 pytań fikcyjnych), nie na rankingu.
