@@ -1155,10 +1155,12 @@ $$("[data-prompt]").forEach((button) => {
 function openSidebar() {
   els.sidebar.classList.add("open");
   els.scrim.hidden = false;
+  $("#open-sidebar").setAttribute("aria-expanded", "true");
 }
 function closeSidebar() {
   els.sidebar.classList.remove("open");
   els.scrim.hidden = true;
+  $("#open-sidebar").setAttribute("aria-expanded", "false");
 }
 
 $("#new-chat").addEventListener("click", newChat);

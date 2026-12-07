@@ -410,6 +410,11 @@ public class MainActivity extends Activity {
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
             speechRecognizer.setRecognitionListener(new VoiceListener());
         }
+        if (micButton != null && "Słucham…".contentEquals(micButton.getText())) {
+            speechRecognizer.cancel();
+            resetMic();
+            return;
+        }
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL");
@@ -576,6 +581,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (speechRecognizer != null) {
+            speechRecognizer.cancel();
+        }
+        resetMic();
         if (web != null) web.onPause();
         super.onPause();
     }
