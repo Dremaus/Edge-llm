@@ -67,8 +67,8 @@ Uwagi do pomiaru:
   odpowiedzi na trialu.
 - **Brak karty publicznej** dla Gemma 3 12B/4B na build.nvidia.com; nie ma więc oficjalnego kontekstu, licencji
   ani limitu wyjścia do cytowania.
-- **Brak modeli polskich** (Bielik, PLLuM) w katalogu NVIDIA. Dla polszczyzny trzeba either lokalnej instancji
-  (Ollama + Bielik/PLLuM), either osobnego providera — poza zakresem tego PR.
+- **Brak modeli polskich** (Bielik, PLLuM) w katalogu NVIDIA. Dla polszczyzny trzeba wybrać lokalną instancję
+  (Ollama + Bielik/PLLuM) albo osobnego providera — poza zakresem tego PR.
 
 ## 4. Zasady wyboru modeli do profili
 

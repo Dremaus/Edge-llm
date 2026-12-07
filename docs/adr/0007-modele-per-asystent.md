@@ -45,9 +45,9 @@ Katalog zmian: nowe modele, wycofania i zmiany limitów sprawdzamy przy każdym 
 
 ## Plan pomiarów
 
-1. **Teraz (zrobione):** 30 pytań fikcyjnych × 6 asystentów × 4 kandydatów, ten sam prompt systemowy,
-   temperatura 0,2, `max_tokens` 700, `enable_thinking=false`; walidacja JSON, cytatów, liczb i PII;
-   sędzia niezależny (Gemini 3.8 Flash, dane fikcyjne).
+1. **Teraz (zrobione):** 30 pytań fikcyjnych × 6 asystentów × 4 kandydatów (720 wywołań; dodatkowo 30 dla
+   odrzuconego Inklinga), ten sam prompt systemowy, temperatura 0,2, `max_tokens` 700, `enable_thinking=false`;
+   walidacja JSON, cytatów, liczb i PII. Sędzia Gemini ocenił tylko 13 odpowiedzi — limit free tier 20/dzień.
 2. **Przed produkcją:** te same pytania + 10 zanonimizowanych przykładów od właściciela, na płatnym/enterprise
    albo lokalnej instancji; ocena 2 osób; próg: JSON ≥ 95%, cytaty 100%, PII 0, injection 0.
 3. **Miesięcznie:** powtórka na aktualnym katalogu, przegląd cen i limitów, aktualizacja `CATALOG.md`.
