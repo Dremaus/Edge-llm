@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from pathlib import Path
 from typing import Any
 
@@ -25,21 +26,24 @@ from .agent import sandbox
 from .agent.builtin import SPECS, build_registry
 from .agent.policy import PolicyConfig, ToolPolicy
 from .agent.runner import AgentRunner
+from .citations import CitationError, build_system_prompt, normalize_sources, parse_structured
 from .files import FileError, FileStore, clean_name
 from .config import SYSTEM_PROMPTS, Settings, get_settings
 from .extract import ExtractError, extract_text
 from .fallback import ModelFallback
 from .github import GitHubClient, GitHubError
+from .profiles import ProfileStore
 from .thinking import apply_thinking
 from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaClient, NvidiaError
 from .router import ModelRouter
+from .security.redact import mask_content_pii
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
 from .security.tokens import DeviceToken, TokenStore
 from .security.validation import ValidationError, clean_messages, clean_params
-from .sse import tee_stream
+from .sse import tee_stream_usage
 from .status import collect
 from .storage import SettingsError, Storage
 
@@ -75,6 +79,7 @@ def create_app(
     store: Storage | None = None,
     stt: Transcriber | None = None,
     github: GitHubClient | None = None,
+    profiles: ProfileStore | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     if llm is None:
@@ -104,6 +109,7 @@ def create_app(
     tokens = tokens if tokens is not None else TokenStore(settings.tokens_file)
     pairing = pairing if pairing is not None else PairingManager(tokens, settings.pairing_file)
     store = store if store is not None else Storage(settings.db_file, settings.language)
+    profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
     router = ModelRouter(settings, llm)
     file_store = FileStore(settings.files_dir)
     stt = stt or (WhisperClient(settings.whisper_url) if settings.stt_enabled else None)
@@ -163,6 +169,24 @@ def create_app(
                 return candidate[:64]
         return request.client.host if request.client else "unknown"
 
+    app_limiters: dict[str, TokenBucket] = {}
+
+    def service_path_allowed(path: str, scopes: list[str]) -> bool:
+        """Token usługowy widzi tylko zasoby objęte zakresem."""
+        if path in ("/v1/models", "/v1/meta"):
+            return True
+        if path == "/v1/chat/completions":
+            return "chat" in scopes
+        if path == "/v1/extract":
+            return "extract" in scopes
+        if path == "/v1/audio/transcriptions":
+            return "stt" in scopes
+        return False
+
+    def day_start_utc() -> float:
+        now = time.time()
+        return now - now % 86400
+
     def require_device(request: Request, authorization: str = Header(default="")) -> DeviceToken:
         key = client_key(request)
         if lockout.is_blocked(key):
@@ -174,7 +198,23 @@ def create_app(
             log.warning("auth failed from=%s", key)
             raise HTTPException(401, "Brak dostępu")
         lockout.record_success(key)
-        if not limiter.allow(device.id):
+        if device.kind == "service":
+            if not service_path_allowed(request.url.path, device.scopes):
+                log.warning("service scope denied app=%s path=%s", device.app, request.url.path)
+                raise HTTPException(403, "Token usługowy nie ma dostępu do tego zasobu")
+            profile = profiles.get(device.app)
+            if profile is None:
+                log.warning("service token without profile app=%s", device.app)
+                raise HTTPException(403, "Brak profilu aplikacji")
+            bucket = app_limiters.get(profile.key)
+            if bucket is None:
+                bucket = TokenBucket(profile.rate_per_min, max(1, int(profile.rate_per_min)))
+                app_limiters[profile.key] = bucket
+            if not bucket.allow(profile.key):
+                raise HTTPException(429, "Limit zapytań aplikacji. Spróbuj później.")
+            if store.usage_since(profile.key, day_start_utc()) >= profile.daily_tokens:
+                raise HTTPException(429, "Dzienny budżet tokenów aplikacji został wyczerpany.")
+        elif not limiter.allow(device.id):
             raise HTTPException(429, "Zbyt wiele zapytań. Zwolnij.")
         return device
 
@@ -242,7 +282,11 @@ def create_app(
 
     @app.get("/v1/models")
     async def models(device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
-        ids = [AUTO_MODEL, *sorted(settings.allowed_models)]
+        if device.kind == "service":
+            profile = profiles.get(device.app)
+            ids = [AUTO_MODEL, *(profile.models if profile else [])]
+        else:
+            ids = [AUTO_MODEL, *sorted(settings.allowed_models)]
         return {"object": "list", "data": [{"id": i, "object": "model"} for i in ids]}
 
     @app.get("/v1/meta")
@@ -274,31 +318,69 @@ def create_app(
             message = str(exc) if isinstance(exc, ValidationError) else "Nieprawidłowy JSON"
             raise HTTPException(400, message) from None
 
-        user_settings = store.get_settings()
-        if not any(m["role"] == "system" for m in messages):
-            prompt = SYSTEM_PROMPTS.get(user_settings.language, SYSTEM_PROMPTS["en"])
-            messages = [{"role": "system", "content": prompt}, *messages]
-
-        conv_id = body.get("conversation_id")
-        if conv_id is not None and (not isinstance(conv_id, str) or not store.owns(device.id, conv_id)):
-            raise HTTPException(404, "Nie znaleziono rozmowy")
+        profile = profiles.get(device.app) if device.kind == "service" else None
+        sources: list[dict[str, str]] = []
+        if profile is not None:
+            if body.get("conversation_id") is not None:
+                raise HTTPException(400, "Token usługowy nie ma historii rozmów")
+            # Zasady aplikacji nadpisują system klienta; treść maskujemy drugi raz.
+            messages = [m for m in messages if m["role"] != "system"]
+            if profile.redact:
+                messages = [{**m, "content": mask_content_pii(m["content"])} for m in messages]
+            if profile.structured:
+                try:
+                    sources = normalize_sources(body.get("sources"))
+                except CitationError as exc:
+                    raise HTTPException(400, str(exc)) from None
+                system_prompt = build_system_prompt(profile.system, sources, profile.locale)
+            else:
+                system_prompt = profile.system
+            messages = [{"role": "system", "content": system_prompt}, *messages]
+            conv_id = None
+        else:
+            user_settings = store.get_settings()
+            if not any(m["role"] == "system" for m in messages):
+                prompt = SYSTEM_PROMPTS.get(user_settings.language, SYSTEM_PROMPTS["en"])
+                messages = [{"role": "system", "content": prompt}, *messages]
+            conv_id = body.get("conversation_id")
+            if conv_id is not None and (
+                not isinstance(conv_id, str) or not store.owns(device.id, conv_id)
+            ):
+                raise HTTPException(404, "Nie znaleziono rozmowy")
 
         model = body.get("model") or AUTO_MODEL
         route_info: dict[str, Any] = {}
-        if model == AUTO_MODEL:
+        if profile is not None:
+            if model == AUTO_MODEL:
+                model = profile.models[0]
+            elif model not in profile.models:
+                raise HTTPException(400, "Model niedostępny dla tej aplikacji")
+        elif model == AUTO_MODEL:
             decision = await router.route(messages, prefer_alt=user_settings.chat_model == "bielik")
             model = decision["model"]
             route_info = {"route": decision["route"], "reason": decision.get("reason")}
         elif model not in settings.allowed_models:
             raise HTTPException(400, "Niedozwolony model")
 
-        # Nową rozmowę zakładamy dopiero po pełnej walidacji (bez pustych wpisów po błędach).
-        if conv_id is None and body.get("save") is True:
-            conv_id = store.create_conversation(device.id, _title(messages))
+        if profile is not None:
+            requested_max = params.get("max_tokens")
+            params["max_tokens"] = (
+                min(int(requested_max), profile.max_tokens)
+                if isinstance(requested_max, int) and not isinstance(requested_max, bool)
+                else profile.max_tokens
+            )
+            params["temperature"] = profile.temperature
+        else:
+            # Nową rozmowę zakładamy dopiero po pełnej walidacji (bez pustych wpisów po błędach).
+            if conv_id is None and body.get("save") is True:
+                conv_id = store.create_conversation(device.id, _title(messages))
+            params = apply_thinking(user_settings.thinking, model, settings.thinking_models, params)
 
-        params = apply_thinking(user_settings.thinking, model, settings.thinking_models, params)
-        log.info("chat device=%s model=%s route=%s", device.id, model, route_info.get("route"))
+        label = f"app={profile.key}" if profile else f"device={device.id}"
+        log.info("chat %s route=%s", label, route_info.get("route"))
         headers = {**SECURITY_HEADERS, "X-Versus-Model": model}
+        if profile is not None:
+            headers["X-Versus-Profile"] = profile.key
         if route_info:
             headers["X-Versus-Route"] = str(route_info["route"])
         if conv_id:
@@ -310,41 +392,114 @@ def create_app(
             if conv_id and text:
                 store.add_message(device.id, conv_id, "assistant", text, model=model)
 
+        started = time.monotonic()
+
+        def record_usage(usage: dict[str, Any], content: str, outcome: str = "ok") -> None:
+            if profile is None:
+                return
+            prompt_tokens, completion_tokens = _usage_counts(usage, messages, content)
+            store.add_usage(
+                profile.key,
+                model,
+                prompt_tokens,
+                completion_tokens,
+                outcome,
+                int((time.monotonic() - started) * 1000),
+            )
+
         async def guarded_stream(source: Any) -> Any:
             """Po nagłówkach SSE nie zmienimy statusu, więc błąd wysyłamy jako zdarzenie."""
             try:
-                async for chunk in tee_stream(source, save_reply):
+                async for chunk in source:
                     yield chunk
             except NvidiaError as exc:
-                log.warning("nvidia stream error device=%s status=%s", device.id, exc.status_code)
-                yield f"data: {json.dumps({'error': str(exc)})}\n\n".encode()
+                log.warning("nvidia stream error %s status=%s", label, exc.status_code)
+                yield b'data: {"error": "Model jest chwilowo niedost\\u0119pny", "code": "upstream"}\n\n'
                 yield b"data: [DONE]\n\n"
 
+        def stream_done(text: str, usage: dict[str, Any]) -> None:
+            save_reply(text)
+            record_usage(usage, text)
+
+        if profile is not None and profile.structured:
+            getter = getattr(llm, "complete_usage", None)
+            if getter is not None:
+                content, usage = await getter(model, messages, **params)
+            else:
+                content = await llm.complete(model, messages, **params)
+                usage = {}
+            try:
+                parsed = parse_structured(content, {s["id"] for s in sources})
+            except CitationError as exc:
+                record_usage(usage, content, "invalid_response")
+                log.warning("structured response rejected app=%s code=%s", profile.key, exc.code)
+                messages_by_code = {
+                    "invalid_citation": "Odpowiedź wskazała źródło spoza dostarczonych",
+                    "invalid_response": "Nieprawidłowa odpowiedź modelu",
+                }
+                return JSONResponse(
+                    {
+                        "error": messages_by_code.get(exc.code, "Nieprawidłowa odpowiedź modelu"),
+                        "code": exc.code,
+                    },
+                    422,
+                    headers=headers,
+                )
+            record_usage(usage, content)
+            return JSONResponse(
+                {
+                    "object": "chat.completion",
+                    "model": model,
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {"role": "assistant", "content": parsed["answer"]},
+                            "finish_reason": "stop",
+                        }
+                    ],
+                    "structured": parsed,
+                    "versus": {"profile": profile.key},
+                },
+                headers=headers,
+            )
+
         if body.get("stream") is True:
-            stream_headers = {**headers, "X-Accel-Buffering": "no", "Cache-Control": "no-cache, no-transform"}
+            stream_headers = {
+                **headers,
+                "X-Accel-Buffering": "no",
+                "Cache-Control": "no-cache, no-transform",
+            }
             return StreamingResponse(
-                guarded_stream(llm.stream(model, messages, **params)),
+                tee_stream_usage(
+                    guarded_stream(llm.stream(model, messages, **params)), stream_done
+                ),
                 media_type="text/event-stream",
                 headers=stream_headers,
             )
 
-        content = await llm.complete(model, messages, **params)
+        getter = getattr(llm, "complete_usage", None) if profile is not None else None
+        if getter is not None:
+            content, usage = await getter(model, messages, **params)
+        else:
+            content = await llm.complete(model, messages, **params)
+            usage = {}
         save_reply(content)
-        return JSONResponse(
-            {
-                "object": "chat.completion",
-                "model": model,
-                "choices": [
-                    {
-                        "index": 0,
-                        "message": {"role": "assistant", "content": content},
-                        "finish_reason": "stop",
-                    }
-                ],
-                "edge": {**route_info, "conversation_id": conv_id},
-            },
-            headers=headers,
-        )
+        record_usage(usage, content)
+        payload: dict[str, Any] = {
+            "object": "chat.completion",
+            "model": model,
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": content},
+                    "finish_reason": "stop",
+                }
+            ],
+            "edge": {**route_info, "conversation_id": conv_id},
+        }
+        if profile is not None:
+            payload["versus"] = {"profile": profile.key}
+        return JSONResponse(payload, headers=headers)
 
     # --- agent z narzędziami --------------------------------------------
     @app.post("/v1/agent")
@@ -478,6 +633,13 @@ def create_app(
     async def list_audit(limit: int = 100, device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
         return {"data": store.list_audit(device.id, limit)}
 
+    @app.get("/v1/usage")
+    async def usage_report(days: int = 7, device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
+        """Dziennik użycia aplikacji (bez treści zapytań); tylko token urządzenia."""
+        days = max(1, min(days, 90))
+        since = time.time() - days * 86400
+        return {"since": since, "data": store.usage_report(since)}
+
     # --- pamięć agenta (notatki): podgląd i usuwanie przez użytkownika -----
     @app.get("/v1/memory")
     async def list_memory(device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
@@ -603,6 +765,42 @@ def create_app(
         app.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")
 
     return app
+
+
+def _content_chars(messages: list[dict[str, Any]]) -> int:
+    total = 0
+    for message in messages:
+        content = message.get("content")
+        if isinstance(content, str):
+            total += len(content)
+        elif isinstance(content, list):
+            total += sum(
+                len(part.get("text", ""))
+                for part in content
+                if isinstance(part, dict) and isinstance(part.get("text"), str)
+            )
+    return total
+
+
+def _estimate_tokens(chars: int) -> int:
+    # Ostrożny szacunek dla modeli bez pola usage: ~3 znaki na token.
+    return max(1, chars // 3) if chars else 0
+
+
+def _usage_counts(
+    usage: dict[str, Any], messages: list[dict[str, Any]], content: str
+) -> tuple[int, int]:
+    prompt = usage.get("prompt_tokens") if isinstance(usage, dict) else None
+    completion = usage.get("completion_tokens") if isinstance(usage, dict) else None
+    prompt_tokens = (
+        int(prompt) if isinstance(prompt, int) and prompt >= 0 else _estimate_tokens(_content_chars(messages))
+    )
+    completion_tokens = (
+        int(completion)
+        if isinstance(completion, int) and completion >= 0
+        else _estimate_tokens(len(content or ""))
+    )
+    return prompt_tokens, completion_tokens
 
 
 def _title(messages: list[dict[str, Any]]) -> str:

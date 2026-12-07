@@ -42,6 +42,12 @@ urządzenia, a nic nie jest dostępne z internetu bez uwierzytelnionego, szyfrow
 | Podmieniona aktualizacja | Aktualizacje podpisane kluczem producenta, weryfikowane przed instalacją; możliwość wycofania | ⏳ |
 | Kradzież telefonu | Token w Keystore/Keychain, blokada biometryczna aplikacji, zdalne unieważnienie tokenu | ✅ |
 
+| Nadmiarowy dostęp tokenu aplikacji | Tokeny usługowe z zakresami `chat`/`extract`/`stt`; 403 na plikach, agencie, GitHubie, historii i pamięci; brak profilu = 403 | ✅ |
+| PII w treści wysyłanej do modelu | Maskowanie w aplikacji i druga warstwa w Versus (PESEL, NIP, REGON, IBAN, telefon, e-mail; sumy kontrolne) | ✅ |
+| Zmyślone źródło, przepis lub stawka | Odpowiedź ustrukturyzowana; cytaty tylko z `sources`; walidacja 422; źródła w blokach `<<<UNTRUSTED>>>` | ✅ |
+| Nadużycie kosztów przez aplikację | Limit zapytań na minutę i dzienny budżet tokenów per aplikacja; 429 przed wywołaniem modelu | ✅ |
+| Treść zapytań w logach | `usage_log` bez treści; logi zawierają aplikację, model, liczbę tokenów i czas | ✅ |
+
 ## Utwardzenie urządzenia (device/install.sh)
 
 - UFW: domyślnie blokada ruchu przychodzącego, otwarty tylko interfejs Tailscale (i SSH z limitem).

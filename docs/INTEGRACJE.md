@@ -102,3 +102,77 @@ bez niego, maskowanie ma testy, logi bez treści, zaktualizowana polityka prywat
 | Prompt injection z treści użytkowników i e-maili | Brak narzędzi dla tokenów usługowych, treść w blokach UNTRUSTED, wynik to tylko szkic |
 | Koszt i nadużycia | Limity per aplikacja, token tylko na serwerze, brak publicznego czatu |
 | Awaria serwera Versus | Funkcja znika, aplikacja działa dalej |
+
+## 9. Stan realizacji (2026-12-07)
+
+### Faza 0 — Versus (zrealizowana na `feat/versus-service-integrations`)
+
+| Element | Stan | Dowód |
+| --- | --- | --- |
+| 0.1 tokeny usługowe z zakresami | ✅ | `app/security/tokens.py`, `tests/test_service.py::test_service_token_is_denied_outside_scope` |
+| 0.2 profile aplikacji | ✅ | `app/profiles.py`, `deploy/acer/app-profiles.example.json`, test `test_profile_overrides_client_system_and_forces_no_history` |
+| 0.3 limity per aplikacja | ✅ | `test_profile_rate_limit_returns_429`, `test_daily_budget_returns_429_before_calling_model` |
+| 0.4 maskowanie PII | ✅ | `app/security/redact.py`, `test_mask_pii_each_pattern`, `test_service_chat_masks_pii_before_model` |
+| 0.5 odpowiedź z walidacją cytatów | ✅ | `app/citations.py`, `test_structured_response_rejects_unknown_citation` |
+| 0.6 dziennik użycia bez treści | ✅ | `app/storage.py` (`usage_log`), `test_usage_log_has_no_content_and_reports_tokens` |
+| 0.7 lokalna instancja Ollama | ⛔ TODO(właściciel) | Czeka na zakup mini PC; decyzja z §7 niepodjęta |
+| Klienci TS i Python | ✅ | `clients/typescript`, `clients/python`, CI job `clients` |
+
+### Faza 1 — SignalSend i Fleet Tech
+
+| Aplikacja | Stan | Uwaga |
+| --- | --- | --- |
+| SignalSend | 🟡 PR #7 (draft) | Przełącznik domyślnie wyłączony, egzekwowany w backendzie, osobna zgoda przy żądaniu, test „0 wywołań”, dane fikcyjne, polityka prywatności PL/EN |
+| Fleet Tech | ⛔ zablokowane | Wymaga zgody właściciela na wysyłkę danych telemetrycznych (§7). Bez zgody nie ma PR z danymi. Pytanie do decyzji: czy raport diagnostyki może trafić do Versus w trybie online (NVIDIA), czy tylko do instancji lokalnej? Zakres pól: opis alarmu, model, kod błędu, bez adresów bramek, numerów seryjnych i lokalizacji |
+| Portfolio | ⛔ poza tą sesją | Osobna sesja zgodnie z poleceniem |
+
+### Fazy 2–3 — oczekują na decyzje właściciela
+
+- **OSK Control, SerwisPro, eSkarbonka** — brak zgody na przetwarzanie danych firm przez NVIDIA
+  (nowy podmiot przetwarzający). Do decyzji: czy dane firm mogą trafić do NVIDIA, czy czekamy
+  na instancję lokalną (0.7). eSkarbonka dodatkowo wymaga decyzji o serwerowym pośredniku,
+  bo dziś działa wyłącznie lokalnie.
+- **Osiedle Admin** — brak backendu i instancji lokalnej dla danych mieszkańców.
+- **ePapug** — decyzja projektu: brak AI widocznego dla użytkownika; narzędzie redakcyjne
+  autora może powstać dopiero po potwierdzeniu tej granicy.
+
+Każda z tych integracji ma już profil danych i kolejkę w tym dokumencie; kod nie powstał,
+bo warunek z §6 nie jest spełniony.
+
+### Ograniczenia fazy 0 zapisane świadomie
+
+- **STT a PII.** Audio nie da się zamaskować przed wysłaniem; maskowanie działa
+  dopiero na transkrypcie. Dlatego zakres `stt` nie jest przeznaczony do danych
+  osobowych do decyzji właściciela o instancji lokalnej.
+- **Token = aplikacja, nie użytkownik.** Limity i dziennik są per aplikacja;
+  jeden wyciek tokenu obciąża kwotę całej aplikacji. Krótkotrwałe tokeny
+  i osobny prefiks API (`/app/v1/...`) to TODO fazy 1, gdy dołączą kolejne
+  aplikacje.
+- **Brak `request_id`.** Logi Versus i aplikacji nie mają wspólnego identyfikatora;
+  korelacja jest ręczna. TODO przed wzrostem ruchu.
+
+## 10. Pytania do właściciela (blokady)
+
+Poniższe pytania dotyczą decyzji z §7. Do czasu odpowiedzi nie powstaje kod
+z prawdziwymi danymi ani PR w repozytorium produktu.
+
+1. **Fleet Tech, telemetria.** Czy raport diagnostyki i alarm może trafić do
+   Versus w trybie online (NVIDIA)? Proponowany zakres: opis alarmu, model
+   urządzenia, kod błędu, stan; bez adresów bramek, numerów seryjnych,
+   lokalizacji i tras komend. Bez zgody integracja zostaje zablokowana.
+   Warunki dodatkowe: token tylko `chat`, brak narzędzi, odpowiedź tylko tekst
+   w UI, `safety-check` z repo Fleet Tech i telefon do właściciela przed PR.
+2. **OSK Control.** Czy miesięczne agregaty (liczba kursantów, zdawalność,
+   przychód) mogą trafić do NVIDIA, czy czekamy na instancję lokalną 0.7?
+3. **SerwisPro.** Czy opis pracy bez danych klienta (typ urządzenia, czynność,
+   czas) może trafić do NVIDIA? Kwoty i faktury zostają w kodzie.
+4. **eSkarbonka.** Czy aplikacja może korzystać z serwerowego pośrednika Versus,
+   skoro dziś działa lokalnie? Jeśli nie, integracja czeka na instancję lokalną.
+5. **Osiedle Admin.** Czy dane mieszkańców mają pozostać wyłącznie w instancji
+   lokalnej? Jakie pola ogłoszenia mogą trafić do modelu po maskowaniu?
+6. **ePapug.** Czy utrzymujemy zakaz AI widocznego dla użytkownika i zostawiamy
+   tylko narzędzie redakcyjne autora? Rekomendacja: tak.
+7. **Budżety.** Czy wartości startowe z profili są akceptowane: SignalSend
+   200 000 tokenów dziennie i 20 zapytań/min, pozostałe aplikacje bez profilu
+   do czasu decyzji?
+

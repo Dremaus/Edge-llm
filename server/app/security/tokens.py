@@ -8,8 +8,13 @@
 
 Użycie (na urządzeniu):
     python -m app.security.tokens add "Telefon Witka"
+    python -m app.security.tokens add-service signalsend "SignalSend prod" --scopes chat
     python -m app.security.tokens list
     python -m app.security.tokens revoke <id>
+
+Token usługowy (`add-service`) ma zakresy `chat`, `extract`, `stt` i nie daje
+dostępu do plików, pamięci, agenta, GitHuba, historii ani ustawień. Profil
+aplikacji (app/profiles.py) wybiera prompt, modele i limity.
 """
 
 from __future__ import annotations
@@ -18,16 +23,19 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sys
 import tempfile
 import threading
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 TOKEN_PREFIX = "vs_"
 DEFAULT_PATH = "/var/lib/versus/tokens.json"
+SERVICE_SCOPES = frozenset({"chat", "extract", "stt"})
+APP_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
 
 
 @dataclass
@@ -37,6 +45,9 @@ class DeviceToken:
     sha256: str
     created: int
     revoked: bool = False
+    kind: str = "device"  # "device" (telefon/UI) albo "service" (aplikacja)
+    scopes: list[str] = field(default_factory=list)
+    app: str = ""  # klucz profilu aplikacji; tylko dla kind="service"
 
 
 def _hash(token: str) -> str:
@@ -101,6 +112,35 @@ class TokenStore:
             self._save()
         return record, secret
 
+    def create_service(
+        self, app: str, name: str, scopes: list[str] | tuple[str, ...]
+    ) -> tuple[DeviceToken, str]:
+        """Token aplikacji: tylko wskazane zakresy, bez plików i historii."""
+        if not APP_KEY_RE.fullmatch(app or ""):
+            raise ValueError("Klucz aplikacji: małe litery, cyfry, '-' lub '_' (2–41 znaków)")
+        clean_scopes = sorted({str(s).strip() for s in scopes if str(s).strip()})
+        if not clean_scopes:
+            raise ValueError("Token usługowy wymaga co najmniej jednego zakresu")
+        unknown = set(clean_scopes) - SERVICE_SCOPES
+        if unknown:
+            raise ValueError(f"Nieznane zakresy: {', '.join(sorted(unknown))}")
+        clean_name = name.strip()[:64] or f"aplikacja:{app}"
+        secret = TOKEN_PREFIX + secrets.token_urlsafe(32)
+        record = DeviceToken(
+            id=secrets.token_hex(4),
+            name=clean_name,
+            sha256=_hash(secret),
+            created=int(time.time()),
+            kind="service",
+            scopes=clean_scopes,
+            app=app,
+        )
+        with self._lock:
+            self._reload_if_changed()
+            self._tokens[record.id] = record
+            self._save()
+        return record, secret
+
     def revoke(self, token_id: str) -> bool:
         with self._lock:
             self._reload_if_changed()
@@ -134,14 +174,40 @@ class TokenStore:
 def _cli(argv: list[str]) -> int:
     path = os.environ.get("EDGE_TOKENS_FILE", DEFAULT_PATH)
     store = TokenStore(path)
-    if len(argv) >= 2 and argv[0] == "add":
+    if argv[:1] == ["add"] and len(argv) >= 2:
         record, secret = store.create(" ".join(argv[1:]))
-        print(f"id: {record.id}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")
+        print(f"id: {record.id}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # codeql[py/clear-text-logging-sensitive-data]
+        return 0
+    if argv[:1] == ["add-service"]:
+        rest = argv[1:]
+        scopes: list[str] = ["chat"]
+        if "--scopes" in rest:
+            index = rest.index("--scopes")
+            if index + 1 >= len(rest):
+                print("--scopes wymaga listy, np. chat,extract")
+                return 2
+            scopes = rest[index + 1].split(",")
+            rest = rest[:index] + rest[index + 2 :]
+        if len(rest) != 2:
+            print(__doc__)
+            return 2
+        app, name = rest
+        try:
+            record, secret = store.create_service(app, name, scopes)
+        except ValueError as exc:
+            print(f"Błąd: {exc}")
+            return 2
+        # Token jest pokazywany raz, to cel CLI; nie trafia do logów serwera.
+        print(f"id: {record.id}\naplikacja: {record.app}\nzakresy: {', '.join(record.scopes)}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # codeql[py/clear-text-logging-sensitive-data]
         return 0
     if argv[:1] == ["list"]:
         for t in store.list():
             state = "UNIEWAŻNIONY" if t.revoked else "aktywny"
-            print(f"{t.id}  {state:12}  {time.strftime('%Y-%m-%d', time.localtime(t.created))}  {t.name}")
+            extra = f"  [{t.kind}:{t.app}:{','.join(t.scopes)}]" if t.kind == "service" else ""
+            print(
+                f"{t.id}  {state:12}  {time.strftime('%Y-%m-%d', time.localtime(t.created))}  "
+                f"{t.name}{extra}"
+            )
         return 0
     if len(argv) == 2 and argv[0] == "revoke":
         ok = store.revoke(argv[1])

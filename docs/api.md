@@ -124,3 +124,56 @@ nagłówkach HTTP; klient powinien je pokazać i zakończyć wiadomość.
 Role modeli: `router`, `main`, `alt`, `vision`, `code`. Obrazy trafiają do `vision`.
 Model `code` jest ponawiany na `main`, gdy NIM odrzuci go kodem 400/404/422.
 Szczegóły: [ONLINE.md](ONLINE.md).
+
+## Tokeny usługowe (integracje aplikacji)
+
+Aplikacja nigdy nie dostaje tokenu właściciela. Operator tworzy osobny token z zakresem:
+
+```bash
+python -m app.security.tokens add-service signalsend "SignalSend prod" --scopes chat
+python -m app.security.tokens add-service serwispro-stt "SerwisPro STT" --scopes stt
+```
+
+Zakresy: `chat`, `extract`, `stt`. Token usługowy **nie ma** dostępu do `/v1/files`,
+`/v1/agent`, `/v1/github`, `/v1/conversations`, `/v1/memory`, `/v1/settings`,
+`/v1/devices`, `/v1/status`, `/v1/audit` ani `/v1/usage` — serwer zwraca 403,
+zanim cokolwiek trafi do modelu. `GET /v1/models` i `/v1/meta` są dozwolone.
+
+Profil aplikacji (`EDGE_APP_PROFILES_FILE`, domyślnie `/var/lib/versus/app-profiles.json`)
+jest wybierany przez token (`app`), nie przez klienta. Profil ustawia prompt systemowy,
+dozwolone modele, `max_tokens`, `temperature`, limity i wymusza `save: false`.
+Odpowiedź ma nagłówek `X-Versus-Profile`. Brak profilu = 403.
+
+```http
+POST /v1/chat/completions
+Authorization: Bearer vs_...
+{"model": "auto", "messages": [{"role": "user", "content": "..."}], "save": false}
+```
+
+- `model: auto` wybiera pierwszy model z profilu; inny model spoza profilu → 400.
+- Wiadomość `system` klienta jest odrzucana i zastępowana promptem profilu.
+- Limity: `rate_per_min` (429) i `daily_tokens` liczony od północy UTC (429).
+- PII (PESEL, NIP, REGON, IBAN, telefon, e-mail) jest maskowane drugą warstwą
+  przed wysłaniem do modelu; etykiety: `[PESEL]`, `[NIP]`, `[REGON]`, `[IBAN]`,
+  `[TELEFON]`, `[E-MAIL]`.
+
+### Odpowiedź ustrukturyzowana z cytatami
+
+Gdy profil ma `structured: true`, klient wysyła źródła:
+
+```http
+POST /v1/chat/completions
+{"messages": [{"role": "user", "content": "Jaka jest opłata?"}],
+ "sources": [{"id": "art-12", "text": "Opłata wynosi 10 zł."}]}
+```
+
+Model odpowiada wyłącznie w JSON: `{"answer", "citations", "confidence", "notices"}`.
+Serwer odrzuca cytat spoza `sources` (422, `code: invalid_citation`), niepoprawny
+JSON (422, `code: invalid_response`) i duplikaty identyfikatorów (400). Treść źródeł
+jest przekazywana w blokach `<<<UNTRUSTED id=...>>>` jako dane, nie polecenia.
+
+### Dziennik użycia
+
+`GET /v1/usage?days=7` (tylko token urządzenia) zwraca wywołania per aplikacja:
+liczba, tokeny wejścia/wyjścia, czas ostatniego wywołania. Tabela `usage_log`
+nie ma kolumny z treścią zapytania ani odpowiedzi.

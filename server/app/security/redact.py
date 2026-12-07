@@ -1,7 +1,12 @@
-"""Maskowanie sekretów w tekście zapisywanym na urządzeniu (historia, notatki, logi).
+"""Maskowanie sekretów i danych osobowych w tekście.
 
-Wzorce obejmują typowe formaty kluczy i tokenów. To zabezpieczenie dodatkowe: chroni przed
-tym, że hasło wklejone do rozmowy zostanie zapisane i potem znalezione w kopii zapasowej.
+Dwie warstwy:
+1. `mask_secrets` — klucze, tokeny, hasła (historia, notatki, logi).
+2. `mask_pii` — PESEL, NIP, REGON, IBAN, telefon, e-mail; druga warstwa przed
+   wysłaniem treści do Versus (pierwsza jest w aplikacji klienta).
+
+Wzorce PESEL/NIP/REGON/IBAN sprawdzają sumę kontrolną, żeby nie maskować
+przypadkowych liczb. Telefon i e-mail maskujemy po formacie.
 """
 
 from __future__ import annotations
@@ -9,6 +14,14 @@ from __future__ import annotations
 import re
 
 MASK = "[SEKRET]"
+PII_LABELS = {
+    "pesel": "[PESEL]",
+    "nip": "[NIP]",
+    "regon": "[REGON]",
+    "iban": "[IBAN]",
+    "phone": "[TELEFON]",
+    "email": "[E-MAIL]",
+}
 
 _PATTERNS = [
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S),
@@ -27,6 +40,98 @@ _ASSIGNMENT = re.compile(
     r"(?i)\b(pass(?:word|wd)?|has[łl]o|secret|token|api[_-]?key|klucz)\b(\s*[:=]\s*)(?:\"[^\"\n]{3,}\"|'[^'\n]{3,}'|[^\s\"',;]{4,})"
 )
 
+_PESEL_RE = re.compile(r"(?<!\d)\d{11}(?!\d)")
+_NIP_RE = re.compile(r"(?<!\d)\d{3}[- ]?\d{3}[- ]?\d{2}[- ]?\d{2}(?!\d)")
+_REGON_RE = re.compile(r"(?<!\d)(?:\d{9}|\d{14})(?!\d)")
+_IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}[ ]?[A-Z0-9]{1,4}\b")
+_EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")
+_PHONE_RE = re.compile(
+    r"(?<!\d)(?:\+?48[ -]?)?(?:\d{3}[ -]\d{3}[ -]\d{3}|\d{2}[ -]\d{3}[ -]\d{2}[ -]\d{2})(?!\d)"
+    r"|(?<!\d)\+48\d{9}(?!\d)"
+    r"|(?<!\d)0048\d{9}(?!\d)"
+)
+
+
+def _digits(value: str) -> str:
+    return "".join(ch for ch in value if ch.isdigit())
+
+
+def _valid_pesel(value: str) -> bool:
+    digits = _digits(value)
+    if len(digits) != 11:
+        return False
+    weights = (1, 3, 7, 9, 1, 3, 7, 9, 1, 3)
+    total = sum(int(d) * w for d, w in zip(digits[:10], weights))
+    control = (10 - total % 10) % 10
+    month = int(digits[2:4])
+    day = int(digits[4:6])
+    return control == int(digits[10]) and 1 <= month % 20 <= 12 and 1 <= day <= 31
+
+
+def _valid_nip(value: str) -> bool:
+    digits = _digits(value)
+    if len(digits) != 10:
+        return False
+    weights = (6, 5, 7, 2, 3, 4, 5, 6, 7)
+    total = sum(int(d) * w for d, w in zip(digits[:9], weights))
+    return total % 11 != 10 and total % 11 == int(digits[9])
+
+
+def _valid_regon(value: str) -> bool:
+    digits = _digits(value)
+    if len(digits) == 9:
+        weights = (8, 9, 2, 3, 4, 5, 6, 7)
+        total = sum(int(d) * w for d, w in zip(digits[:8], weights))
+        return total % 11 % 10 == int(digits[8])
+    if len(digits) == 14:
+        weights9 = (8, 9, 2, 3, 4, 5, 6, 7)
+        first = sum(int(d) * w for d, w in zip(digits[:8], weights9))
+        if first % 11 % 10 != int(digits[8]):
+            return False
+        weights14 = (2, 4, 8, 5, 0, 9, 7, 3, 6, 1, 2, 4, 8)
+        total = sum(int(d) * w for d, w in zip(digits[:13], weights14))
+        return total % 11 % 10 == int(digits[13])
+    return False
+
+
+def _valid_iban(value: str) -> bool:
+    compact = value.replace(" ", "").upper()
+    if not 15 <= len(compact) <= 34:
+        return False
+    if not (compact[:2].isalpha() and compact[2:4].isdigit()):
+        return False
+    tail = compact[4:] + compact[:4]
+    digits = "".join(str(int(ch, 36)) if ch.isalpha() else ch for ch in tail)
+    try:
+        return int(digits) % 97 == 1
+    except ValueError:
+        return False
+
+
+def _ibans(text: str) -> str:
+    def repl(match: re.Match[str]) -> str:
+        return PII_LABELS["iban"] if _valid_iban(match.group(0)) else match.group(0)
+
+    return _IBAN_RE.sub(repl, text)
+
+
+def _pesels(text: str) -> str:
+    return _PESEL_RE.sub(
+        lambda m: PII_LABELS["pesel"] if _valid_pesel(m.group(0)) else m.group(0), text
+    )
+
+
+def _nips(text: str) -> str:
+    return _NIP_RE.sub(
+        lambda m: PII_LABELS["nip"] if _valid_nip(m.group(0)) else m.group(0), text
+    )
+
+
+def _regons(text: str) -> str:
+    return _REGON_RE.sub(
+        lambda m: PII_LABELS["regon"] if _valid_regon(m.group(0)) else m.group(0), text
+    )
+
 
 def mask_secrets(text: str) -> str:
     for pattern in _PATTERNS:
@@ -34,13 +139,41 @@ def mask_secrets(text: str) -> str:
     return _ASSIGNMENT.sub(lambda m: f"{m.group(1)}{m.group(2)}{MASK}", text)
 
 
+def mask_pii(text: str) -> str:
+    if not text:
+        return text
+    text = _ibans(text)
+    text = _pesels(text)
+    text = _nips(text)
+    text = _regons(text)
+    text = _PHONE_RE.sub(PII_LABELS["phone"], text)
+    return _EMAIL_RE.sub(PII_LABELS["email"], text)
+
+
+def mask_all(text: str) -> str:
+    """Sekrety i dane osobowe — domyślna warstwa Versus przed modelem."""
+    return mask_pii(mask_secrets(text))
+
+
 def mask_content(content):
-    """Maskuje tekst w treści wiadomości (napis albo lista części)."""
+    """Maskuje sekrety w treści wiadomości (napis albo lista części)."""
     if isinstance(content, str):
         return mask_secrets(content)
     if isinstance(content, list):
         return [
             {**p, "text": mask_secrets(p["text"])} if isinstance(p, dict) and isinstance(p.get("text"), str) else p
+            for p in content
+        ]
+    return content
+
+
+def mask_content_pii(content):
+    """Maskuje sekrety i PII w treści wiadomości (napis albo lista części)."""
+    if isinstance(content, str):
+        return mask_all(content)
+    if isinstance(content, list):
+        return [
+            {**p, "text": mask_all(p["text"])} if isinstance(p, dict) and isinstance(p.get("text"), str) else p
             for p in content
         ]
     return content

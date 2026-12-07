@@ -1,9 +1,10 @@
-"""Przechwytywanie treści ze strumienia SSE (format OpenAI), żeby zapisać odpowiedź w historii."""
+"""Przechwytywanie treści i usage ze strumienia SSE (format OpenAI)."""
 
 from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
+from typing import Any
 
 
 class DeltaCollector:
@@ -12,6 +13,7 @@ class DeltaCollector:
     def __init__(self) -> None:
         self._buffer = b""
         self._parts: list[str] = []
+        self.usage: dict[str, Any] = {}
 
     def feed(self, chunk: bytes) -> None:
         self._buffer += chunk
@@ -25,8 +27,13 @@ class DeltaCollector:
                 continue
             try:
                 event = json.loads(data)
+            except ValueError:
+                continue
+            if isinstance(event, dict) and isinstance(event.get("usage"), dict):
+                self.usage = event["usage"]
+            try:
                 delta = event["choices"][0].get("delta", {}).get("content")
-            except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            except (KeyError, IndexError, TypeError, AttributeError):
                 continue
             if isinstance(delta, str):
                 self._parts.append(delta)
@@ -45,5 +52,19 @@ async def tee_stream(
         collector.feed(chunk)
         yield chunk
     result = on_complete(collector.text)
+    if result is not None:
+        await result
+
+
+async def tee_stream_usage(
+    source: AsyncIterator[bytes],
+    on_complete: Callable[[str, dict[str, Any]], Awaitable[None] | None],
+) -> AsyncIterator[bytes]:
+    """Jak `tee_stream`, ale przekazuje też `usage` z końcowego chunku (jeśli jest)."""
+    collector = DeltaCollector()
+    async for chunk in source:
+        collector.feed(chunk)
+        yield chunk
+    result = on_complete(collector.text, collector.usage)
     if result is not None:
         await result

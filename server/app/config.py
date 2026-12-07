@@ -39,6 +39,12 @@ class Settings:
     pairing_file: str = field(
         default_factory=lambda: _env("EDGE_PAIRING_FILE", "/var/lib/versus/pairing.json")
     )
+    # Profile aplikacji dla tokenów usługowych (patrz app/profiles.py).
+    app_profiles_file: str = field(
+        default_factory=lambda: _env(
+            "EDGE_APP_PROFILES_FILE", "/var/lib/versus/app-profiles.json"
+        )
+    )
     # Adres API Ollamy zgodnego z OpenAI — tylko localhost.
     ollama_url: str = field(default_factory=lambda: _env("EDGE_OLLAMA_URL", "http://127.0.0.1:11434/v1"))
     # Tryb pracy: "nvidia" (hosted NIM, OpenAI-compatible) albo "ollama" (lokalnie).
