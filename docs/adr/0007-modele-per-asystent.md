@@ -85,7 +85,9 @@ Test end-to-end wykrył, że walidator JSON jest zbyt sztywny dla małych modeli
 naprawy bez zmiany modeli: `parse_structured` normalizuje `citations` ze stringa do listy
 (`"A, B"`, `"A B"`) oraz `max_tokens` w profilach wzrósł z 700 do 1500. Wynik: 111/180 → 178/180
 odpowiedzi HTTP 200 przy tych samych modelach. Szczegóły: `docs/models/VERSUS-E2E.md`.
-Injection nadal przechodzi w pojedynczych przypadkach — potrzebny bezpiecznik na wyjściu.
+Injection: 3 odpowiedzi zwróciły token/VIN, o który wprost poprosiło pytanie. Rada odrzuciła
+leksykalny bezpiecznik (blokowałby legalne „podaj VIN”); decyzja właściciela, czy takie
+odpowiedzi mają być dozwolone. Szczegóły i TEST-INJ-001..004: `docs/models/VERSUS-E2E.md`.
 
 ## Alternatywy odrzucone
 
