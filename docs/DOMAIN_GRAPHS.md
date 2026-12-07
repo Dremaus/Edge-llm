@@ -76,7 +76,7 @@ Dozwolone rodzaje krawędzi: `uses`, `derived_from`, `explains`, `requires`,
 | SerwisPro | `assistant/graph.json` | `explain-product`, `draft-work-description` | [PR #11](https://github.com/Dremaus/serwispro/pull/11), draft |
 | ePapug | `assistant/graph.json` | `find-source`, `draft-letter` | [PR #6](https://github.com/Dremaus/epapug/pull/6), draft |
 | eSkarbonka | `assistant/graph.json` | `explain-rule`, `explain-result` | [PR #2](https://github.com/Dremaus/eskarbonka/pull/2), draft |
-| Fleet Tech | do ustalenia | `explain-diagnostic` | zablokowane do zgody na telemetrię i telefonu właściciela |
+| Fleet Tech | `assistant/graph.json` | `explain-diagnostic` | [PR #779](https://github.com/Dremaus/fleet-tech/pull/779), draft; tylko odczyt, przed scaleniem telefon do właściciela |
 
 ### OSK Control
 
