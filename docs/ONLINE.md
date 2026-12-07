@@ -147,6 +147,14 @@ Unieważnienie:
 .\.venv\Scripts\python -m app.security.tokens revoke <id>
 ```
 
+## PWA
+
+Interfejs jest instalowalną PWA: `manifest.webmanifest`, ikony 192/512 i service
+worker `sw.js`. Strategia to network-first: online zawsze świeży HTML/JS/CSS,
+offline ostatnia kopia z cache. API (`/v1/*`) i `/ready` nie są cache'owane.
+Rejestracja działa na HTTPS i `localhost`; w WebView testowym po HTTP może zostać
+pominięta.
+
 ## Autostart
 
 Po jednorazowym uruchomieniu serwera można dodać start przy logowaniu:
@@ -243,6 +251,7 @@ sam mechanizm działa na telefonie.
 | POST | `/v1/chat/completions` | tak | `stream: true` = SSE |
 | POST | `/v1/extract?name=plik.pdf` | tak | tekst z TXT/MD/CSV/JSON/PDF/XLSX (bez zapisu) |
 | GET | `/v1/conversations` | tak | historia urządzenia |
+| GET/PATCH/DELETE | `/v1/conversations/{id}` | tak | jedna rozmowa / nazwa / usunięcie |
 | GET/PATCH | `/v1/settings` | tak | język, preferencja |
 | DELETE | `/v1/devices/me` | tak | wylogowanie |
 

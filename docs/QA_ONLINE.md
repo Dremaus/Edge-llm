@@ -6,12 +6,12 @@
 cd server
 .\.venv\Scripts\python -m pytest -q
 
-212 passed, 4 skipped
+213 passed, 4 skipped
 ```
 
 Cztery testy są pominięte tylko na Windows, bo sprawdzają uprawnienia POSIX
 (`0600`), symlink do `/etc/hostname` i ścieżki kontenera. Na Linuksie w CI nie ma
-`skipif`; pełny zestaw to 216 testów.
+`skipif`; pełny zestaw to 217 testów.
 
 Nowe pokrycie:
 
@@ -52,8 +52,10 @@ Nowe pokrycie:
 | Kompresja obrazu | canvas → max 1600 px → JPEG, bez EXIF |
 | Wysyłka obrazu | user message z miniaturą, odpowiedź modelu vision |
 | Historia | tekst zapisany; obraz i plik źródłowy nie są trwale zapisywane |
-| Klawiatura | Enter wysyła, Shift+Enter nowa linia |
+| Klawiatura | Enter wysyła, Shift+Enter nowa linia; Ctrl/Cmd+K nowa rozmowa |
+| Historia | wyszukiwanie i zmiana nazwy rozmowy; eksport do `.md`; usuwanie z potwierdzeniem |
 | Dostępność | Lighthouse 100/100/100 |
+| PWA | manifest + ikony 192/512 + aktywny service worker; network-first |
 | Mobile | brak horizontal overflow, przycisk 48 px, sidebar off-canvas |
 
 ## Live — APK 0.3.0
@@ -87,7 +89,7 @@ Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png
 
 ## CI
 
-- Run `47720666674`: **success** — Python 3.10/3.12, Flutter, security-scan,
+- Run `47721033237`: **success** — Python 3.10/3.12, Flutter, security-scan,
   shellcheck oraz nowy job **android** (`./gradlew assembleDebug`, artifact APK).
 
 ## Inne klucze
@@ -118,4 +120,3 @@ Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png
 - Długotrwałego obciążenia i limitów NIM przy wielu użytkownikach.
 - Działania Funnela po restarcie komputera (URL jest stały, ale proces trzeba podnieść).
 - Voice/STT w nowym web UI (starszy klient Flutter ma osobną ścieżkę).
-- Edycji i nazywania rozmów; dostępne jest usuwanie i wyszukiwanie.

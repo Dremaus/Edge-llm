@@ -17,6 +17,7 @@ Wszystkie endpointy poza `/health` i `/v1/pair` wymagają nagłówka `Authorizat
 | GET | `/v1/status` | Temperatura, pamięć, dysk, załadowane modele |
 | GET | `/v1/conversations` | Lista rozmów tego telefonu |
 | GET / DELETE | `/v1/conversations/{id}` | Jedna rozmowa / usunięcie |
+| PATCH | `/v1/conversations/{id}` | Zmiana nazwy: `{"title": "Nowa nazwa"}` |
 | DELETE | `/v1/conversations` | Usunięcie wszystkich rozmów tego telefonu |
 | GET | `/v1/memory` | Notatki zapisane przez asystenta (pamięć), sekrety zamaskowane |
 | DELETE | `/v1/memory/{id}` | Usunięcie wpisu pamięci |

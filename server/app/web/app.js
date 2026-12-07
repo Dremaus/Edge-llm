@@ -80,6 +80,28 @@ function toast(message, kind = "") {
   }, 4200);
 }
 
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -591,12 +613,19 @@ function renderConversations() {
     remove.setAttribute("aria-label", `Usuń rozmowę: ${conversation.title || ""}`);
     remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
 
+    const rename = document.createElement("button");
+    rename.className = "conv-del conv-rename";
+    rename.type = "button";
+    rename.setAttribute("aria-label", `Zmień nazwę rozmowy: ${conversation.title || ""}`);
+    rename.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16v4zM13 7l4 4"/></svg>';
+
     open.append(title);
     open.addEventListener("click", () => openConversation(conversation.id));
+    rename.addEventListener("click", () => renameConversation(conversation.id, conversation.title || ""));
     remove.addEventListener("click", async () => {
       await deleteConversation(conversation.id);
     });
-    row.append(open, remove);
+    row.append(open, rename, remove);
     els.conversations.append(row);
   }
 }
@@ -608,6 +637,28 @@ async function deleteConversation(id) {
     if (state.currentId === id) newChat();
     await loadConversations();
     toast("Rozmowa usunięta.");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function renameConversation(id, currentTitle) {
+  const title = prompt("Nowa nazwa rozmowy:", currentTitle || "");
+  if (title === null) return;
+  const clean = title.trim();
+  if (!clean || clean === currentTitle) return;
+  try {
+    const response = await api(`v1/conversations/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: { title: clean },
+    });
+    const payload = await response.json();
+    if (state.currentId === id) {
+      state.currentTitle = payload.title;
+      els.chatTitle.textContent = payload.title;
+    }
+    await loadConversations();
+    toast("Nazwa zmieniona.");
   } catch (error) {
     toast(error.message, "error");
   }
@@ -652,6 +703,42 @@ function newChat() {
   renderConversations();
   closeSidebar();
   els.input.focus();
+}
+
+async function exportConversation() {
+  if (!state.messages.length) {
+    toast("Brak wiadomości do eksportu.", "error");
+    return;
+  }
+  const lines = [`# ${state.currentTitle}`, ""];
+  for (const message of state.messages) {
+    if (message.pending || message.error) continue;
+    lines.push(`## ${message.role === "user" ? "Ty" : "Edge LLM"}${message.model ? ` (${modelLabel(message.model)})` : ""}`);
+    lines.push(displayText(message));
+    if (message.images?.length) lines.push("_[załączony obraz]_");
+    lines.push("");
+  }
+  const markdown = lines.join("\n");
+  if (navigator.userAgent.includes("EdgeLLM/")) {
+    const copied = await copyText(markdown);
+    toast(copied ? "Rozmowa skopiowana jako Markdown." : "Nie udało się skopiować.", copied ? "" : "error");
+    return;
+  }
+  const slug = (state.currentTitle || "rozmowa")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48) || "rozmowa";
+  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${slug}.md`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Eksport .md gotowy.");
 }
 
 /* ---------- messages ---------- */
@@ -1075,6 +1162,7 @@ function closeSidebar() {
 }
 
 $("#new-chat").addEventListener("click", newChat);
+$("#export-chat").addEventListener("click", exportConversation);
 els.convSearch.addEventListener("input", () => {
   state.conversationQuery = els.convSearch.value;
   renderConversations();
@@ -1186,4 +1274,12 @@ if (state.token) {
   });
 } else {
   showPairing();
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      // HTTP bez secure context (np. test w WebView) — PWA po prostu nie działa.
+    });
+  });
 }

@@ -440,6 +440,21 @@ def create_app(
             raise HTTPException(404, "Nie znaleziono rozmowy")
         return conv
 
+    @app.patch("/v1/conversations/{conv_id}")
+    async def rename_conversation(
+        conv_id: str, request: Request, device: DeviceToken = Depends(require_device)
+    ) -> dict[str, Any]:
+        try:
+            body = json.loads(await request.body())
+            title = body.get("title")
+            if not isinstance(title, str) or not 1 <= len(title.strip()) <= 80:
+                raise ValueError
+        except (ValueError, TypeError, AttributeError):
+            raise HTTPException(400, "Tytuł musi mieć 1–80 znaków") from None
+        if not store.rename_conversation(device.id, conv_id, title):
+            raise HTTPException(404, "Nie znaleziono rozmowy")
+        return {"id": conv_id, "title": " ".join(title.split())[:80]}
+
     @app.delete("/v1/conversations/{conv_id}")
     async def delete_conversation(conv_id: str, device: DeviceToken = Depends(require_device)):
         if not store.delete_conversation(device.id, conv_id):

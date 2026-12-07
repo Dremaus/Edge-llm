@@ -231,6 +231,23 @@ def test_streamed_reply_is_saved_to_history():
     assert conv["messages"][-1]["content"] == "Cze"
 
 
+def test_rename_conversation_isolated():
+    tokens = TokenStore()
+    _, t1 = tokens.create("a")
+    _, t2 = tokens.create("b")
+    client = TestClient(
+        create_app(Settings(main_model="main"), FakeLLM(), tokens, PairingManager(tokens), Storage())
+    )
+    h1 = {"Authorization": f"Bearer {t1}"}
+    h2 = {"Authorization": f"Bearer {t2}"}
+    conv_id = chat(client, h1, model="main", save=True).json()["edge"]["conversation_id"]
+    r = client.patch(f"/v1/conversations/{conv_id}", headers=h1, json={"title": "  Nowa   nazwa  "})
+    assert r.status_code == 200 and r.json()["title"] == "Nowa nazwa"
+    assert client.get(f"/v1/conversations/{conv_id}", headers=h1).json()["title"] == "Nowa nazwa"
+    assert client.patch(f"/v1/conversations/{conv_id}", headers=h2, json={"title": "x"}).status_code == 404
+    assert client.patch(f"/v1/conversations/{conv_id}", headers=h1, json={"title": ""}).status_code == 400
+
+
 def test_status_endpoint_requires_auth_and_reports_numbers():
     client, _, headers, _ = make_client()
     assert client.get("/v1/status").status_code == 401

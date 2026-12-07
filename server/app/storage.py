@@ -225,6 +225,16 @@ class Storage:
             self._db.commit()
         return cur.rowcount > 0
 
+    def rename_conversation(self, device_id: str, conv_id: str, title: str) -> bool:
+        clean = " ".join(str(title).split())[:MAX_TITLE] or "Nowa rozmowa"
+        with self._lock:
+            cur = self._db.execute(
+                "UPDATE conversations SET title = ? WHERE id = ? AND device_id = ?",
+                (clean, conv_id, device_id),
+            )
+            self._db.commit()
+        return cur.rowcount > 0
+
     def delete_all(self, device_id: str) -> int:
         with self._lock:
             cur = self._db.execute("DELETE FROM conversations WHERE device_id = ?", (device_id,))
