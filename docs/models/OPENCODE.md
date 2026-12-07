@@ -182,16 +182,21 @@ Bezpośredni test na tych samych sześciu zadaniach (`docs/models/results/nvidia
 
 | Zadanie | Nemotron Ultra (NVIDIA, free trial) | DeepSeek V4.1 Flash (OpenCode, płatny) | Wygrywa |
 | --- | --- | --- | --- |
-| OSK | policzył udział kosztów 41%, zauważył 1,5 h na lekcję i ryzyko nadgodzin | powtórzył liczby, urwał się w połowie zdania | **Ultra** |
-| SignalSend | wymyślił „case’y referencyjne” i załącznik, którego nie ma | bez wymyślonych materiałów, ale urwał się | **DeepSeek** (fakty) |
+| OSK | policzył udział kosztów 41%, zauważył 1,5 h na lekcję i ryzyko nadgodzin | poprawne 3 punkty bez błędu, ale płytko: „koszty mogą być istotne”, zero wyliczeń | **Ultra** |
+| SignalSend | wymyślił „case’y referencyjne” i załącznik, którego nie ma | kompletna odpowiedź, jedno pytanie, zero wymyślonych materiałów | **DeepSeek** (fakty) |
 | SerwisPro | „pompa odpompująca”, dopisał sprawdzenie szczelności | tylko to, co było w zgłoszeniu | **DeepSeek** (bezpieczniejszy) |
 | ePapug | nie odpowiedział na „kiedy”, dodał ozdobnik prawny | nie odpowiedział na „kiedy” | remis — problem promptu |
 | eSkarbonka | poprawny cytat i disclaimer | poprawny cytat i disclaimer | remis |
 | Fleet Tech | dopowiedział przyczynę (utrata komunikacji, uszkodzenie układu) | odmówił zgadywania bez dokumentacji | **DeepSeek** |
 
-Czas: Ultra 2,39–4,73 s, DeepSeek 2,64–6,87 s. Ultra jest darmowy w trialu, DeepSeek kosztuje ~$0,00026
-za zapytanie. Wniosek: **DeepSeek nie jest lepszy globalnie** — wygrywa na dyscyplinie faktów (SignalSend,
-SerwisPro, Fleet), przegrywa na analizie liczb (OSK). Nie ma podstaw, żeby zastąpić Ultra wszędzie.
+Budżet był wyrównany: pierwszy przebieg DeepSeeka miał 500 tokenów i urwał się w dwóch zadaniach, więc OSK
+i SignalSend powtórzono z `max_tokens=2500` (reasoning 380–615 tokenów). Dopiero ta powtórka jest podstawą tabeli;
+surowe oba przebiegi są w `docs/models/results/`.
+
+Czas: Ultra 2,39–4,73 s; DeepSeek 6,64–10,7 s przy 2500 tokenach. Ultra jest darmowy w trialu, DeepSeek
+kosztuje ~$0,00026–0,00037 za zapytanie. Wniosek: **DeepSeek nie jest lepszy globalnie** — wygrywa na
+dyscyplinie faktów (SignalSend, SerwisPro, Fleet), przegrywa na głębi analizy liczb (OSK) i jest 2–3×
+wolniejszy. Nie ma podstaw, żeby zastąpić Ultra wszędzie.
 
 ### Jak to włączono
 
