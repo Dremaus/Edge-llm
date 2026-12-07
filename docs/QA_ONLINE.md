@@ -102,7 +102,7 @@ Zrzuty: `dist/apk-release-040.png`, `dist/apk-picked.png`, `dist/apk-vision.png`
 
 ## CI
 
-- Run `47725785629`: **success** — Python 3.10/3.12, Flutter, security-scan,
+- Run `47726151634`: **success** — Python 3.10/3.12, Flutter, security-scan,
   shellcheck oraz nowy job **android** (`./gradlew assembleDebug`, artifact APK).
 
 ## Inne klucze
