@@ -51,8 +51,12 @@ files=28 findings=0
 
 ## CI
 
-- Versus: PR do `main` z gałęzi `feat/versus-service-integrations`.
-  Wynik CI i Security: do uzupełnienia linkiem po pierwszym runie.
+- Versus: PR #9, https://github.com/Dremaus/Versus/pull/9.
+  CI: https://github.com/Dremaus/Versus/actions/runs/47860927560 (wszystkie joby pass).
+  Security: https://github.com/Dremaus/Versus/actions/runs/47860927501 (CodeQL, ZAP,
+  Trivy, gitleaks pass). Dwa alerty CodeQL `py/clear-text-logging-sensitive-data`
+  w CLI tokenów zostały odrzucone z uzasadnieniem: to jednorazowe wyświetlenie
+  tokenu operatorowi, nie log serwera ani HTTP.
 - SignalSend: PR #7 (draft), https://github.com/Dremaus/signalsend/pull/7.
   Checków nie uruchamiano lokalnie; GitHub Actions pokaże wynik po pushu.
 
