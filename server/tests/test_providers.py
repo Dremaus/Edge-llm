@@ -35,25 +35,25 @@ def test_nvidia_client_exists_even_without_key():
 
 def test_extra_providers_need_their_own_key():
     clients = build_provider_clients(
-        settings(nvidia_api_key="nvapi-x", groq_api_key="gsk-x", google_api_key="goog-x")
+        settings(nvidia_api_key="dummy-nvidia", groq_api_key="dummy-groq", google_api_key="dummy-google")
     )
     assert {"nvidia", "groq", "google"} <= set(clients)
     assert "opencode" not in clients
 
 
 def test_opencode_base_url_depends_on_plan():
-    paid = build_provider_clients(settings(nvidia_api_key="x", opencode_api_key="oc_sk_x"))
+    paid = build_provider_clients(settings(nvidia_api_key="x", opencode_api_key="dummy-opencode"))
     assert paid["opencode"]._base_url == "https://opencode.ai/inference/openai/v1"
 
     go = build_provider_clients(
-        settings(nvidia_api_key="x", opencode_api_key="oc_sk_x", opencode_go=True)
+        settings(nvidia_api_key="x", opencode_api_key="dummy-opencode", opencode_go=True)
     )
     assert go["opencode"]._base_url == "https://opencode.ai/inference/go/openai/v1"
 
 
 def test_go_client_sends_session_header():
     clients = build_provider_clients(
-        settings(nvidia_api_key="x", opencode_api_key="oc_sk_x", opencode_go=True)
+        settings(nvidia_api_key="x", opencode_api_key="dummy-opencode", opencode_go=True)
     )
     headers = clients["opencode"]._headers()
     assert headers["x-opencode-session"].startswith("ses_versus_")
@@ -231,10 +231,11 @@ async def test_groq_client_uses_its_own_url_and_key():
 
     client = NvidiaClient(
         "https://api.groq.com/openai/v1",
-        "gsk-test",
+        "dummy-groq",
         transport=httpx.MockTransport(handler),
         provider_label="Groq",
     )
     assert await client.complete("qwen3.8-flash", [{"role": "user", "content": "Hej"}]) == "ok"
     assert seen["url"] == "https://api.groq.com/openai/v1/chat/completions"
-    assert seen["auth"] == "Bearer gsk-test"
+    assert seen["auth"] == "Bearer dummy-groq"
+

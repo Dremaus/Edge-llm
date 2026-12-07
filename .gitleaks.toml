@@ -4,5 +4,5 @@ title = "Versus gitleaks"
 useDefault = true
 
 [allowlist]
-description = "Sztuczne sekrety w testach maskowania (server/tests/test_memory.py)"
-paths = ['''server/tests/test_memory\.py''']
+description = "Sztuczne sekrety w testach maskowania i kluczy dostawcow"
+paths = ['''server/tests/test_memory\.py''', '''server/tests/test_providers\.py''']
