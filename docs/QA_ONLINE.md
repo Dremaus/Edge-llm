@@ -6,12 +6,12 @@
 cd server
 .\.venv\Scripts\python -m pytest -q
 
-221 passed, 4 skipped
+222 passed, 4 skipped
 ```
 
 Cztery testy są pominięte tylko na Windows, bo sprawdzają uprawnienia POSIX
 (`0600`), symlink do `/etc/hostname` i ścieżki kontenera. Na Linuksie w CI nie ma
-`skipif`; pełny zestaw to 225 testów.
+`skipif`; pełny zestaw to 226 testów.
 
 Nowe pokrycie:
 
@@ -44,7 +44,9 @@ Nowe pokrycie:
 | Publiczny URL | `https://dremauslab.pl/versus/` — Cloudflare Tunnel + Caddy na Acerze |
 | `ready` przez publiczny URL | 200, ten sam JSON (sprawdzone z zewnątrz) |
 | GitHub repos | `Dremaus/Versus`, `home-server`, `ekreator` itd. — token `Dremaus` |
-| GitHub tree/file | root repo, `README.md` (4,9 KB) przez UI i API |
+| GitHub tree/file | root repo, `README.md` (5,1 KB) przez UI i API |
+| GitHub → czat | „Wstaw do czatu”, pytanie o treść, odpowiedź modelu; tytuł rozmowy czysty (bez bloku kodu) |
+| Repozytorium | `Dremaus/Versus` (rename z `Edge-llm`), release `v0.5.0`, homepage `https://dremauslab.pl/versus/` |
 | Lighthouse (HTTP) | accessibility **100**, best practices **100**, SEO **100** |
 
 ## Live — interfejs webowy
