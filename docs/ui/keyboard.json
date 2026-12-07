@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-07",
+  "checks": [
+    {
+      "name": "parowanie: fokus startuje na polu kodu",
+      "ok": true,
+      "detail": "pair-code"
+    },
+    {
+      "name": "parowanie: Shift+Tab wraca do skip linku",
+      "ok": true,
+      "detail": "skip"
+    },
+    {
+      "name": "parowanie: Enter na pustym kodzie daje błąd",
+      "ok": true,
+      "detail": "Wpisz kod parowania."
+    },
+    {
+      "name": "parowanie: pole nazwy przyjmuje tekst z klawiatury",
+      "ok": true,
+      "detail": "Telefon QA"
+    },
+    {
+      "name": "czat: skip link przenosi fokus do pola wiadomości",
+      "ok": true,
+      "detail": "input"
+    },
+    {
+      "name": "czat: Enter wysyła wiadomość, stop jest widoczny",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "czat: Enter na stop zatrzymuje strumień",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "czat: Ctrl+K otwiera nową rozmowę",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "historia: Enter na rozmowie otwiera historię",
+      "ok": true,
+      "detail": "Pokaż przykład kodu i tabelę."
+    },
+    {
+      "name": "GitHub: Enter otwiera dialog i listę plików",
+      "ok": true,
+      "detail": "15 pozycji"
+    },
+    {
+      "name": "GitHub: Enter na pozycji zmienia katalog lub otwiera plik",
+      "ok": true,
+      "detail": "/.github"
+    },
+    {
+      "name": "kod: Enter na przycisku kopiowania zmienia etykietę",
+      "ok": true,
+      "detail": "Skopiowano"
+    },
+    {
+      "name": "mobile: Enter otwiera menu, Escape je zamyka",
+      "ok": true,
+      "detail": "open=true closed=true"
+    }
+  ],
+  "failed": 0
+}

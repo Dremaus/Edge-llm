@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-07",
+  "widths": [
+    {
+      "width": 320,
+      "scheme": "dark",
+      "welcome": {
+        "innerWidth": 320,
+        "docScrollWidth": 320,
+        "bodyScrollWidth": 320,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 320,
+        "docScrollWidth": 320,
+        "bodyScrollWidth": 320,
+        "overflow": 0
+      }
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "welcome": {
+        "innerWidth": 320,
+        "docScrollWidth": 320,
+        "bodyScrollWidth": 320,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 320,
+        "docScrollWidth": 320,
+        "bodyScrollWidth": 320,
+        "overflow": 0
+      }
+    },
+    {
+      "width": 375,
+      "scheme": "dark",
+      "welcome": {
+        "innerWidth": 375,
+        "docScrollWidth": 375,
+        "bodyScrollWidth": 375,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 375,
+        "docScrollWidth": 375,
+        "bodyScrollWidth": 375,
+        "overflow": 0
+      }
+    },
+    {
+      "width": 375,
+      "scheme": "light",
+      "welcome": {
+        "innerWidth": 375,
+        "docScrollWidth": 375,
+        "bodyScrollWidth": 375,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 375,
+        "docScrollWidth": 375,
+        "bodyScrollWidth": 375,
+        "overflow": 0
+      }
+    },
+    {
+      "width": 768,
+      "scheme": "dark",
+      "welcome": {
+        "innerWidth": 768,
+        "docScrollWidth": 768,
+        "bodyScrollWidth": 768,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 768,
+        "docScrollWidth": 768,
+        "bodyScrollWidth": 768,
+        "overflow": 0
+      }
+    },
+    {
+      "width": 768,
+      "scheme": "light",
+      "welcome": {
+        "innerWidth": 768,
+        "docScrollWidth": 768,
+        "bodyScrollWidth": 768,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 768,
+        "docScrollWidth": 768,
+        "bodyScrollWidth": 768,
+        "overflow": 0
+      }
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "welcome": {
+        "innerWidth": 1280,
+        "docScrollWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 1280,
+        "docScrollWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "overflow": 0
+      }
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "welcome": {
+        "innerWidth": 1280,
+        "docScrollWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "overflow": 0
+      },
+      "chat": {
+        "innerWidth": 1280,
+        "docScrollWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "overflow": 0
+      }
+    }
+  ],
+  "targets": [],
+  "overflowCount": 0
+}
