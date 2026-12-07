@@ -151,3 +151,28 @@ bo warunek z §6 nie jest spełniony.
 - **Brak `request_id`.** Logi Versus i aplikacji nie mają wspólnego identyfikatora;
   korelacja jest ręczna. TODO przed wzrostem ruchu.
 
+## 10. Pytania do właściciela (blokady)
+
+Poniższe pytania dotyczą decyzji z §7. Do czasu odpowiedzi nie powstaje kod
+z prawdziwymi danymi ani PR w repozytorium produktu.
+
+1. **Fleet Tech, telemetria.** Czy raport diagnostyki i alarm może trafić do
+   Versus w trybie online (NVIDIA)? Proponowany zakres: opis alarmu, model
+   urządzenia, kod błędu, stan; bez adresów bramek, numerów seryjnych,
+   lokalizacji i tras komend. Bez zgody integracja zostaje zablokowana.
+   Warunki dodatkowe: token tylko `chat`, brak narzędzi, odpowiedź tylko tekst
+   w UI, `safety-check` z repo Fleet Tech i telefon do właściciela przed PR.
+2. **OSK Control.** Czy miesięczne agregaty (liczba kursantów, zdawalność,
+   przychód) mogą trafić do NVIDIA, czy czekamy na instancję lokalną 0.7?
+3. **SerwisPro.** Czy opis pracy bez danych klienta (typ urządzenia, czynność,
+   czas) może trafić do NVIDIA? Kwoty i faktury zostają w kodzie.
+4. **eSkarbonka.** Czy aplikacja może korzystać z serwerowego pośrednika Versus,
+   skoro dziś działa lokalnie? Jeśli nie, integracja czeka na instancję lokalną.
+5. **Osiedle Admin.** Czy dane mieszkańców mają pozostać wyłącznie w instancji
+   lokalnej? Jakie pola ogłoszenia mogą trafić do modelu po maskowaniu?
+6. **ePapug.** Czy utrzymujemy zakaz AI widocznego dla użytkownika i zostawiamy
+   tylko narzędzie redakcyjne autora? Rekomendacja: tak.
+7. **Budżety.** Czy wartości startowe z profili są akceptowane: SignalSend
+   200 000 tokenów dziennie i 20 zapytań/min, pozostałe aplikacje bez profilu
+   do czasu decyzji?
+
