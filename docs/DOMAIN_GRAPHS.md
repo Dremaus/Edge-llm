@@ -72,8 +72,8 @@ Dozwolone rodzaje krawędzi: `uses`, `derived_from`, `explains`, `requires`,
 | Aplikacja | Plik | Zadania | Stan |
 | --- | --- | --- | --- |
 | OSK Control | `assistant/graph.json` | `monthly-review` | PR w toku |
-| SignalSend | `assistant/graph.json` | `reply-draft`, `variant-draft` | PR #7 (draft) |
-| SerwisPro | `assistant/graph.json` | `explain-product`, `draft-work-description` | PR w toku |
+| SignalSend | `assistant/graph.json` | `reply-draft`, `variant-draft` | [PR #7](https://github.com/Dremaus/signalsend/pull/7), draft |
+| SerwisPro | `assistant/graph.json` | `explain-product`, `draft-work-description` | [PR #11](https://github.com/Dremaus/serwispro/pull/11), draft |
 | ePapug | `assistant/graph.json` | `find-source`, `draft-letter` | PR w toku |
 | Fleet Tech | do ustalenia | `explain-diagnostic` | zablokowane do zgody na telemetrię i telefonu właściciela |
 
