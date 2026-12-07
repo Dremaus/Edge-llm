@@ -122,8 +122,8 @@ bez niego, maskowanie ma testy, logi bez treści, zaktualizowana polityka prywat
 
 | Aplikacja | Stan | Uwaga |
 | --- | --- | --- |
-| SignalSend | 🟡 PR w przygotowaniu | Przełącznik domyślnie wyłączony, egzekwowany w backendzie, test „0 wywołań”, dane fikcyjne, polityka prywatności PL/EN |
-| Fleet Tech | ⛔ zablokowane | Wymaga zgody właściciela na wysyłkę danych telemetrycznych (§7). Bez zgody nie ma PR z danymi; przygotowany tylko opis i profil |
+| SignalSend | 🟡 PR #7 (draft) | Przełącznik domyślnie wyłączony, egzekwowany w backendzie, osobna zgoda przy żądaniu, test „0 wywołań”, dane fikcyjne, polityka prywatności PL/EN |
+| Fleet Tech | ⛔ zablokowane | Wymaga zgody właściciela na wysyłkę danych telemetrycznych (§7). Bez zgody nie ma PR z danymi. Pytanie do decyzji: czy raport diagnostyki może trafić do Versus w trybie online (NVIDIA), czy tylko do instancji lokalnej? Zakres pól: opis alarmu, model, kod błędu, bez adresów bramek, numerów seryjnych i lokalizacji |
 | Portfolio | ⛔ poza tą sesją | Osobna sesja zgodnie z poleceniem |
 
 ### Fazy 2–3 — oczekują na decyzje właściciela
@@ -138,4 +138,16 @@ bez niego, maskowanie ma testy, logi bez treści, zaktualizowana polityka prywat
 
 Każda z tych integracji ma już profil danych i kolejkę w tym dokumencie; kod nie powstał,
 bo warunek z §6 nie jest spełniony.
+
+### Ograniczenia fazy 0 zapisane świadomie
+
+- **STT a PII.** Audio nie da się zamaskować przed wysłaniem; maskowanie działa
+  dopiero na transkrypcie. Dlatego zakres `stt` nie jest przeznaczony do danych
+  osobowych do decyzji właściciela o instancji lokalnej.
+- **Token = aplikacja, nie użytkownik.** Limity i dziennik są per aplikacja;
+  jeden wyciek tokenu obciąża kwotę całej aplikacji. Krótkotrwałe tokeny
+  i osobny prefiks API (`/app/v1/...`) to TODO fazy 1, gdy dołączą kolejne
+  aplikacje.
+- **Brak `request_id`.** Logi Versus i aplikacji nie mają wspólnego identyfikatora;
+  korelacja jest ręczna. TODO przed wzrostem ruchu.
 

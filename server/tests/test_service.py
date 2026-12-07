@@ -168,6 +168,24 @@ def test_service_cannot_use_conversation_history_or_foreign_model():
     assert response.status_code == 400
 
 
+def test_request_cannot_override_profile_or_app():
+    ctx = make(PROFILE)
+    response = chat(
+        ctx,
+        ctx["service"],
+        app="ghost",
+        profile="ghost",
+        model="auto",
+        temperature=2,
+        max_tokens=4096,
+    )
+    assert response.status_code == 200
+    assert response.headers["X-Versus-Profile"] == "signalsend"
+    _, _, params = ctx["llm"].seen[-1]
+    assert params["temperature"] == 0.1
+    assert params["max_tokens"] == 128
+
+
 def test_profile_rate_limit_returns_429():
     profile = json.loads(json.dumps(PROFILE))
     profile["apps"]["signalsend"]["rate_per_min"] = 1
