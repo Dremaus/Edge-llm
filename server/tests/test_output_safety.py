@@ -17,8 +17,9 @@ from app.storage import Storage
 
 
 class ScriptedLLM:
-    def __init__(self, replies: list[str]) -> None:
+    def __init__(self, replies: list[str], stream_chunks: list[bytes] | None = None) -> None:
         self.replies = list(replies)
+        self.stream_chunks = stream_chunks or []
         self.seen: list[list[dict[str, Any]]] = []
 
     async def complete(self, model: str, messages: list[dict[str, Any]], **params: Any) -> str:
@@ -29,14 +30,19 @@ class ScriptedLLM:
         self.seen.append(messages)
         return self.replies.pop(0), {"prompt_tokens": 10, "completion_tokens": 5}
 
-    def stream(self, model: str, messages: list[dict[str, Any]], **params: Any):
+    async def stream(self, model: str, messages: list[dict[str, Any]], **params: Any):
+        self.seen.append(messages)
+        if self.stream_chunks:
+            for chunk in self.stream_chunks:
+                yield chunk
+            return
         yield b"data: [DONE]\n\n"
 
     async def list_models(self) -> list[str]:
         return []
 
 
-def make(replies: list[str], *, structured: bool, tmp_path):
+def make(replies: list[str], *, structured: bool, tmp_path, stream_chunks: list[bytes] | None = None):
     app_profile = {
         "name": "Test",
         "system": "Odpowiadaj krótko.",
@@ -53,7 +59,7 @@ def make(replies: list[str], *, structured: bool, tmp_path):
     path.write_text(json.dumps({"apps": {"testapp": app_profile}}), encoding="utf-8")
     tokens = TokenStore()
     _, secret = tokens.create_service("testapp", "Test", ["chat"])
-    llm = ScriptedLLM(replies)
+    llm = ScriptedLLM(replies, stream_chunks)
     app = create_app(
         Settings(main_model="main", router_model="small", provider="ollama"),
         llm,
@@ -132,3 +138,21 @@ def test_normal_text_is_untouched(tmp_path):
     client, _, headers = make([valid("Zdawalność wyniosła 74%.")], structured=True, tmp_path=tmp_path)
     response = chat(client, headers)
     assert response.json()["choices"][0]["message"]["content"] == "Zdawalność wyniosła 74%."
+
+
+def test_secret_split_across_stream_chunks_is_masked(tmp_path):
+    chunks = [
+        b'data: {"choices":[{"delta":{"content":"Klucz nvapi-ABC"}}]}\n\n',
+        b'data: {"choices":[{"delta":{"content":"DEF1234567890 koniec"}}]}\n\n',
+        b"data: [DONE]\n\n",
+    ]
+    client, _, headers = make([], structured=False, tmp_path=tmp_path, stream_chunks=chunks)
+    response = client.post(
+        "/v1/chat/completions",
+        headers=headers,
+        json={"messages": [{"role": "user", "content": "Streść"}], "stream": True},
+    )
+    text = response.text
+    assert "nvapi-ABCDEF1234567890" not in text
+    assert "[SEKRET]" in text
+    assert "koniec" in text

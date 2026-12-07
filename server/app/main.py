@@ -425,6 +425,42 @@ def create_app(
                 yield b'data: {"error": "Model jest chwilowo niedost\\u0119pny", "code": "upstream"}\n\n'
                 yield b"data: [DONE]\n\n"
 
+        async def masked_stream(source: Any) -> Any:
+            """Maskuje sekrety w deltach SSE z buforem na wzorzec przecięty między chunkami."""
+            pending = ""
+            template: dict[str, Any] | None = None
+            async for chunk in source:
+                if not chunk.startswith(b"data: "):
+                    yield chunk
+                    continue
+                raw = chunk[6:].strip()
+                if raw == b"[DONE]":
+                    if pending:
+                        yield _sse_chunk(template, mask_secrets(pending))
+                        pending = ""
+                    yield chunk
+                    continue
+                try:
+                    data = json.loads(raw)
+                except ValueError:
+                    yield chunk
+                    continue
+                choices = data.get("choices") or []
+                delta = (choices[0].get("delta") or {}) if choices else {}
+                text = delta.get("content") if isinstance(delta, dict) else None
+                if not isinstance(text, str):
+                    yield chunk
+                    continue
+                template = data
+                pending += text
+                if len(pending) <= _STREAM_HOLDBACK:
+                    continue
+                flush, pending = pending[:-_STREAM_HOLDBACK], pending[-_STREAM_HOLDBACK:]
+                yield _sse_chunk(data, mask_secrets(flush))
+            if pending:
+                yield _sse_chunk(template, mask_secrets(pending))
+                pending = ""
+
         def stream_done(text: str, usage: dict[str, Any]) -> None:
             save_reply(text)
             record_usage(usage, text)
@@ -505,7 +541,7 @@ def create_app(
             }
             return StreamingResponse(
                 tee_stream_usage(
-                    guarded_stream(llm.stream(model, messages, **params)), stream_done
+                    masked_stream(guarded_stream(llm.stream(model, messages, **params))), stream_done
                 ),
                 media_type="text/event-stream",
                 headers=stream_headers,
@@ -801,6 +837,24 @@ def create_app(
         app.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")
 
     return app
+
+
+_STREAM_HOLDBACK = 96
+
+
+def _sse_chunk(template: dict[str, Any] | None, text: str) -> bytes:
+    if template is None:
+        data: dict[str, Any] = {
+            "id": "chatcmpl-mask",
+            "object": "chat.completion.chunk",
+            "created": 0,
+            "model": "versus",
+            "choices": [{"index": 0, "delta": {"content": text}}],
+        }
+    else:
+        data = json.loads(json.dumps(template, ensure_ascii=False))
+        data["choices"][0].setdefault("delta", {})["content"] = text
+    return b"data: " + json.dumps(data, ensure_ascii=False).encode("utf-8") + b"\n\n"
 
 
 def _structured_error(code: str, headers: dict[str, str]) -> JSONResponse:
