@@ -125,3 +125,14 @@ do decyzji o telemetrii i telefonu właściciela przed scaleniem.
   każda aplikacja ma inny stack i inne dane.
 - Wspólny walidator grafu dla Pythona i TypeScript jest duplikatem; wydzielenie
   biblioteki to decyzja na fazę 2.
+
+## Skille asystentów
+
+54 skille dla tych asystentów są w `Dremaus/Skill-Master` jako źródło `dremaus`:
+`skills/dremaus/`. Kolekcja ma mapę, które skille ładuje dany asystent, oraz
+wspólne reguły grafu, PII, zgody człowieka, cytatów i degradacji.
+
+- Katalog: `node bin/skills.mjs info dremaus/osk-assistant-monthly-review`
+- Weryfikacja: `npm test` i `npm run validate` w Skill-Master
+- Commit dodatku: `0c689a9`, mapa: `0bd483f`
+
