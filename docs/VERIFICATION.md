@@ -61,9 +61,16 @@ files=28 findings=0
 - SignalSend: PR #7 (draft), https://github.com/Dremaus/signalsend/pull/7.
   Checków nie uruchamiano lokalnie; GitHub Actions pokaże wynik po pushu.
 
+## Wdrożenie (2026-12-07, po PR #10)
+
+- Obraz ersus-online:0.5.0 zbudowany z main po scaleniu PR #10 (ID 2575f9ee7371).
+- Poprzedni obraz zachowany jako ersus-online:0.5.0-prev (ID 21b7d7b95e99) do rollbacku.
+- Kontener ersus: healthy, restart unless-stopped; https://dremauslab.pl/versus/ready 200, UI 200.
+- CLI w kontenerze: plik 0600, stdout bez tokenu, metadane aplikacji i zakresów obecne; pliki testowe usunięte.
+- Rollback: docker tag versus-online:0.5.0-prev versus-online:0.5.0 i sudo docker compose -f /opt/versus/docker-compose.yml up -d.
+
 ## Czego nie sprawdzono
 
-- Brak wdrożenia na Acer w tej sesji. Produkcja działa na poprzednim obrazie.
 - Brak testu współbieżności budżetu (H1 w `THREAT_MODEL.md`).
 - Brak testu kanarka PII w logach i backupach Versus.
 - SignalSend demo z prawdziwym Versus nie zostało wykonane; testy używają
