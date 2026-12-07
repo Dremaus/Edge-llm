@@ -61,6 +61,20 @@ def test_refuses_world_readable_tokens_file(tmp_path):
         TokenStore(path)
 
 
+def test_create_does_not_clobber_cli_revoke(tmp_path):
+    path = tmp_path / "tokens.json"
+    server_view = TokenStore(path)
+    first, secret = server_view.create("Telefon")
+    cli_view = TokenStore(path)
+    assert cli_view.revoke(first.id)
+    os.utime(path, (1, 1))
+    # Serwer tworzy nowy token ze swojej pamięci — unieważnienie musi przetrwać.
+    server_view.create("Drugi")
+    assert server_view.verify(secret) is None
+    on_disk = {t["id"]: t for t in json.loads(path.read_text())["tokens"]}
+    assert on_disk[first.id]["revoked"] is True
+
+
 def test_tokens_are_unique_and_long():
     store = TokenStore()
     secrets_ = {store.create(str(i))[1] for i in range(50)}

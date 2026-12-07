@@ -96,12 +96,14 @@ class TokenStore:
             id=secrets.token_hex(4), name=name, sha256=_hash(secret), created=int(time.time())
         )
         with self._lock:
+            self._reload_if_changed()
             self._tokens[record.id] = record
             self._save()
         return record, secret
 
     def revoke(self, token_id: str) -> bool:
         with self._lock:
+            self._reload_if_changed()
             record = self._tokens.get(token_id)
             if not record:
                 return False

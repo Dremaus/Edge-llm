@@ -6,12 +6,12 @@
 cd server
 .\.venv\Scripts\python -m pytest -q
 
-222 passed, 4 skipped
+223 passed, 4 skipped
 ```
 
 Cztery testy są pominięte tylko na Windows, bo sprawdzają uprawnienia POSIX
 (`0600`), symlink do `/etc/hostname` i ścieżki kontenera. Na Linuksie w CI nie ma
-`skipif`; pełny zestaw to 226 testów.
+`skipif`; pełny zestaw to 227 testów.
 
 Nowe pokrycie:
 
