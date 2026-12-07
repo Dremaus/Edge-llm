@@ -593,7 +593,7 @@ def create_app(
             file = await github.file(owner, repo, path, ref)
         except GitHubError as exc:
             raise HTTPException(github_status(exc), str(exc)) from None
-        log.info("github file device=%s repo=%s/%s path=%s chars=%d", device.id, owner, repo, path, len(file["text"]))
+        log.info("github file device=%s repo=%s/%s chars=%d", device.id, owner, repo, len(file["text"]))
         return {"owner": owner, "repo": repo, "ref": ref, **file}
 
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie

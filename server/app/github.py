@@ -28,6 +28,18 @@ BINARY_EXT = {
     ".tar", ".jar", ".apk", ".exe", ".dll", ".so", ".dylib", ".wasm", ".woff",
     ".woff2", ".ttf", ".mp3", ".mp4", ".mov", ".bin",
 }
+API_PATH_RE = re.compile(
+    r"^/(?:user/repos|users/[A-Za-z0-9_.-]{1,100}/repos|"
+    r"repos/[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}/contents"
+    r"(?:/[A-Za-z0-9%._~!$&'()*+,;=:@/-]{1,400})?)$"
+)
+
+
+def validate_api_path(path: str) -> str:
+    """Allowlist ścieżek GitHub API; Nigdy nie składamy URL-a z dowolnego stringa."""
+    if not API_PATH_RE.fullmatch(path or ""):
+        raise GitHubError("Niedozwolona ścieżka GitHub API", 400)
+    return path
 
 
 class GitHubError(RuntimeError):
@@ -91,12 +103,13 @@ class GitHubClient:
         return headers
 
     async def _get(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        path = validate_api_path(path)
         last_error: Exception | None = None
         for attempt in range(2):
             try:
                 async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client:
                     response = await client.get(
-                        f"{self._base_url}{path}", params=params, headers=self._headers()
+                        httpx.URL(f"{self._base_url}{path}"), params=params, headers=self._headers()
                     )
                 if response.status_code in RETRYABLE and attempt == 0:
                     await asyncio.sleep(0.6)
