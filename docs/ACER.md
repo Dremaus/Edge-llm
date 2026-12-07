@@ -55,11 +55,16 @@ Oczekiwane: `status=ok`, `provider=nvidia`, `configured=true`, role modeli.
 ## Parowanie
 
 ```powershell
+# jeden kod, 10 minut
 ssh @sshArgs "docker exec versus python -m app.security.pairing new"
+
+# 10 kodów dla testerów, ważne 24 h
+ssh @sshArgs "docker exec -e EDGE_PAIRING_TTL_S=86400 versus python -m app.security.pairing new 10"
 ```
 
-Kod jest jednorazowy, ważny 10 minut. Tokeny są w `/opt/versus/data/tokens.json`
-(w kontenerze `/data/tokens.json`).
+Kod jest jednorazowy; `new N` tworzy 1–50 kodów, a `EDGE_PAIRING_TTL_S`
+(60 s – 7 dni) wydłuża TTL. Tokeny są w `/opt/versus/data/tokens.json`
+(w kontenerze `/data/tokens.json`), kody (hash) w `pairing.json`.
 
 ## GitHub
 

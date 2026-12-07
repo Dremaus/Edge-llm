@@ -122,15 +122,26 @@ Na produkcji uruchamiaj jako usługę systemd, za tunelem; nie wystawiaj portu
 
 ## Parowanie telefonu
 
-Kod jednorazowy (ważny 10 minut):
+Kod jednorazowy (domyślnie ważny 10 minut):
 
 ```powershell
 cd C:\Users\witek\Versus\server
 $env:EDGE_TOKENS_FILE = "$PWD\.data\tokens.json"
 $env:EDGE_PAIRING_FILE = "$PWD\.data\pairing.json"
-$env:EDGE_PUBLIC_URL = "https://dremauslab.pl/versus"
+$env:EDGE_PUBLIC_URL = "https://dremauslab.pl/versus/"
 .\.venv\Scripts\python -m app.security.pairing new
 ```
+
+Na Acerze (kody dla testerów, np. 10 sztuk ważnych dobę):
+
+```powershell
+ssh @sshArgs "docker exec -e EDGE_PAIRING_TTL_S=86400 versus python -m app.security.pairing new 10"
+```
+
+`new N` tworzy 1–50 kodów; każdy jest jednorazowy i ma 50 bitów losowości.
+`EDGE_PAIRING_TTL_S` ustawia TTL w sekundach (60 s – 7 dni; domyślnie 600).
+Po 10 błędnych próbach wszystkie aktywne kody są unieważniane. Wygenerowanie
+kodu jest możliwe tylko lokalnie na serwerze — nie ma do tego endpointu HTTP.
 
 W aplikacji lub przeglądarce wybierz **Mam już token** albo wpisz kod w polu
 „Kod parowania”. Token zostaje w `localStorage` WebView.
