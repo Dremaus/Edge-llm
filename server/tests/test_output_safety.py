@@ -156,3 +156,19 @@ def test_secret_split_across_stream_chunks_is_masked(tmp_path):
     assert "nvapi-ABCDEF1234567890" not in text
     assert "[SEKRET]" in text
     assert "koniec" in text
+
+
+def test_pii_in_sources_is_masked_before_model(tmp_path):
+    reply = valid("Podano dane.")
+    client, llm, headers = make([reply], structured=True, tmp_path=tmp_path)
+    response = chat(
+        client,
+        headers,
+        sources=[{"id": "A", "text": "Klient Jan, PESEL 85010112345, tel. 500 100 200."}],
+    )
+    assert response.status_code == 200
+    system = llm.seen[0][0]["content"]
+    assert "85010112345" not in system
+    assert "500 100 200" not in system
+    assert "[PESEL]" in system
+    assert "[TELEFON]" in system

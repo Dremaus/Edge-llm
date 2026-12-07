@@ -340,6 +340,11 @@ def create_app(
                     sources = normalize_sources(body.get("sources"))
                 except CitationError as exc:
                     raise HTTPException(400, str(exc)) from None
+                if profile.redact:
+                    sources = [
+                        {**source, "text": mask_content_pii(source["text"])}
+                        for source in sources
+                    ]
                 system_prompt = build_system_prompt(profile.system, sources, profile.locale)
             else:
                 system_prompt = profile.system
