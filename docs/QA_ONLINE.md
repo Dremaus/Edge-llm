@@ -79,7 +79,7 @@ Nowe pokrycie:
 | Publiczny URL w emulatorze | `ERR_NAME_NOT_RESOLVED` (DNS emulatora; publiczny URL działa z zewnątrz) |
 | Release | debugowanie WebView wyłączone; debug tylko w buildzie debuggable |
 
-Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png`,
+Zrzuty: `dist/apk-release-040.png`, `dist/apk-picked.png`, `dist/apk-vision.png`,
 `dist/apk-mic5.png`, `dist/apk-local-chat.png`.
 
 ## Autostart
@@ -92,7 +92,7 @@ Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png
 
 ## CI
 
-- Run `47722790200`: **success** — Python 3.10/3.12, Flutter, security-scan,
+- Run `47723292530`: **success** — Python 3.10/3.12, Flutter, security-scan,
   shellcheck oraz nowy job **android** (`./gradlew assembleDebug`, artifact APK).
 
 ## Inne klucze
