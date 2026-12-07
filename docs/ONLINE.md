@@ -252,6 +252,7 @@ APK otwiera systemowy wybór plików (`WebChromeClient.onShowFileChooser`), wię
 sam mechanizm działa na telefonie.
 
 - Router kieruje obraz do `EDGE_VISION_MODEL` (Super VL 120B).
+- Po strumieniu UI pokazuje licznik tokenów z końcowego `usage` NIM.
 - Serwer nie pobiera zdjęć z URL-i; przyjmuje wyłącznie inline `data:`.
 - W historii zapisywany jest tekst wiadomości; obraz i oryginalny plik nie są
   trwale zapisywane.

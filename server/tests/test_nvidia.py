@@ -57,6 +57,7 @@ async def test_stream_passthrough_and_stream_flag():
     chunks = [chunk async for chunk in client_with(handler).stream("main", [{"role": "user", "content": "Hej"}])]
     assert b"Cze" in b"".join(chunks)
     assert seen["body"]["stream"] is True
+    assert seen["body"]["stream_options"] == {"include_usage": True}
     assert seen["accept"] == "text/event-stream"
 
 

@@ -51,6 +51,7 @@ Nowe pokrycie:
 | Dokument z pliku | TXT/MD/CSV/JSON/PDF/XLSX → `/v1/extract`, chip z liczbą znaków |
 | Kompresja obrazu | canvas → max 1600 px → JPEG, bez EXIF |
 | Wysyłka obrazu | user message z miniaturą, odpowiedź modelu vision |
+| Licznik tokenów | końcowy chunk `usage` z NIM → badge „109 tok.” |
 | Historia | tekst zapisany; obraz i plik źródłowy nie są trwale zapisywane |
 | Klawiatura | Enter wysyła, Shift+Enter nowa linia; Ctrl/Cmd+K nowa rozmowa |
 | Historia | wyszukiwanie i zmiana nazwy rozmowy; eksport do `.md`; usuwanie z potwierdzeniem |

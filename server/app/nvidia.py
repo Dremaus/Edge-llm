@@ -81,6 +81,9 @@ class NvidiaClient:
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {"model": model, "messages": messages, "stream": stream}
         payload.update({k: v for k, v in params.items() if v is not None})
+        if stream:
+            # NIM zwraca końcowy chunk z usage; UI pokazuje licznik tokenów.
+            payload["stream_options"] = {"include_usage": True}
         return payload
 
     async def _sleep_before_retry(self, attempt: int, response: httpx.Response | None) -> None:

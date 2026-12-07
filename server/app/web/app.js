@@ -788,6 +788,13 @@ function messageElement(message) {
     badge.textContent = modelLabel(message.model);
     meta.append(badge);
   }
+  if (message.usage?.total_tokens) {
+    const badge = document.createElement("span");
+    badge.className = "msg-model";
+    badge.textContent = `${message.usage.total_tokens.toLocaleString("pl")} tok.`;
+    badge.title = `Prompt: ${message.usage.prompt_tokens || 0}, odpowiedź: ${message.usage.completion_tokens || 0}`;
+    meta.append(badge);
+  }
   if (message.pending) {
     const badge = document.createElement("span");
     badge.className = "msg-model";
@@ -977,6 +984,7 @@ async function sendMessage(text) {
   state.controller = new AbortController();
   setStreaming(true);
   let streamed = "";
+  let usage = null;
   let pendingRender = false;
   let finished = false;
 
@@ -1043,6 +1051,7 @@ async function sendMessage(text) {
           continue;
         }
         if (event.error) throw new Error(event.error);
+        if (event.usage && typeof event.usage.total_tokens === "number") usage = event.usage;
         const delta = event.choices?.[0]?.delta?.content;
         if (typeof delta === "string" && delta) {
           streamed += delta;
@@ -1064,6 +1073,7 @@ async function sendMessage(text) {
 
     assistant.content = streamed;
     assistant.pending = false;
+    if (usage) assistant.usage = usage;
     updateStreamingNode(ref, streamed, false);
     // Ostatnia aktualizacja z markdownem i akcjami.
     const lastNode = messageElement(assistant);
