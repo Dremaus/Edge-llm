@@ -25,8 +25,9 @@ from .agent import sandbox
 from .agent.builtin import SPECS, build_registry
 from .agent.policy import PolicyConfig, ToolPolicy
 from .agent.runner import AgentRunner
-from .files import FileError, FileStore
+from .files import FileError, FileStore, clean_name
 from .config import SYSTEM_PROMPTS, Settings, get_settings
+from .extract import ExtractError, extract_text
 from .fallback import ModelFallback
 from .thinking import apply_thinking
 from .llm import LLMClient, OllamaClient
@@ -492,6 +493,27 @@ def create_app(
         if not file_store.delete(device.id, name):
             raise HTTPException(404, "Nie znaleziono pliku")
         return {"deleted": name}
+
+    @app.post("/v1/extract")
+    async def extract_document(
+        name: str, request: Request, device: DeviceToken = Depends(require_device)
+    ) -> dict[str, Any]:
+        """Tekst z dokumentu do wklejenia w czat. Nie zapisujemy pliku na dysku."""
+        try:
+            safe_name = clean_name(name)
+        except FileError as exc:
+            raise HTTPException(400, str(exc)) from None
+        data = await request.body()
+        if not data:
+            raise HTTPException(400, "Plik jest pusty")
+        if len(data) > settings.max_body_bytes:
+            raise HTTPException(413, "Plik jest za duży")
+        try:
+            text = extract_text(safe_name, data)
+        except ExtractError as exc:
+            raise HTTPException(400, str(exc)) from None
+        log.info("extract device=%s ext=%s bytes=%d chars=%d", device.id, Path(safe_name).suffix, len(data), len(text))
+        return {"name": safe_name, "text": text, "chars": len(text)}
 
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
     # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.

@@ -108,6 +108,7 @@ interfejs webowy:
 | --- | --- | --- | --- |
 | GET | `/ready` | nie | `provider`, `configured`, role modeli; bez klucza |
 | GET | `/v1/meta` | tak | role modeli i `thinking_models` dla UI |
+| POST | `/v1/extract?name=plik.pdf` | tak | tekst z dokumentu (TXT/MD/CSV/JSON/PDF/XLSX), bez zapisu |
 | GET | `/` | nie | PWA: parowanie, czat, historia, wybór modelu |
 | GET | `/manifest.webmanifest` | nie | manifest PWA |
 

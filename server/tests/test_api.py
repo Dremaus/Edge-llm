@@ -433,3 +433,20 @@ def test_auto_image_routes_to_configured_vision_model():
     model, seen, _ = llm.seen[-1]
     assert model == "vision"
     assert seen[-1]["content"][1]["type"] == "image_url"
+
+
+def test_extract_document_endpoint():
+    client, _, headers, _ = make_client()
+    r = client.post(
+        "/v1/extract?name=notatka.txt",
+        headers=headers,
+        content="Zażółć gęślą jaźń".encode(),
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["name"] == "notatka.txt"
+    assert "Zażółć" in body["text"] and body["chars"] > 0
+    assert client.post("/v1/extract?name=notatka.txt", content=b"x").status_code == 401
+    assert client.post("/v1/extract?name=../x", headers=headers, content=b"x").status_code == 400
+    assert client.post("/v1/extract?name=x.exe", headers=headers, content=b"x").status_code == 400
+    assert client.post("/v1/extract?name=x.txt", headers=headers, content=b"").status_code == 400

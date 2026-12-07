@@ -6,12 +6,12 @@
 cd server
 .\.venv\Scripts\python -m pytest -q
 
-205 passed, 4 skipped
+211 passed, 4 skipped
 ```
 
 Cztery testy są pominięte tylko na Windows, bo sprawdzają uprawnienia POSIX
 (`0600`), symlink do `/etc/hostname` i ścieżki kontenera. Na Linuksie w CI nie ma
-`skipif`; pełny zestaw to 209 testów.
+`skipif`; pełny zestaw to 215 testów.
 
 Nowe pokrycie:
 
@@ -19,8 +19,11 @@ Nowe pokrycie:
   401 bez retry, katalog modeli, `ModelFallback` (404 → main, brak retry po
   rozpoczęciu strumienia, brak retry przy 401).
 - `tests/test_api.py` — `/ready` bez sekretów, `/ready` degraded bez klucza,
-  `/v1/meta`, CSP interfejsu, statyczny `/`, obraz `auto` → `vision`.
+  `/v1/meta`, CSP interfejsu, statyczny `/`, obraz `auto` → `vision`,
+  `/v1/extract`.
 - `tests/test_router.py` — obraz trafia do `EDGE_VISION_MODEL`.
+- `tests/test_extract.py` — TXT UTF-8/CP1250, JSON/MD, pusty plik, nieznany typ,
+  XLSX, uszkodzony PDF.
 
 ## Live — serwer
 
@@ -32,6 +35,9 @@ Nowe pokrycie:
 | `POST /v1/chat/completions` (`auto`, kod) | router → `code` → Laguna, poprawna odpowiedź |
 | `POST /v1/chat/completions` (`auto`, rozmowa) | router → `main` → Ultra |
 | `POST /v1/chat/completions` (`auto`, obraz) | router → `vision` → Super VL, „Czerwone.” |
+| `POST /v1/extract` (`notatka.txt`) | 200, tekst + `chars` |
+| `POST /v1/extract` (`edge-test.pdf`) | 200, 51 znaków z PDF |
+| UI: dokument TXT | chip „162 B · 159 znaków”, streszczenie i ryzyko w odpowiedzi |
 | SSE | strumień działa; `X-Edge-Model`, `X-Edge-Route`, `X-Edge-Conversation` |
 | Publiczny URL | `https://gabaryt.taildc8d03.ts.net/edge/` przez Tailscale Funnel |
 | `ready` przez publiczny URL | 200, ten sam JSON (sprawdzone z zewnątrz) |
@@ -42,9 +48,10 @@ Nowe pokrycie:
 | Krok | Wynik |
 | --- | --- |
 | Obraz z pliku | podgląd 64×64, nazwa, rozmiar, usuń |
-| Kompresja | canvas → max 1600 px → JPEG, bez EXIF |
+| Dokument z pliku | TXT/MD/CSV/JSON/PDF/XLSX → `/v1/extract`, chip z liczbą znaków |
+| Kompresja obrazu | canvas → max 1600 px → JPEG, bez EXIF |
 | Wysyłka obrazu | user message z miniaturą, odpowiedź modelu vision |
-| Historia | tekst zapisany; obraz nie jest trwale zapisywany |
+| Historia | tekst zapisany; obraz i plik źródłowy nie są trwale zapisywane |
 | Klawiatura | Enter wysyła, Shift+Enter nowa linia |
 | Dostępność | Lighthouse 100/100/100 |
 | Mobile | brak horizontal overflow, przycisk 48 px, sidebar off-canvas |
@@ -109,4 +116,4 @@ Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png
 - Długotrwałego obciążenia i limitów NIM przy wielu użytkownikach.
 - Działania Funnela po restarcie komputera (URL jest stały, ale proces trzeba podnieść).
 - Voice/STT w nowym web UI (starszy klient Flutter ma osobną ścieżkę).
-- Uploadów PDF/CSV w nowym web UI; obsługiwane są obrazy.
+- Edycji i nazywania rozmów; dostępne jest usuwanie i wyszukiwanie.

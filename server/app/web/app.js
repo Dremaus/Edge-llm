@@ -158,25 +158,43 @@ function apiContent(message) {
   return parts;
 }
 
+function displayText(message) {
+  const raw = message.displayContent ?? message.content ?? "";
+  if (message.role === "user" && raw.length > 2400) {
+    return `${raw.slice(0, 1600)}\n\n… [pełna treść wysłana do modelu]`;
+  }
+  return raw;
+}
+
 /* ---------- images ---------- */
 
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const DOC_MAX_BYTES = 8 * 1024 * 1024;
 const IMAGE_MAX_EDGE = 1600;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const DOC_EXT = new Set([".txt", ".md", ".csv", ".json", ".log", ".tsv", ".pdf", ".xlsx", ".xlsm"]);
+const DOC_ICON = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#17211d"/><path d="M20 10h16l10 10v34H20z" fill="none" stroke="#7ef0c0" stroke-width="3"/><path d="M36 10v12h10M26 34h16M26 42h16" fill="none" stroke="#7ef0c0" stroke-width="3"/></svg>',
+)}`;
 
 function setAttachment(attachment) {
   state.attachment = attachment;
   if (!attachment) {
     els.attachment.hidden = true;
     els.attachmentPreview.removeAttribute("src");
+    els.attachmentPreview.alt = "Podgląd załącznika";
     els.attachmentName.textContent = "";
     els.attachmentSize.textContent = "";
     els.imageInput.value = "";
     return;
   }
-  els.attachmentPreview.src = attachment.dataUrl;
+  const isDocument = attachment.kind === "document";
+  els.attachmentPreview.src = isDocument ? DOC_ICON : attachment.dataUrl;
+  els.attachmentPreview.alt = isDocument ? "Załączony dokument" : "Podgląd załączonego obrazu";
   els.attachmentName.textContent = attachment.name;
-  els.attachmentSize.textContent = `${formatBytes(attachment.size)} · gotowy do wysłania`;
+  els.attachmentSize.textContent = isDocument
+    ? `${formatBytes(attachment.size)} · ${attachment.chars.toLocaleString("pl")} znaków`
+    : `${formatBytes(attachment.size)} · gotowy do wysłania`;
   els.attachment.hidden = false;
 }
 
@@ -199,7 +217,7 @@ function loadImageElement(src) {
 }
 
 async function prepareImage(file) {
-  if (!IMAGE_TYPES.has(file.type)) {
+  if (file.type && !IMAGE_TYPES.has(file.type)) {
     throw new Error("Dodaj PNG, JPEG albo WebP.");
   }
   if (file.size > IMAGE_MAX_BYTES) {
@@ -226,6 +244,7 @@ async function prepareImage(file) {
   }
   const encoded = Math.round((dataUrl.length - dataUrl.indexOf(",") - 1) * 0.75);
   return {
+    kind: "image",
     dataUrl,
     name: (file.name || "obraz").replace(/\.[^.]+$/, "") + ".jpg",
     size: encoded,
@@ -234,13 +253,42 @@ async function prepareImage(file) {
   };
 }
 
+async function uploadDocument(file) {
+  if (file.size > DOC_MAX_BYTES) {
+    throw new Error("Dokument może mieć maksymalnie 8 MB.");
+  }
+  const data = await file.arrayBuffer();
+  const response = await api(`v1/extract?name=${encodeURIComponent(file.name)}`, {
+    method: "POST",
+    rawBody: data,
+    contentType: file.type || "application/octet-stream",
+  });
+  const payload = await response.json();
+  return {
+    kind: "document",
+    name: payload.name,
+    size: file.size,
+    text: payload.text,
+    chars: payload.chars,
+  };
+}
+
 async function attachFile(file) {
   if (!file) return;
   try {
     els.attach.disabled = true;
-    const attachment = await prepareImage(file);
+    const lower = file.name.toLowerCase();
+    const suffix = lower.includes(".") ? lower.slice(lower.lastIndexOf(".")) : "";
+    let attachment;
+    if (IMAGE_TYPES.has(file.type) || [".png", ".jpg", ".jpeg", ".webp"].includes(suffix)) {
+      attachment = await prepareImage(file);
+    } else if (DOC_EXT.has(suffix)) {
+      attachment = await uploadDocument(file);
+    } else {
+      throw new Error("Dodaj obraz (PNG/JPEG/WebP) albo dokument (TXT, MD, CSV, JSON, PDF, XLSX).");
+    }
     setAttachment(attachment);
-    toast("Obraz gotowy. Możesz go wysłać.");
+    toast(attachment.kind === "document" ? "Dokument gotowy. Możesz go wysłać." : "Obraz gotowy. Możesz go wysłać.");
   } catch (error) {
     toast(error.message, "error");
   } finally {
@@ -341,7 +389,10 @@ async function api(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
   let body;
-  if (options.body !== undefined) {
+  if (options.rawBody !== undefined) {
+    headers["Content-Type"] = options.contentType || "application/octet-stream";
+    body = options.rawBody;
+  } else if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(options.body);
   }
@@ -674,7 +725,7 @@ function messageElement(message) {
   if (message.error) {
     text.innerHTML = `<p class="msg-error">${escapeHtml(message.content)}</p>`;
   } else if (message.content) {
-    text.innerHTML = renderMarkdown(message.content);
+    text.innerHTML = renderMarkdown(displayText(message));
   } else if (message.pending) {
     text.innerHTML = '<span class="typing" aria-label="Model pisze"><i></i><i></i><i></i></span>';
   } else if (!gallery.childElementCount) {
@@ -801,19 +852,27 @@ function parseSseBlock(raw) {
 
 async function sendMessage(text) {
   if (state.streaming) return;
-  const content = (text ?? els.input.value).trim();
+  const prompt = (text ?? els.input.value).trim();
   const attachment = state.attachment;
-  if (!content && !attachment) return;
+  if (!prompt && !attachment) return;
 
   els.input.value = "";
   resizeInput();
   hideWelcome();
 
+  let content = prompt || "Co jest na obrazie?";
+  let displayContent = content;
+  if (attachment?.kind === "document") {
+    content = `Dokument "${attachment.name}":\n\n${attachment.text}\n\n---\n${prompt || "Streść ten dokument."}`;
+    displayContent = `Dokument: ${attachment.name}\n${prompt || "Streść ten dokument."}`;
+  }
   const user = {
     role: "user",
-    content: content || "Co jest na obrazie?",
-    images: attachment ? [attachment.dataUrl] : [],
+    content,
+    displayContent,
+    images: attachment?.kind === "image" ? [attachment.dataUrl] : [],
   };
+  const titleSeed = prompt || attachment?.name || "Nowa rozmowa";
   state.messages.push(user);
   appendMessage(user);
   setAttachment(null);
@@ -927,7 +986,7 @@ async function sendMessage(text) {
     scrollToBottom(true);
     await loadConversations();
     if (!state.currentTitle || state.currentTitle === "Nowa rozmowa") {
-      state.currentTitle = content.slice(0, 70);
+      state.currentTitle = titleSeed.slice(0, 70);
       els.chatTitle.textContent = state.currentTitle;
     }
     if (!finished) {

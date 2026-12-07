@@ -213,18 +213,23 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 - HTTP dozwolone wyłącznie dla `localhost`, `127.0.0.1`, `10.0.2.2`.
 - Token nie jest wpisany w APK; pochodzi z parowania.
 
-## Obrazy (vision)
+## Obrazy i dokumenty
 
-Interfejs webowy przyjmuje PNG, JPEG i WebP do 5 MB. Obraz jest zmniejszany po
-stronie klienta do maks. 1600 px, ponownie kodowany do JPEG (bez EXIF) i wysyłany
-jako `data:image/jpeg;base64,...` w części `image_url`. APK otwiera systemowy
-wybór zdjęć (`WebChromeClient.onShowFileChooser`), więc ten sam mechanizm działa
-na telefonie.
+Interfejs webowy przyjmuje:
+
+- **obrazy**: PNG, JPEG, WebP do 5 MB; klient zmniejsza do 1600 px i koduje JPEG
+  bez EXIF, potem wysyła inline `data:image/jpeg;base64,...`;
+- **dokumenty**: TXT, MD, CSV, JSON, LOG, TSV, PDF, XLSX do 8 MB; serwer wyciąga
+  tekst (`POST /v1/extract`) i wkleja go do wiadomości, bez zapisu pliku.
+
+APK otwiera systemowy wybór plików (`WebChromeClient.onShowFileChooser`), więc ten
+sam mechanizm działa na telefonie.
 
 - Router kieruje obraz do `EDGE_VISION_MODEL` (Super VL 120B).
 - Serwer nie pobiera zdjęć z URL-i; przyjmuje wyłącznie inline `data:`.
-- W historii zapisywany jest tekst wiadomości; sam obraz nie jest trwale zapisywany.
-- Limity: 4 obrazy na zapytanie, 8 MB base64, body 8 MB.
+- W historii zapisywany jest tekst wiadomości; obraz i oryginalny plik nie są
+  trwale zapisywane.
+- Limity: 4 obrazy na zapytanie, 8 MB base64, 60 000 znaków z dokumentu, body 8 MB.
 
 ## API
 
@@ -236,6 +241,7 @@ na telefonie.
 | GET | `/v1/models` | tak | dozwolone modele |
 | GET | `/v1/meta` | tak | role modeli |
 | POST | `/v1/chat/completions` | tak | `stream: true` = SSE |
+| POST | `/v1/extract?name=plik.pdf` | tak | tekst z TXT/MD/CSV/JSON/PDF/XLSX (bez zapisu) |
 | GET | `/v1/conversations` | tak | historia urządzenia |
 | GET/PATCH | `/v1/settings` | tak | język, preferencja |
 | DELETE | `/v1/devices/me` | tak | wylogowanie |
