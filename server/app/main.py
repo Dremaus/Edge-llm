@@ -609,5 +609,10 @@ def _title(messages: list[dict[str, Any]]) -> str:
     content = messages[-1].get("content")
     if isinstance(content, list):
         content = " ".join(p.get("text", "") for p in content if p.get("type") == "text")
-    return str(content or "")[:80]
+    text = str(content or "")
+    if "```" in text:
+        parts = text.split("```")
+        tail = parts[-1].strip() if len(parts) % 2 == 1 else ""
+        text = tail or " ".join(parts[::2])
+    return " ".join(text.split())[:80]
 

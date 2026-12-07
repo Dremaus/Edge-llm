@@ -959,6 +959,19 @@ function parseSseBlock(raw) {
   return data.join("\n");
 }
 
+function titleFromPrompt(text, fallback) {
+  const raw = (text || "").trim();
+  if (!raw) return fallback;
+  let source = raw;
+  if (raw.includes("```")) {
+    const parts = raw.split("```");
+    const tail = parts.length % 2 === 1 ? parts[parts.length - 1].trim() : "";
+    source = tail || parts.filter((_, index) => index % 2 === 0).join(" ");
+  }
+  const clean = source.replace(/^#{1,6}\s*/gm, "").replace(/\s+/g, " ").trim();
+  return clean.slice(0, 70) || fallback;
+}
+
 async function sendMessage(text) {
   if (state.streaming) return;
   const prompt = (text ?? els.input.value).trim();
@@ -981,7 +994,7 @@ async function sendMessage(text) {
     displayContent,
     images: attachment?.kind === "image" ? [attachment.dataUrl] : [],
   };
-  const titleSeed = prompt || attachment?.name || "Nowa rozmowa";
+  const titleSeed = titleFromPrompt(prompt, attachment?.name || "Nowa rozmowa");
   state.messages.push(user);
   appendMessage(user);
   setAttachment(null);

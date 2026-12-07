@@ -231,6 +231,17 @@ def test_streamed_reply_is_saved_to_history():
     assert conv["messages"][-1]["content"] == "Cze"
 
 
+def test_conversation_title_skips_inserted_code_block():
+    from app.main import _title
+
+    prompt = (
+        "Plik README.md:\n\n```\n# Versus\n\nAsystent AI w dwóch trybach.\n```\n\n"
+        "Na podstawie powyższego README odpowiedz jednym zdaniem."
+    )
+    assert _title([{"role": "user", "content": prompt}]).startswith("Na podstawie powyższego")
+    assert "```" not in _title([{"role": "user", "content": prompt}])
+
+
 def test_rename_conversation_isolated():
     tokens = TokenStore()
     _, t1 = tokens.create("a")
