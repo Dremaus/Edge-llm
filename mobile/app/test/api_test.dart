@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:edge_llm_app/api.dart';
+import 'package:versus_app/api.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
