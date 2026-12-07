@@ -6,12 +6,12 @@
 cd server
 .\.venv\Scripts\python -m pytest -q
 
-211 passed, 4 skipped
+212 passed, 4 skipped
 ```
 
 Cztery testy są pominięte tylko na Windows, bo sprawdzają uprawnienia POSIX
 (`0600`), symlink do `/etc/hostname` i ścieżki kontenera. Na Linuksie w CI nie ma
-`skipif`; pełny zestaw to 215 testów.
+`skipif`; pełny zestaw to 216 testów.
 
 Nowe pokrycie:
 
@@ -87,7 +87,7 @@ Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png
 
 ## CI
 
-- Run `47718806399`: **success** — Python 3.10/3.12, Flutter, security-scan,
+- Run `47720666674`: **success** — Python 3.10/3.12, Flutter, security-scan,
   shellcheck oraz nowy job **android** (`./gradlew assembleDebug`, artifact APK).
 
 ## Inne klucze
@@ -105,10 +105,12 @@ Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png
 - CSP: `script-src 'self'`, bez `unsafe-inline` dla skryptów.
 - `/ready` nie zwraca klucza ani adresów wewnętrznych.
 - Token urządzenia: 256 bitów, na dysku tylko SHA-256.
-- Rate limit per device, lockout po nieudanych próbach.
+- Rate limit per device, lockout po nieudanych próbach; `X-Forwarded-For` izoluje
+  blokady między klientami za Funelem (test `test_forwarded_for_isolates_lockout_per_client`).
+- Obrazy: tylko inline `data:`, bez pobierania URL-i (SSRF), bez EXIF.
+- Dokumenty: ekstrakcja bez zapisu na dysk, limity 60 tys. znaków i 8 MB.
 - WebView: brak `file://`, brak mixed content, SSL error anuluje, obce linki w przeglądarce.
 - APK release: `WebView.setWebContentsDebuggingEnabled` tylko dla debuggable.
-- Obrazy: tylko inline `data:`, bez pobierania URL-i (SSRF), bez EXIF.
 
 ## Czego nie sprawdzono
 

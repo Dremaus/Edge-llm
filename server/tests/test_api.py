@@ -73,6 +73,15 @@ def test_lockout_after_repeated_failures():
     assert chat(client, good).status_code == 429
 
 
+def test_forwarded_for_isolates_lockout_per_client():
+    client, _, good, _ = make_client()
+    attacker = {"Authorization": "Bearer edge_wrong", "X-Forwarded-For": "1.2.3.4"}
+    for _ in range(20):
+        chat(client, attacker)
+    assert chat(client, {**good, "X-Forwarded-For": "1.2.3.4"}).status_code == 429
+    assert chat(client, {**good, "X-Forwarded-For": "5.6.7.8"}).status_code == 200
+
+
 def test_revoked_token_rejected():
     client, _, headers, store = make_client()
     device = store.list()[0]

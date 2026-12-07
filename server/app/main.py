@@ -145,6 +145,14 @@ def create_app(
         return response
 
     def client_key(request: Request) -> str:
+        # Za Tailscale Funnel/nginx klient jest w X-Forwarded-For. Bierzemy pierwszy
+        # adres, ograniczamy długość i nie ufamy dowolnemu nagłówkowi bez proxy:
+        # serwer i tak nasłuchuje wyłącznie na 127.0.0.1.
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            candidate = forwarded.split(",", 1)[0].strip()
+            if candidate:
+                return candidate[:64]
         return request.client.host if request.client else "unknown"
 
     def require_device(request: Request, authorization: str = Header(default="")) -> DeviceToken:
