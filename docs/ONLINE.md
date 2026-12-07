@@ -221,6 +221,15 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 - HTTP dozwolone wyłącznie dla `localhost`, `127.0.0.1`, `10.0.2.2`.
 - Token nie jest wpisany w APK; pochodzi z parowania.
 
+### Mikrofon w APK
+
+Pasek natywny ma przycisk **Mikrofon**. Używa systemowego `SpeechRecognizer`
+(`pl-PL`), a rozpoznany tekst jest wstawiany do pola wiadomości przez mostek
+`window.edgeInsertText`. Dźwięk jest przetwarzany przez usługę rozpoznawania mowy
+Androida (zwykle Google), nie przez serwer Edge LLM. APK prosi o `RECORD_AUDIO`
+dopiero po pierwszym kliknięciu. Na emulatorze bez mikrofonu może pojawić się
+komunikat o braku usługi; na telefonie z usługą mowy działa.
+
 ## Obrazy i dokumenty
 
 Interfejs webowy przyjmuje:

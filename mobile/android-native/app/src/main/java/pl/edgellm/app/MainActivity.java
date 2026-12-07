@@ -1,15 +1,20 @@
 package pl.edgellm.app;
 
 import android.annotation.SuppressLint;
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.text.InputType;
 import android.util.Log;
 import android.view.Gravity;
@@ -34,8 +39,11 @@ import android.widget.Space;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 
 /**
  * Natywny wrapper APK dla interfejsu Edge LLM.
@@ -66,6 +74,9 @@ public class MainActivity extends Activity {
     private boolean mainError = false;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int REQUEST_FILE = 1001;
+    private static final int REQUEST_MIC = 1002;
+    private SpeechRecognizer speechRecognizer;
+    private TextView micButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +117,17 @@ public class MainActivity extends Activity {
 
         Space spacer = new Space(this);
         bar.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        micButton = new TextView(this);
+        micButton.setText("Mikrofon");
+        micButton.setTextColor(MINT);
+        micButton.setTextSize(13);
+        micButton.setGravity(Gravity.CENTER);
+        micButton.setPadding(dp(10), dp(10), dp(10), dp(10));
+        micButton.setContentDescription("Wpisz tekst głosem");
+        micButton.setOnClickListener(v -> startVoice());
+        bar.addView(micButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView settings = new TextView(this);
         settings.setText("Ustawienia");
@@ -374,6 +396,106 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void startVoice() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_MIC);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "Rozpoznawanie mowy nie jest dostępne na tym urządzeniu.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (speechRecognizer == null) {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            speechRecognizer.setRecognitionListener(new VoiceListener());
+        }
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL");
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            speechRecognizer.cancel();
+            speechRecognizer.startListening(intent);
+            if (micButton != null) micButton.setText("Słucham…");
+        } catch (Exception error) {
+            Toast.makeText(this, "Nie można uruchomić mikrofonu.", Toast.LENGTH_SHORT).show();
+            resetMic();
+        }
+    }
+
+    private void resetMic() {
+        if (micButton != null) micButton.setText("Mikrofon");
+    }
+
+    private void insertVoiceText(String text) {
+        if (text == null || text.trim().isEmpty() || web == null) return;
+        String script = "window.edgeInsertText && window.edgeInsertText(" + JSONObject.quote(text.trim()) + ");";
+        web.evaluateJavascript(script, null);
+    }
+
+    private final class VoiceListener implements RecognitionListener {
+        @Override
+        public void onReadyForSpeech(Bundle params) {
+            if (micButton != null) micButton.setText("Słucham…");
+        }
+
+        @Override
+        public void onBeginningOfSpeech() {}
+
+        @Override
+        public void onRmsChanged(float rmsdB) {}
+
+        @Override
+        public void onBufferReceived(byte[] buffer) {}
+
+        @Override
+        public void onEndOfSpeech() {}
+
+        @Override
+        public void onError(int error) {
+            resetMic();
+            String message = switch (error) {
+                case SpeechRecognizer.ERROR_NO_MATCH -> "Nie rozpoznano mowy.";
+                case SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Brak mowy. Spróbuj ponownie.";
+                case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Brak uprawnienia do mikrofonu.";
+                case SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+                        "Usługa rozpoznawania mowy jest niedostępna.";
+                default -> "Nie udało się rozpoznać mowy.";
+            };
+            Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+        }
+
+        @Override
+        public void onResults(Bundle results) {
+            resetMic();
+            ArrayList<String> texts = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (texts != null && !texts.isEmpty()) {
+                insertVoiceText(texts.get(0));
+            }
+        }
+
+        @Override
+        public void onPartialResults(Bundle partialResults) {}
+
+        @Override
+        public void onEvent(int eventType, Bundle params) {}
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == REQUEST_MIC) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startVoice();
+            } else {
+                Toast.makeText(this, "Bez mikrofonu nie wpiszesz tekstu głosem.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
     private void showSettings() {
         EditText input = new EditText(this);
         input.setSingleLine(true);
@@ -460,6 +582,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (speechRecognizer != null) {
+            speechRecognizer.destroy();
+            speechRecognizer = null;
+        }
         if (filePathCallback != null) {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;

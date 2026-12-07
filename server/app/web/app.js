@@ -1276,6 +1276,15 @@ if (state.token) {
   showPairing();
 }
 
+// Mostek dla natywnego mikrofonu APK (SpeechRecognizer).
+window.edgeInsertText = (text) => {
+  if (!text) return;
+  const input = els.input;
+  input.value = `${input.value.trim()} ${String(text).trim()}`.trim();
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.focus();
+};
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {

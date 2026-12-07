@@ -58,28 +58,29 @@ Nowe pokrycie:
 | PWA | manifest + ikony 192/512 + aktywny service worker; network-first |
 | Mobile | brak horizontal overflow, przycisk 48 px, sidebar off-canvas |
 
-## Live — APK 0.3.0
+## Live — APK 0.4.0
 
 | Krok | Wynik |
 | --- | --- |
-| Wydanie | `v0.3.0` (APK + zrzut) |
+| Wydanie | `v0.4.0` (APK + zrzut) |
 | Build | Gradle 8.7 + AGP 8.5.2, `assembleRelease`, wrapper działa |
 | Podpis | v2, RSA 4096, certyfikat `CN=Edge LLM` |
 | Emulator | Android 14 (API 34), x86_64 |
 | Instalacja | `adb install -r` → Success |
 | Start | `MainActivity` na wierzchu, brak FATAL |
-| Ekran parowania | renderuje się, natywny pasek „Edge LLM / Ustawienia” |
+| Ekran parowania | renderuje się, natywny pasek „Edge LLM / Mikrofon / Ustawienia” |
 | Token | „Mam już token” → token → czat |
 | Wybór modelu | Auto, Ultra, Super VL, Bolt, Laguna |
 | Wysyłka | wiadomość + strumieniowana odpowiedź |
 | Wybór zdjęcia | systemowy picker (`onShowFileChooser`) → podgląd |
 | Vision w APK | wybrane zdjęcie → Super VL → opis po polsku |
+| Mikrofon | `RECORD_AUDIO` → systemowy `SpeechRecognizer`, stan „Słucham…” |
 | Adres lokalny | `http://10.0.2.2:8088/` działa na emulatorze |
 | Publiczny URL w emulatorze | `ERR_NAME_NOT_RESOLVED` (DNS emulatora; publiczny URL działa z zewnątrz) |
 | Release | debugowanie WebView wyłączone; debug tylko w buildzie debuggable |
 
 Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png`,
-`dist/apk-local-chat.png`.
+`dist/apk-mic5.png`, `dist/apk-local-chat.png`.
 
 ## Autostart
 

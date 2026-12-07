@@ -145,10 +145,10 @@ $env:EDGE_KEY_PASSWORD = $env:EDGE_KEYSTORE_PASSWORD
 ```
 
 Output: `app\build\outputs\apk\release\app-release.apk`.
-Copy to `dist\EdgeLLM-0.3.0.apk`, verify:
+Copy to `dist\EdgeLLM-0.4.0.apk`, verify:
 
 ```powershell
-& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose .\dist\EdgeLLM-0.3.0.apk
+& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose .\dist\EdgeLLM-0.4.0.apk
 ```
 
 Release assets are attached to `https://github.com/Dremaus/Edge-llm/releases`.
@@ -212,4 +212,4 @@ Restart, then check `/ready`. Do not point `vision` at a text-only model.
 
 | Date | Run by | Notes |
 | --- | --- | --- |
-| 2026-12-07 | agent | Online NIM, PWA, vision, APK 0.3.0, autostart HKCU |
+| 2026-12-07 | agent | Online NIM, PWA, vision/docs, mikrofon, APK 0.4.0, autostart HKCU |
