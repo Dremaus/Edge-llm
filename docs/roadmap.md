@@ -39,6 +39,8 @@ są w `docs/decisions.md`. Kolejność w sekcjach to proponowany priorytet.
 - [ ] Zadania cykliczne w języku naturalnym (np. dzienny raport) z zatwierdzeniem harmonogramu przez użytkownika; powiadomienia na telefon (pomysł z `hermes-agent`)
 - [ ] Strojenie promptów routera i reguł agenta na zbiorze `eval/` z bramką walidacji; wynik jako PR do przeglądu, nigdy samoistna zmiana (pomysł z Microsoft SkillOpt i Google Harness²: propozycje zmian testowane na tym samym zadaniu; wymaga silnego modelu-edytora, więc tylko poza urządzeniem)
 
+- [ ] Integracje z aplikacjami Dremaus Lab: tokeny usługowe z zakresem, profile aplikacji, limity, przełącznik na życzenie użytkownika (domyślnie wyłączony) — plan w [INTEGRACJE.md](INTEGRACJE.md)
+
 ## 3. Sprzęt i testy (po stronie właściciela)
 
 - [ ] Kupić mini PC (UM870 Slim 32+1TB, 839 €, albo Pro-470 32+1TB, 1249 €); BIOS, LUKS i TPM wg `docs/hardware.md`

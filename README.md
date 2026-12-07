@@ -29,7 +29,7 @@ Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jes
 | `deploy/acer/` | compose, env i snippet Caddy dla `/versus/` |
 | `mobile/app/` | Starszy klient Flutter: kreator, parowanie QR, czat, pliki, głos |
 | `device/` | Instalacja urządzenia: skrypt instalacyjny, katalog modeli z Hugging Face, usługa systemd |
-| `docs/` | API (`api.md`), online (`ONLINE.md`), Acer (`ACER.md`), wdrożenie (`DEPLOY.md`), runbook (`RUNBOOK.md`), QA (`QA_ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
+| `docs/` | API (`api.md`), online (`ONLINE.md`), Acer (`ACER.md`), wdrożenie (`DEPLOY.md`), runbook (`RUNBOOK.md`), QA (`QA_ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`), integracje z aplikacjami (`INTEGRACJE.md`) |
 | `eval/`, `tools/` | Zestaw 100 pytań PL/EN i benchmark na tydzień testów |
 
 ## Tryby pracy

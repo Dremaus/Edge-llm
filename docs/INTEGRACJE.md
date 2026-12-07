@@ -1,0 +1,104 @@
+# Versus w aplikacjach Dremaus Lab — plan integracji
+
+Stan na 7.12.2026. Plan wersji ogólnej: zasady, zmiany w Versus i krótki opis integracji w każdej aplikacji. Szczegóły
+techniczne poszczególnych aplikacji są w ich własnych repozytoriach.
+
+Aplikacje: SignalSend, Fleet Tech, portfolio Dremaus Lab, OSK Control, SerwisPro, eSkarbonka, Osiedle Admin, ePapug.
+
+## 1. Założenia
+
+- Instancja `https://dremauslab.pl/versus/` działa w trybie **online (NVIDIA NIM)**: treść każdego zapytania trafia do dostawcy
+  modeli. Każda aplikacja, która wysłałaby dane osobowe lub dane firmy klienta, dodaje nowy podmiot przetwarzający (RODO).
+- Token Versus daje dziś pełny dostęp (czat, pliki, pamięć, agent, GitHub). Aplikacja nie może dostać takiego tokenu.
+- Część aplikacji ma własne, wcześniejsze decyzje ograniczające AI (np. brak modelu w odpowiedziach dla użytkownika, brak danych
+  klientów w modelu, brak automatycznej moderacji). Plan ich nie zmienia; zmiana wymaga decyzji właściciela.
+
+## 2. Versus na życzenie użytkownika
+
+Versus nie jest narzucony. Każdy użytkownik sam go włącza i wyłącza w swojej aplikacji, w dowolnej chwili.
+
+1. **Domyślnie wyłączony** dla każdego użytkownika, także po aktualizacji i dla nowych kont. Bez automatycznego włączania i bez
+   zaznaczonych z góry przełączników.
+2. **Jeden przełącznik „Asystent Versus”** w Ustawieniach, z krótkim opisem: co jest wysyłane, dokąd (tryb online: NVIDIA) i czego
+   aplikacja nie wysyła. Bez ekranów zachęcających do włączenia.
+3. **Wyłączony = niewidoczny.** Bez przycisków AI i bez zachęt; aplikacja wygląda i działa jak bez Versus.
+4. **Egzekwowane po stronie serwera.** Backend aplikacji sprawdza ustawienie przed każdym wywołaniem Versus; gdy jest wyłączone,
+   zwraca 403 i nic nie wysyła.
+5. **Wyłączenie działa natychmiast** i nie zostawia niczego po stronie Versus (`save: false`, bez pamięci).
+6. **Przełącznik należy do osoby.** Administrator organizacji może Versus zablokować dla wszystkich, ale nie może go włączyć za
+   użytkownika.
+7. **Zgoda na dołączenie własnych danych** jest osobna i pytana przy każdym zapytaniu; włączony Versus jej nie zastępuje.
+8. **Dziennik** każdej zmiany przełącznika: użytkownik i czas, bez treści.
+9. **Test w każdym PR:** przy wyłączonym przełączniku UI nie pokazuje funkcji AI, backend zwraca 403, a do Versus nie wychodzi
+   żadne żądanie.
+
+## 3. Zasady wspólne
+
+1. Bez Versus aplikacja działa jak dziś. Przy błędzie, limicie albo braku konfiguracji funkcja znika lub pokazuje „niedostępne”.
+2. Token tylko po stronie serwera aplikacji; aplikacja desktopowa trzyma go w magazynie poświadczeń systemu.
+3. Tekst z AI to szkic, który zatwierdza człowiek. AI nie liczy kwot, nie podaje stawek, terminów ani przepisów bez źródła z danych
+   aplikacji i niczym nie steruje.
+4. Minimum danych i maskowanie PII przed wysyłką (PESEL, NIP, IBAN, telefon, e-mail, adres).
+5. Logi bez treści: aplikacja, funkcja, model, czas, liczba tokenów, wynik.
+6. Każda integracja to osobny PR w repozytorium aplikacji, z testem trybu „Versus wyłączony” i aktualizacją polityki prywatności.
+
+## 4. Faza 0 — zmiany w Versus
+
+| # | Zmiana | Po co |
+| --- | --- | --- |
+| 0.1 | Tokeny usługowe z zakresem (`chat`, `extract`, `stt`), bez plików, pamięci, agenta, GitHuba i historii rozmów | Wyciek tokenu aplikacji nie otwiera całego asystenta |
+| 0.2 | Profile aplikacji: systemowy prompt, dozwolone modele, `max_tokens`, `temperature`, wymuszone `save: false`; profil wybiera token, nie klient | Reguły każdej aplikacji w jednym miejscu, nie do podmiany przez klienta |
+| 0.3 | Limity per aplikacja: zapytania na minutę i dzienny budżet tokenów | Kontrola kosztu i nadużyć |
+| 0.4 | Rozszerzenie `security/redact.py`: PESEL, NIP, REGON, IBAN, telefon, e-mail | Druga warstwa maskowania |
+| 0.5 | Odpowiedź ustrukturyzowana z walidacją: cytaty wyłącznie z identyfikatorów podanych w zapytaniu | Bez zmyślonych źródeł |
+| 0.6 | Dziennik użycia per aplikacja (bez treści) | Rozliczenie i diagnostyka |
+| 0.7 | Druga, lokalna instancja (Ollama) dla danych osobowych, po zakupie mini PC | Dane osobowe nie wychodzą do NVIDIA |
+
+Do tego mali klienci (TypeScript i Python): timeout, obsługa 401/429/502/503 i końcowego `{"error"}` w strumieniu, maskowanie PII,
+tryb `disabled`.
+
+Testy: token `chat` dostaje 403 na `/v1/files`, `/v1/agent` i `/v1/github`; profil nadpisuje wiadomość `system` klienta; limit
+zwraca 429; maskowanie ma test dla każdego wzorca; walidacja odrzuca nieznane źródło.
+
+## 5. Integracje
+
+| Aplikacja | Funkcja | Granice |
+| --- | --- | --- |
+| SignalSend | Propozycje wariantów reklam i podpowiedź intencji odpowiedzi | Każdy wariant przechodzi istniejącą bramkę jakości i akceptację człowieka; bez automatycznej wysyłki; wypisanie rozpoznają tylko reguły |
+| Fleet Tech | „Wyjaśnij” przy raporcie diagnostyki i alarmie | Tylko odczyt: Versus nie dostaje narzędzi ani dostępu do komend; aplikacja woła Versus, nigdy odwrotnie |
+| Portfolio | Versus jako kolejny projekt na stronie, z jawnymi granicami | Bez publicznego czatu na stronie (koszt, nadużycia, zasady strony) |
+| OSK Control | Omówienie miesiąca na danych zagregowanych; szkic przypomnienia z polami uzupełnianymi lokalnie | Bez danych kursantów |
+| SerwisPro | Dyktowanie karty pracy i porządkowanie opisu prac | Kwoty, faktury i pliki dla księgowej liczy wyłącznie kod; bez danych klienta |
+| eSkarbonka | „Wyjaśnij prościej” przy regule lub wyniku kalkulatora | Tylko publiczne źródła z obowiązkowym cytatem; własne liczby wyłącznie za zgodą przy każdym zapytaniu |
+| Osiedle Admin | Szkic ogłoszenia, streszczenie zgłoszeń, podpowiedź dla moderatora | Dopiero z backendem; decyzje podejmuje człowiek; dane mieszkańców przez instancję lokalną |
+| ePapug | Narzędzie redakcyjne dla autora treści | Bez AI widocznego dla użytkownika (decyzja projektu); wynik zawsze do przeglądu człowieka |
+
+## 6. Kolejność
+
+| Faza | Zakres | Warunek |
+| --- | --- | --- |
+| 0 | Zmiany w Versus i klienci | — |
+| 1 | SignalSend, Fleet Tech, portfolio | faza 0, decyzja właściciela o danych Fleet Tech |
+| 2 | OSK Control, SerwisPro, eSkarbonka | faza 0, decyzja o przetwarzaniu danych firm przez NVIDIA |
+| 3 | Osiedle Admin, ePapug | backend Osiedla, instancja lokalna dla danych mieszkańców |
+
+Kryterium „gotowe” dla każdej integracji: przełącznik domyślnie wyłączony i egzekwowany na serwerze (test z §2), działa z Versus i
+bez niego, maskowanie ma testy, logi bez treści, zaktualizowana polityka prywatności, demo na danych fikcyjnych.
+
+## 7. Decyzje właściciela
+
+- NVIDIA jako podmiot przetwarzający dla danych biznesowych; bez zgody fazy 2–3 czekają na instancję lokalną.
+- Wysyłka danych telemetrycznych Fleet Tech do Versus.
+- Serwerowy pośrednik dla eSkarbonki (dziś aplikacja działa wyłącznie lokalnie).
+- Utrzymanie zakazu AI w odpowiedziach ePapuga (zalecane).
+- Dzienne budżety tokenów per aplikacja.
+
+## 8. Ryzyka
+
+| Ryzyko | Ograniczenie |
+| --- | --- |
+| Zmyślony przepis, stawka lub wartość | Cytaty tylko z dostarczonych identyfikatorów; kwoty i reguły w kodzie |
+| Wyciek danych osobowych | Maskowanie w aplikacji i w Versus, agregaty zamiast rekordów, instancja lokalna |
+| Prompt injection z treści użytkowników i e-maili | Brak narzędzi dla tokenów usługowych, treść w blokach UNTRUSTED, wynik to tylko szkic |
+| Koszt i nadużycia | Limity per aplikacja, token tylko na serwerze, brak publicznego czatu |
+| Awaria serwera Versus | Funkcja znika, aplikacja działa dalej |
