@@ -38,7 +38,7 @@ def test_wrong_and_malformed_tokens_rejected():
     assert store.verify(secret[:-1] + ("A" if secret[-1] != "A" else "B")) is None
     assert store.verify("") is None
     assert store.verify("bez-prefiksu") is None
-    assert store.verify("edge_" + "x" * 500) is None
+    assert store.verify("vs_" + "x" * 500) is None
 
 
 def test_revoke_takes_effect_for_running_server(tmp_path):

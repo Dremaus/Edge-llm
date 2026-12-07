@@ -1,4 +1,4 @@
-﻿# Edge LLM Online — NVIDIA NIM + APK
+﻿# Versus Online — NVIDIA NIM + APK
 
 Wersja online tego samego asystenta. Zamiast Ollamy na lokalnym urządzeniu używa
 hostowanych modeli NVIDIA NIM przez API zgodne z OpenAI. Serwer nadal jest cienki:
@@ -73,7 +73,7 @@ Gdy któryś z tych dostawców zacznie działać stabilnie, można dodać go jak
 Wymagania: Python 3.10+, Tailscale (opcjonalnie), klucz NVIDIA.
 
 ```powershell
-cd C:\Users\witek\Edge-llm\server
+cd C:\Users\witek\Versus\server
 $env:NVIDIA_API_KEY = (Get-Content "$env:USERPROFILE\API nvidia.txt" -Raw).Trim()
 .\run-online.ps1 -Port 8088
 ```
@@ -87,16 +87,16 @@ Publiczny adres przez Tailscale Funnel:
 .\run-online.ps1 -Port 8088 -Tunnel
 ```
 
-Skrypt dodaje ścieżkę `/edge` do istniejącego Funnela:
+Skrypt dodaje ścieżkę `/versus` do istniejącego Funnela:
 
 ```text
-https://gabaryt.taildc8d03.ts.net/edge/
+https://dremauslab.pl/versus/
 ```
 
 Nie zastępuje roota ani pozostałych portów. Aby cofnąć:
 
 ```powershell
-tailscale funnel --set-path=/edge off
+tailscale funnel --set-path=/versus off
 ```
 
 Alternatywnie dowolny tunel HTTPS (Cloudflare, nginx, Caddy) może proxować do
@@ -110,10 +110,10 @@ python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 export NVIDIA_API_KEY=...
 export EDGE_PROVIDER=nvidia
-export EDGE_TOKENS_FILE=/var/lib/edge-llm/tokens.json
-export EDGE_DB_FILE=/var/lib/edge-llm/edge.db
-export EDGE_PAIRING_FILE=/var/lib/edge-llm/pairing.json
-export EDGE_FILES_DIR=/var/lib/edge-llm/files
+export EDGE_TOKENS_FILE=/var/lib/versus/tokens.json
+export EDGE_DB_FILE=/var/lib/versus/versus.db
+export EDGE_PAIRING_FILE=/var/lib/versus/pairing.json
+export EDGE_FILES_DIR=/var/lib/versus/files
 python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8088
 ```
 
@@ -125,10 +125,10 @@ Na produkcji uruchamiaj jako usługę systemd, za tunelem; nie wystawiaj portu
 Kod jednorazowy (ważny 10 minut):
 
 ```powershell
-cd C:\Users\witek\Edge-llm\server
+cd C:\Users\witek\Versus\server
 $env:EDGE_TOKENS_FILE = "$PWD\.data\tokens.json"
 $env:EDGE_PAIRING_FILE = "$PWD\.data\pairing.json"
-$env:EDGE_PUBLIC_URL = "https://gabaryt.taildc8d03.ts.net/edge"
+$env:EDGE_PUBLIC_URL = "https://dremauslab.pl/versus"
 .\.venv\Scripts\python -m app.security.pairing new
 ```
 
@@ -156,12 +156,33 @@ offline ostatnia kopia z cache. API (`/v1/*`) i `/ready` nie są cache'owane.
 Rejestracja działa na HTTPS i `localhost`; w WebView testowym po HTTP może zostać
 pominięta.
 
+## GitHub
+
+Versus ma wbudowaną przeglądarkę repozytoriów (przycisk **Repozytoria**):
+lista repo, katalogi, podgląd pliku i „Wstaw do czatu”. Dostęp jest **read-only**.
+
+```dotenv
+GITHUB_TOKEN=github_pat_...
+GITHUB_USER=Dremaus
+```
+
+Endpointy:
+
+- `GET /v1/github/status`
+- `GET /v1/github/repos?limit=50`
+- `GET /v1/github/repos/{owner}/{repo}/tree?path=&ref=`
+- `GET /v1/github/repos/{owner}/{repo}/file?path=&ref=`
+
+Token jest opcjonalny; bez niego działają publiczne repozytoria. Na produkcji
+użyj fine-grained PAT z `Contents: read` i `Metadata: read`. Versus nie tworzy
+commitów, issue ani nie zmienia ustawień repo.
+
 ## Autostart
 
 Po jednorazowym uruchomieniu serwera można dodać start przy logowaniu:
 
 ```powershell
-cd C:\Users\witek\Edge-llm\server
+cd C:\Users\witek\Versus\server
 .\install-autostart.ps1 -Port 8088
 ```
 
@@ -187,14 +208,14 @@ Pełna procedura start/stop/restart i rollback: [RUNBOOK.md](RUNBOOK.md).
 ## APK
 
 APK to cienki, hardeningowany wrapper WebView. Domyślnie otwiera
-`https://gabaryt.taildc8d03.ts.net/edge/`. Adres można zmienić w **Ustawienia**
+`https://dremauslab.pl/versus/`. Adres można zmienić w **Ustawienia**
 w natywnym pasku u góry.
 
 Build debug:
 
 ```powershell
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-cd C:\Users\witek\Edge-llm\mobile\android-native
+cd C:\Users\witek\Versus\mobile\android-native
 C:\Users\witek\gradle-8.7\bin\gradle.bat assembleDebug
 ```
 
@@ -203,9 +224,9 @@ Plik: `app/build/outputs/apk/debug/app-debug.apk`.
 Build release podpisany:
 
 ```powershell
-keytool -genkeypair -v -keystore C:\Users\witek\Edge-llm\secrets\edge-release.jks `
+keytool -genkeypair -v -keystore C:\Users\witek\Versus\secrets\edge-release.jks `
   -alias edge -keyalg RSA -keysize 4096 -validity 10000
-$env:EDGE_KEYSTORE = "C:\Users\witek\Edge-llm\secrets\edge-release.jks"
+$env:EDGE_KEYSTORE = "C:\Users\witek\Versus\secrets\edge-release.jks"
 $env:EDGE_KEYSTORE_PASSWORD = "..."
 $env:EDGE_KEY_ALIAS = "edge"
 $env:EDGE_KEY_PASSWORD = "..."
@@ -234,8 +255,8 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 
 Pasek natywny ma przycisk **Mikrofon**. Używa systemowego `SpeechRecognizer`
 (`pl-PL`), a rozpoznany tekst jest wstawiany do pola wiadomości przez mostek
-`window.edgeInsertText`. Dźwięk jest przetwarzany przez usługę rozpoznawania mowy
-Androida (zwykle Google), nie przez serwer Edge LLM. APK prosi o `RECORD_AUDIO`
+`window.versusInsertText`. Dźwięk jest przetwarzany przez usługę rozpoznawania mowy
+Androida (zwykle Google), nie przez serwer Versus. APK prosi o `RECORD_AUDIO`
 dopiero po pierwszym kliknięciu. Na emulatorze bez mikrofonu może pojawić się
 komunikat o braku usługi; na telefonie z usługą mowy działa.
 
@@ -277,8 +298,8 @@ sam mechanizm działa na telefonie.
 Przykład:
 
 ```bash
-curl -N https://gabaryt.taildc8d03.ts.net/edge/v1/chat/completions \
-  -H "Authorization: Bearer edge_..." \
+curl -N https://dremauslab.pl/versus/v1/chat/completions \
+  -H "Authorization: Bearer vs_..." \
   -H "Content-Type: application/json" \
   -d '{"model":"auto","stream":true,"messages":[{"role":"user","content":"Cześć"}]}'
 ```
@@ -315,8 +336,8 @@ fallback modelu kodowego) oraz testy `/ready`, `/v1/meta` i CSP interfejsu w
 | `401 Klucz NVIDIA jest nieprawidłowy` | rotacja klucza |
 | `400 Niedozwolony model` | ID musi być w `allowed_models` |
 | brak streamingu | tunel/proxy buforuje; wyłącz buffering i kompresję |
-| APK: brak połączenia | `https://.../edge/` i certyfikat; ustawienia adresu |
-| APK: biały ekran | sprawdź `adb logcat -s EdgeLLM` i CSP |
+| APK: brak połączenia | `https://dremauslab.pl/versus/` i certyfikat; ustawienia adresu |
+| APK: biały ekran | sprawdź `adb logcat -s Versus` i CSP |
 
 ## Ograniczenia
 

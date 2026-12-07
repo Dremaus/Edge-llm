@@ -6,7 +6,7 @@
 set -euo pipefail
 
 IMAGE="docker.io/library/python:3.12-slim"
-ENV_FILE=/etc/edge-llm.env
+ENV_FILE=/etc/versus.env
 
 [ "$(id -u)" -eq 0 ] || { echo "Uruchom jako root (sudo)." >&2; exit 1; }
 
@@ -31,7 +31,7 @@ try:
 except OSError:
     pass
 try:
-    open("/etc/edge-llm-test", "w"); print("ZAPIS-MOZLIWY"); sys.exit(1)
+    open("/etc/versus-test", "w"); print("ZAPIS-MOZLIWY"); sys.exit(1)
 except OSError:
     pass
 print("OK")
@@ -41,4 +41,4 @@ print("OK")
 grep -v '^EDGE_EXECUTE_ENABLED=' "$ENV_FILE" > "$ENV_FILE.tmp" || true
 echo "EDGE_EXECUTE_ENABLED=1" >> "$ENV_FILE.tmp"
 cat "$ENV_FILE.tmp" > "$ENV_FILE"; rm -f "$ENV_FILE.tmp"
-echo "Gotowe. Uruchom ponownie: sudo systemctl restart edge-llm. Każde uruchomienie kodu nadal wymaga zgody w aplikacji."
+echo "Gotowe. Uruchom ponownie: sudo systemctl restart versus. Każde uruchomienie kodu nadal wymaga zgody w aplikacji."

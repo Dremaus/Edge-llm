@@ -1,6 +1,6 @@
 {
-  "name": "Edge LLM",
-  "short_name": "Edge LLM",
+  "name": "Versus",
+  "short_name": "Versus",
   "description": "Router modeli NVIDIA NIM z historią rozmów i strumieniowaniem.",
   "start_url": "./",
   "scope": "./",

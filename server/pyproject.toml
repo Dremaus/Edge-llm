@@ -1,7 +1,7 @@
 [project]
-name = "edge-llm-server"
-version = "0.1.0"
-description = "Serwer API asystenta AI na urządzeniu brzegowym: router LangGraph + Ollama"
+name = "versus-server"
+version = "0.5.0"
+description = "Versus: serwer asystenta AI (FastAPI + NVIDIA NIM)"
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.115",

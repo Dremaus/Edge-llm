@@ -1,8 +1,8 @@
-# Rejestruje Edge LLM w autostarcie użytkownika (HKCU\...\Run).
+# Rejestruje Versus w autostarcie użytkownika (HKCU\...\Run).
 # Nie wymaga administratora i nie tworzy zadania systemowego.
 param(
     [int]$Port = 8088,
-    [string]$Name = "EdgeLLMOnline"
+    [string]$Name = "VersusOnline"
 )
 
 $ErrorActionPreference = "Stop"

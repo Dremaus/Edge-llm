@@ -72,7 +72,7 @@ class NvidiaClient:
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
             "Accept": "text/event-stream" if stream else "application/json",
-            "User-Agent": "edge-llm/0.2",
+            "User-Agent": "versus/0.5",
         }
         return headers
 

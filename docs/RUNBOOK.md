@@ -1,11 +1,11 @@
-# Runbook: Edge LLM Online
+# Runbook: Versus Online
 
 **Owner:** Witek / Dremaus | **Frequency:** as needed, plus after reboot
 **Last updated:** 2026-12-07 | **Last run:** 2026-12-07 00:40
 
 ## Purpose
 
-Keep the public Edge LLM endpoint, NVIDIA NIM routing and the Android APK usable.
+Keep the public Versus endpoint, NVIDIA NIM routing and the Android APK usable.
 Use this when the server is down, the pairing code expired, a model changed, or the
 APK must be rebuilt.
 
@@ -13,7 +13,7 @@ APK must be rebuilt.
 
 - [ ] Windows account `witek` logged in, PowerShell available.
 - [ ] `C:\Users\witek\API nvidia.txt` contains a valid NVIDIA key (not in repo).
-- [ ] Python venv exists at `C:\Users\witek\Edge-llm\server\.venv`.
+- [ ] Python venv exists at `C:\Users\witek\Versus\server\.venv`.
 - [ ] Tailscale is logged in and Funnel is allowed for the node.
 - [ ] Android SDK at `%LOCALAPPDATA%\Android\Sdk`, Java 17, Gradle 8.7 or wrapper.
 - [ ] The laptop must stay awake and online for the public URL to work.
@@ -23,12 +23,12 @@ APK must be rebuilt.
 ### 1. Start or verify the server
 
 ```powershell
-cd C:\Users\witek\Edge-llm\server
+cd C:\Users\witek\Versus\server
 $env:NVIDIA_API_KEY = (Get-Content "$env:USERPROFILE\API nvidia.txt" -Raw).Trim()
 .\run-online.ps1 -Port 8088
 ```
 
-**Expected:** `Edge LLM online`, `lokalnie: http://127.0.0.1:8088/`.
+**Expected:** `Versus online`, `lokalnie: http://127.0.0.1:8088/`.
 **If it fails:** check `Get-NetTCPConnection -LocalPort 8088`; stop the stale process
 with `taskkill /PID <pid> /T /F`, then retry.
 
@@ -44,9 +44,9 @@ With public Funnel:
 .\run-online.ps1 -Port 8088 -Tunnel
 ```
 
-**Expected:** `https://gabaryt.taildc8d03.ts.net/edge/` returns the UI.
+**Expected:** `https://dremauslab.pl/versus/` returns the UI.
 **If it fails:** `tailscale funnel status`; re-add with
-`tailscale funnel --bg --https=443 --set-path=/edge http://127.0.0.1:8088`.
+`tailscale funnel --bg --https=443 --set-path=/versus http://127.0.0.1:8088`.
 
 The script refuses to start a second copy: it calls `/ready` first and exits 0 if
 the service is already alive.
@@ -74,7 +74,7 @@ curl.exe -N http://127.0.0.1:8088/v1/chat/completions `
 ```powershell
 $env:EDGE_TOKENS_FILE="$PWD\.data\tokens.json"
 $env:EDGE_PAIRING_FILE="$PWD\.data\pairing.json"
-$env:EDGE_PUBLIC_URL="https://gabaryt.taildc8d03.ts.net/edge"
+$env:EDGE_PUBLIC_URL="https://dremauslab.pl/versus"
 .\.venv\Scripts\python -m app.security.pairing new
 ```
 
@@ -97,11 +97,11 @@ Revoke:
 ### 4. Install autostart (current user)
 
 ```powershell
-cd C:\Users\witek\Edge-llm\server
+cd C:\Users\witek\Versus\server
 .\install-autostart.ps1 -Port 8088
 ```
 
-**Expected:** `Autostart 'EdgeLLMOnline' zapisany w HKCU.` It uses
+**Expected:** `Autostart 'VersusOnline' zapisany w HKCU.` It uses
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, so no admin is required.
 The server starts at the next user logon.
 
@@ -118,7 +118,7 @@ Watchdog (co 5 minut, opcjonalnie):
 .\uninstall-watchdog.ps1
 ```
 
-**Expected:** task `EdgeLLMWatchdog` w Harmonogramie; jeśli `/ready` żyje,
+**Expected:** task `VersusWatchdog` w Harmonogramie; jeśli `/ready` żyje,
 `run-online.ps1` kończy się bez drugiej kopii.
 
 ### 5. Restart safely
@@ -139,15 +139,15 @@ check the key and port.
 
 ```powershell
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-cd C:\Users\witek\Edge-llm\mobile\android-native
+cd C:\Users\witek\Versus\mobile\android-native
 .\gradlew.bat assembleRelease
 ```
 
 Signing requires the release keystore. Use the existing local secret file:
 
 ```powershell
-$p = Get-Content C:\Users\witek\Edge-llm\secrets\keystore.properties
-$env:EDGE_KEYSTORE = "C:\Users\witek\Edge-llm\secrets\edge-release.jks"
+$p = Get-Content C:\Users\witek\Versus\secrets\keystore.properties
+$env:EDGE_KEYSTORE = "C:\Users\witek\Versus\secrets\edge-release.jks"
 $env:EDGE_KEYSTORE_PASSWORD = ($p | ? {$_ -like 'storePassword=*'}) -replace '^storePassword=',''
 $env:EDGE_KEY_ALIAS = "edge"
 $env:EDGE_KEY_PASSWORD = $env:EDGE_KEYSTORE_PASSWORD
@@ -155,13 +155,13 @@ $env:EDGE_KEY_PASSWORD = $env:EDGE_KEYSTORE_PASSWORD
 ```
 
 Output: `app\build\outputs\apk\release\app-release.apk`.
-Copy to `dist\EdgeLLM-0.4.0.apk`, verify:
+Copy to `dist\Versus-0.5.0.apk`, verify:
 
 ```powershell
-& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose .\dist\EdgeLLM-0.4.0.apk
+& "$env:ANDROID_HOME\build-tools\34.0.0\apksigner.bat" verify --verbose .\dist\Versus-0.5.0.apk
 ```
 
-Release assets are attached to `https://github.com/Dremaus/Edge-llm/releases`.
+Release assets are attached to `https://github.com/Dremaus/Versus/releases`.
 
 ### 7. Change a model
 
@@ -178,12 +178,12 @@ Restart, then check `/ready`. Do not point `vision` at a text-only model.
 ## Verification
 
 - [ ] `GET /ready` returns `status=ok` and `configured=true`.
-- [ ] `GET /` returns the Edge LLM pairing screen.
+- [ ] `GET /` returns the Versus pairing screen.
 - [ ] Pairing code creates a device token.
 - [ ] Chat streaming returns `[DONE]`.
 - [ ] Image upload routes to `vision` and returns a description.
 - [ ] APK launch, token, model picker and file picker work.
-- [ ] `tailscale funnel status` shows `/edge -> 8088`.
+- [ ] `tailscale funnel status` shows `/versus -> 8088` (jeśli używasz Funnela).
 - [ ] `gh run list` shows the latest CI green.
 
 ## Troubleshooting
@@ -222,4 +222,4 @@ Restart, then check `/ready`. Do not point `vision` at a text-only model.
 
 | Date | Run by | Notes |
 | --- | --- | --- |
-| 2026-12-07 | agent | Online NIM, PWA, vision/docs, mikrofon, APK 0.4.0, autostart HKCU |
+| 2026-12-07 | agent | Online NIM, PWA, vision/docs, mikrofon, APK 0.5.0, autostart HKCU |

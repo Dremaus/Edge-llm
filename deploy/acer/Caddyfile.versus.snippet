@@ -1,0 +1,15 @@
+# Wklej do /opt/fleet/compose/Caddyfile.dremauslab wewnątrz bloku `:8080`,
+# przed sekcją `@www` / `@apex` / fallback `handle`.
+# Cloudflare Tunnel już kieruje dremauslab.pl -> localhost:80, więc nie zmieniamy DNS.
+
+@versusRoot path /versus
+redir @versusRoot /versus/ 302
+
+@versusPath path /versus/*
+handle @versusPath {
+    handle_path /versus/* {
+        reverse_proxy versus:8088 {
+            flush_interval -1
+        }
+    }
+}

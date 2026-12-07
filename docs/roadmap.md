@@ -16,8 +16,8 @@ są w `docs/decisions.md`. Kolejność w sekcjach to proponowany priorytet.
 ## 1. Bezpieczeństwo (najpierw)
 
 - [x] Zablokować ruch wychodzący Ollamy po pobraniu modeli (badanie Cohere: model próbował wysłać dane do chmury); aktualizacja przez `device/pull-models.sh`
-- [x] `edge-llm doctor` (`sudo edge-llm-doctor`): usługi, porty, zapora, SSH, uprawnienia, blokada Ollamy, LUKS, TPM, Secure Boot, poprawki
-- [x] Doctor: skan plików konfiguracji pod ukryte znaki i polecenia pobierz-i-uruchom (pomysł z ECC); `sudo edge-llm-doctor --deep` uruchamia ssh-audit i Lynis
+- [x] `versus doctor` (`sudo versus-doctor`): usługi, porty, zapora, SSH, uprawnienia, blokada Ollamy, LUKS, TPM, Secure Boot, poprawki
+- [x] Doctor: skan plików konfiguracji pod ukryte znaki i polecenia pobierz-i-uruchom (pomysł z ECC); `sudo versus-doctor --deep` uruchamia ssh-audit i Lynis
 - [x] Trivy (zależności, konfiguracja, sekrety) i ZAP baseline (skan pasywny API) w CI, tygodniowo i przy każdym pushu
 - [x] Piaskownica podman + gVisor dla `run_python`: wykonawca (świeży pusty katalog, limity, obcięty wynik), `sudo device/sandbox-setup.sh` z testem szczelności, wyłączona domyślnie (`EDGE_EXECUTE_ENABLED`), zawsze za zgodą; do sprawdzenia na sprzęcie
 - [x] Dziennik audytu wykonanych narzędzi (`/v1/audit`, SQLite, argumenty maskowane); do zrobienia: ekran „Dziennik działań” w aplikacji jest (ikona historii na czacie); do zrobienia: wpisy o zapytaniach sieciowych (dziś żadne narzędzie nie ma dostępu do sieci, więc dziennik narzędzi je obejmie z chwilą dodania takiego narzędzia)
@@ -49,7 +49,7 @@ są w `docs/decisions.md`. Kolejność w sekcjach to proponowany priorytet.
 
 ## 4. Dojrzałość projektu
 
-- [ ] Przypięcie wersji i sum kontrolnych modeli, codzienna synchronizacja przez PR. Pliki modeli z zewnętrznych repozytoriów to granica zaufania: sprawdzać skrót sha256 (digest Ollamy zapisany w `models.yaml`), nie sam rozmiar, bo rozmiar wykrywa tylko ucięcie pobierania, a nie podmieniony plik tej samej długości; `edge-llm-doctor` porównuje digesty zainstalowanych modeli z katalogiem (pomysł z `SECURITY.md` kimi-k3-in-c)
+- [ ] Przypięcie wersji i sum kontrolnych modeli, codzienna synchronizacja przez PR. Pliki modeli z zewnętrznych repozytoriów to granica zaufania: sprawdzać skrót sha256 (digest Ollamy zapisany w `models.yaml`), nie sam rozmiar, bo rozmiar wykrywa tylko ucięcie pobierania, a nie podmieniony plik tej samej długości; `versus-doctor` porównuje digesty zainstalowanych modeli z katalogiem (pomysł z `SECURITY.md` kimi-k3-in-c)
 - [ ] Budżet pamięci przed pobraniem: narzędzie liczy rozmiar modelu + pamięć kontekstu (KV) + zapas systemu i ostrzega, czy model zmieści się w RAM razem z pozostałymi (dziś tylko ręczna uwaga w `models.yaml`, że Gemma i Ornith razem się nie mieszczą) (pomysł z `tools/budget.py` kimi-k3-in-c)
 - [ ] Zapis przebiegu użycia modeli (który model, kiedy, jak długo ładowany) i odtwarzanie go offline dla różnych `OLLAMA_KEEP_ALIVE` i `OLLAMA_MAX_LOADED_MODELS`, zamiast strojenia na ślepo; jeden zapis wystarcza do porównania wielu ustawień (pomysł z `tools/sim_cache.py`: trace + replay, LRU vs optimum). Zapis bez treści rozmów, tylko nazwy modeli i czasy
 - [ ] Testy wzorcowe po aktualizacji modelu: stały zestaw pytań z oczekiwanymi odpowiedziami w `eval/`, uruchamiany po każdej zmianie wersji modelu lub promptu, z progiem, poniżej którego synchronizacja PR się nie scala (pomysł z fixture'ów i `conform_all.py`)

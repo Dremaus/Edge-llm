@@ -85,7 +85,7 @@ def test_current_time_format():
 
 
 def test_sandbox_command_is_locked_down():
-    cmd = sandbox_command("/var/lib/edge-llm/projects/abc", "main.py")
+    cmd = sandbox_command("/var/lib/versus/projects/abc", "main.py")
     for flag in ["--network=none", "--read-only", "--cap-drop=ALL", "--runtime=runsc", "--security-opt=no-new-privileges"]:
         assert flag in cmd
     assert cmd[-3:] == ["python", "-I", "main.py"]

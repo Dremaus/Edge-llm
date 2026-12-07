@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0f0e">
-  <meta name="description" content="Edge LLM — prywatny interfejs do modeli NVIDIA NIM. Router, strumieniowanie i historia rozmów.">
-  <title>Edge LLM</title>
+  <meta name="description" content="Versus — prywatny interfejs do modeli NVIDIA NIM. Router, strumieniowanie i historia rozmów.">
+  <title>Versus</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -16,8 +16,8 @@
   <div id="pairing" class="pairing" hidden>
     <div class="pairing-panel">
       <div class="brand brand-large">
-        <span class="brand-mark" aria-hidden="true">E</span>
-        <span>Edge <em>LLM</em></span>
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span>Ver<em>sus</em></span>
       </div>
       <p class="eyebrow">Połączenie</p>
       <h1>Wejdź do swojego asystenta.</h1>
@@ -36,7 +36,7 @@
         <summary>Mam już token</summary>
         <form id="token-form" class="pair-form">
           <label for="token-value">Token urządzenia</label>
-          <input id="token-value" name="token" autocomplete="off" placeholder="edge_..." spellcheck="false">
+          <input id="token-value" name="token" autocomplete="off" placeholder="vs_..." spellcheck="false">
           <button class="btn btn-ghost" type="submit">Użyj tokenu</button>
         </form>
       </details>
@@ -53,8 +53,8 @@
     <aside id="sidebar" class="sidebar" aria-label="Rozmowy">
       <div class="sidebar-head">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">E</span>
-          <span>Edge <em>LLM</em></span>
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span>Ver<em>sus</em></span>
         </div>
         <button id="close-sidebar" class="icon-btn only-mobile" type="button" aria-label="Zamknij menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -64,6 +64,10 @@
       <button id="new-chat" class="btn btn-primary btn-block" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Nowa rozmowa
+      </button>
+      <button id="open-github" class="btn btn-ghost btn-block github-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.3 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 00-6.4 0C6.3 2.8 5.2 3.1 5.2 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 003.8 9.5c0 4.6 2.7 5.6 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+        Repozytoria
       </button>
 
       <p class="sidebar-label">Ostatnie</p>
@@ -108,7 +112,7 @@
           <div class="welcome-mark" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
-          <p class="eyebrow">Edge LLM</p>
+          <p class="eyebrow">Versus</p>
           <h1>Jedno okno.<br>Cztery modele.</h1>
           <p class="lede">Router sam wybiera model do zadania. Możesz też wskazać Ultra, Super VL, Bolt albo model kodu ręcznie.</p>
           <div class="prompt-grid">
@@ -216,6 +220,42 @@
         <button class="btn btn-primary" value="save" id="save-settings">Zapisz</button>
         <button class="btn btn-ghost" value="close">Anuluj</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="github-dialog" class="github">
+    <form method="dialog" class="github-panel">
+      <div class="settings-head">
+        <div>
+          <p class="eyebrow">GitHub</p>
+          <h2>Repozytoria</h2>
+        </div>
+        <button class="icon-btn" value="close" aria-label="Zamknij repozytoria">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="github-toolbar">
+        <label class="github-repo-label">
+          <span class="sr-only">Repozytorium</span>
+          <select id="github-repo" aria-label="Repozytorium GitHub"></select>
+        </label>
+        <button id="github-refresh" class="icon-btn" type="button" aria-label="Odśwież repozytoria">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+      </div>
+      <div class="github-pathbar">
+        <button id="github-up" class="text-btn" type="button" aria-label="Katalog wyżej">← W górę</button>
+        <span id="github-path">/</span>
+      </div>
+      <div id="github-list" class="github-list" aria-live="polite"></div>
+      <div id="github-preview" class="github-preview" hidden>
+        <div class="github-preview-head">
+          <strong id="github-preview-name"></strong>
+          <button id="github-insert" class="btn btn-primary" type="button">Wstaw do czatu</button>
+        </div>
+        <pre id="github-preview-text"></pre>
+      </div>
+      <p id="github-note" class="github-note">Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo.</p>
     </form>
   </dialog>
 

@@ -1,0 +1,46 @@
+name: versus
+
+services:
+  versus:
+    image: versus-online:0.5.0
+    container_name: versus
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ./versus.env
+    environment:
+      EDGE_PROVIDER: nvidia
+      EDGE_TOKENS_FILE: /data/tokens.json
+      EDGE_DB_FILE: /data/versus.db
+      EDGE_PAIRING_FILE: /data/pairing.json
+      EDGE_FILES_DIR: /data/files
+      EDGE_SANDBOX_DIR: /data/sandbox
+      EDGE_DEBUG: "0"
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - fleet-home
+
+networks:
+  fleet-home:
+    external: true

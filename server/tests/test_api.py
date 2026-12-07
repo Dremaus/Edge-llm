@@ -61,21 +61,21 @@ def test_docs_disabled_in_production():
 def test_requires_valid_token():
     client, *_ = make_client()
     assert chat(client, {}).status_code == 401
-    assert chat(client, {"Authorization": "Bearer edge_wrong"}).status_code == 401
+    assert chat(client, {"Authorization": "Bearer vs_wrong"}).status_code == 401
     assert chat(client, {"Authorization": "Basic abc"}).status_code == 401
 
 
 def test_lockout_after_repeated_failures():
     client, _, good, _ = make_client()
     for _ in range(20):
-        chat(client, {"Authorization": "Bearer edge_wrong"})
+        chat(client, {"Authorization": "Bearer vs_wrong"})
     # Nawet poprawny token jest blokowany z tego adresu do końca blokady.
     assert chat(client, good).status_code == 429
 
 
 def test_forwarded_for_isolates_lockout_per_client():
     client, _, good, _ = make_client()
-    attacker = {"Authorization": "Bearer edge_wrong", "X-Forwarded-For": "1.2.3.4"}
+    attacker = {"Authorization": "Bearer vs_wrong", "X-Forwarded-For": "1.2.3.4"}
     for _ in range(20):
         chat(client, attacker)
     assert chat(client, {**good, "X-Forwarded-For": "1.2.3.4"}).status_code == 429
@@ -127,7 +127,7 @@ def test_auto_routing_polish_prompt_and_param_filtering():
     client, llm, headers, _ = make_client()
     r = chat(client, headers, model="auto", temperature=5, options={"num_gpu": 1})
     assert r.status_code == 200
-    assert r.headers["X-Edge-Route"] == "chat"
+    assert r.headers["X-Versus-Route"] == "chat"
     model, messages, params = llm.seen[-1]
     assert model == "main"
     assert "po polsku" in messages[0]["content"]
@@ -225,7 +225,7 @@ def test_streamed_reply_is_saved_to_history():
         headers=headers,
         json={"model": "main", "stream": True, "save": True, "messages": [{"role": "user", "content": "Hej"}]},
     ) as r:
-        conv_id = r.headers["X-Edge-Conversation"]
+        conv_id = r.headers["X-Versus-Conversation"]
         b"".join(r.iter_bytes())
     conv = client.get(f"/v1/conversations/{conv_id}", headers=headers).json()
     assert conv["messages"][-1]["content"] == "Cze"
@@ -423,7 +423,7 @@ def test_web_ui_is_served_with_ui_csp():
     client, *_ = make_client()
     response = client.get("/")
     assert response.status_code == 200
-    assert "Edge LLM" in response.text
+    assert "Versus" in response.text
     assert "/app.js" in response.text
     csp = response.headers["Content-Security-Policy"]
     assert "script-src 'self'" in csp
@@ -476,3 +476,37 @@ def test_extract_document_endpoint():
     assert client.post("/v1/extract?name=../x", headers=headers, content=b"x").status_code == 400
     assert client.post("/v1/extract?name=x.exe", headers=headers, content=b"x").status_code == 400
     assert client.post("/v1/extract?name=x.txt", headers=headers, content=b"").status_code == 400
+
+
+class FakeGitHub:
+    async def repos(self, limit=30):
+        return [{"full_name": "Dremaus/Versus", "private": False}]
+
+    async def tree(self, owner, repo, path="", ref=""):
+        return [{"name": "README.md", "path": "README.md", "type": "file", "size": 4, "sha": "a"}]
+
+    async def file(self, owner, repo, path, ref=""):
+        return {"name": "README.md", "path": "README.md", "sha": "a", "size": 4, "text": "test", "truncated": False}
+
+
+def test_github_endpoints_read_only():
+    tokens = TokenStore()
+    _, t = tokens.create("gh")
+    client = TestClient(
+        create_app(
+            Settings(main_model="main"),
+            FakeLLM(),
+            tokens,
+            PairingManager(tokens),
+            Storage(),
+            github=FakeGitHub(),
+        )
+    )
+    headers = {"Authorization": f"Bearer {t}"}
+    assert client.get("/v1/github/repos").status_code == 401
+    assert client.get("/v1/github/status", headers=headers).json()["authenticated"] is False
+    assert client.get("/v1/github/repos?limit=1", headers=headers).json()["data"][0]["full_name"] == "Dremaus/Versus"
+    tree = client.get("/v1/github/repos/Dremaus/Versus/tree", headers=headers).json()
+    assert tree["entries"][0]["type"] == "file"
+    file = client.get("/v1/github/repos/Dremaus/Versus/file?path=README.md", headers=headers).json()
+    assert file["text"] == "test"

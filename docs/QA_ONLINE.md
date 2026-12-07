@@ -1,4 +1,4 @@
-# QA — Edge LLM Online (7 grudnia 2026)
+# QA — Versus Online (7 grudnia 2026)
 
 ## Testy automatyczne
 
@@ -6,12 +6,12 @@
 cd server
 .\.venv\Scripts\python -m pytest -q
 
-213 passed, 4 skipped
+221 passed, 4 skipped
 ```
 
 Cztery testy są pominięte tylko na Windows, bo sprawdzają uprawnienia POSIX
 (`0600`), symlink do `/etc/hostname` i ścieżki kontenera. Na Linuksie w CI nie ma
-`skipif`; pełny zestaw to 217 testów.
+`skipif`; pełny zestaw to 225 testów.
 
 Nowe pokrycie:
 
@@ -20,10 +20,12 @@ Nowe pokrycie:
   rozpoczęciu strumienia, brak retry przy 401).
 - `tests/test_api.py` — `/ready` bez sekretów, `/ready` degraded bez klucza,
   `/v1/meta`, CSP interfejsu, statyczny `/`, obraz `auto` → `vision`,
-  `/v1/extract`.
+  `/v1/extract`, GitHub endpoints.
 - `tests/test_router.py` — obraz trafia do `EDGE_VISION_MODEL`.
 - `tests/test_extract.py` — TXT UTF-8/CP1250, JSON/MD, pusty plik, nieznany typ,
   XLSX, uszkodzony PDF.
+- `tests/test_github.py` — public/token repos, autoryzacja, tree, base64 file,
+  limit 100k, binaria/traversal, mapowanie 401/429.
 
 ## Live — serwer
 
@@ -38,9 +40,11 @@ Nowe pokrycie:
 | `POST /v1/extract` (`notatka.txt`) | 200, tekst + `chars` |
 | `POST /v1/extract` (`edge-test.pdf`) | 200, 51 znaków z PDF |
 | UI: dokument TXT | chip „162 B · 159 znaków”, streszczenie i ryzyko w odpowiedzi |
-| SSE | strumień działa; `X-Edge-Model`, `X-Edge-Route`, `X-Edge-Conversation` |
-| Publiczny URL | `https://gabaryt.taildc8d03.ts.net/edge/` przez Tailscale Funnel |
+| SSE | strumień działa; `X-Versus-Model`, `X-Versus-Route`, `X-Versus-Conversation` |
+| Publiczny URL | `https://dremauslab.pl/versus/` — Cloudflare Tunnel + Caddy na Acerze |
 | `ready` przez publiczny URL | 200, ten sam JSON (sprawdzone z zewnątrz) |
+| GitHub repos | `Dremaus/Versus`, `home-server`, `ekreator` itd. — token `Dremaus` |
+| GitHub tree/file | root repo, `README.md` (4,9 KB) przez UI i API |
 | Lighthouse (HTTP) | accessibility **100**, best practices **100**, SEO **100** |
 
 ## Live — interfejs webowy
@@ -59,17 +63,18 @@ Nowe pokrycie:
 | PWA | manifest + ikony 192/512 + aktywny service worker; network-first |
 | Mobile | brak horizontal overflow, przycisk 48 px, sidebar off-canvas |
 
-## Live — APK 0.4.0
+## Live — APK 0.5.0
 
 | Krok | Wynik |
 | --- | --- |
-| Wydanie | `v0.4.0` (APK + zrzut) |
+| Wydanie | `v0.5.0` (APK + zrzut) |
+| Package | `pl.versus.app`, label „Versus”, token `vs_` |
 | Build | Gradle 8.7 + AGP 8.5.2, `assembleRelease`, wrapper działa |
-| Podpis | v2, RSA 4096, certyfikat `CN=Edge LLM` |
+| Podpis | v2, RSA 4096, certyfikat `CN=Versus` |
 | Emulator | Android 14 (API 34), x86_64 |
 | Instalacja | `adb install -r` → Success |
 | Start | `MainActivity` na wierzchu, brak FATAL |
-| Ekran parowania | renderuje się, natywny pasek „Edge LLM / Mikrofon / Ustawienia” |
+| Ekran parowania | renderuje się, natywny pasek „Versus / Mikrofon / Ustawienia” |
 | Token | „Mam już token” → token → czat |
 | Wybór modelu | Auto, Ultra, Super VL, Bolt, Laguna |
 | Wysyłka | wiadomość + strumieniowana odpowiedź |
@@ -78,22 +83,36 @@ Nowe pokrycie:
 | Mikrofon | `RECORD_AUDIO` → systemowy `SpeechRecognizer`, stan „Słucham…” |
 | Adres lokalny | `http://10.0.2.2:8088/` działa na emulatorze |
 | Publiczny URL w emulatorze | `ERR_NAME_NOT_RESOLVED` (DNS emulatora; publiczny URL działa z zewnątrz) |
+| Domyślny URL | `https://dremauslab.pl/versus/` |
+| GitHub w APK | ten sam dialog „Repozytoria” w WebView |
 | Release | debugowanie WebView wyłączone; debug tylko w buildzie debuggable |
 
-Zrzuty: `dist/apk-release-040.png`, `dist/apk-picked.png`, `dist/apk-vision.png`,
+Zrzuty: `dist/apk-versus-050.png`, `dist/apk-picked.png`, `dist/apk-vision.png`,
 `dist/apk-mic5.png`, `dist/apk-local-chat.png`.
+
+## Acer (produkcja)
+
+- Host `fleet-home` / `192.168.100.119`, Ubuntu 24.04.5, Docker 29.1.3.
+- Obraz `versus-online:0.5.0` wgrany przez `docker save`/`docker load`.
+- Kontener `versus`: healthy, UID 10001, `cap_drop: ALL`, sieć `fleet-home`.
+- `/ready` w kontenerze: `status=ok`, `provider=nvidia`.
+- Publiczny `https://dremauslab.pl/versus/ready`: 200.
+- Czat przez Cloudflare + Caddy: odpowiedź „OK”, badge `107 tok.`.
+- GitHub przez publiczny UI: lista repo i `README.md`; tryb tokena.
+- Caddy: backup `/opt/fleet/backups/caddy-20261207-023846`, rollback gotowy.
+- Bez zmian DNS, tunnel ingress, routera i istniejących aplikacji `fleet-*`.
 
 ## Autostart
 
 - `install-autostart.ps1` zapisuje wpis w `HKCU\...\Run` (bez admina).
 - `run-online.ps1` wykrywa działający `/ready` i nie tworzy drugiej kopii.
-- Test: ponowne `run-online.ps1` → „Edge LLM już działa”, exit 0.
+- Test: ponowne `run-online.ps1` → „Versus już działa”, exit 0.
 - `install-watchdog.ps1` dodaje zadanie co 5 min; test zadania nie zmienił PID
   (`before=46516 after=46516`).
 
 ## Docker / VPS
 
-- `docker build` obrazu `edge-llm-test:0.4.0`: **sukces**.
+- `docker build` obrazu `versus-test:0.5.0`: **sukces**.
 - `docker run` + `/health` i `/ready`: **healthy**, `provider=nvidia`.
 - Chat w kontenerze: **„OK”** (Bolt E4B) po zamontowaniu lokalnego CA Avast;
   bez CA Docker Desktop zgłasza `CERTIFICATE_VERIFY_FAILED` (opis w `DEPLOY.md`).
