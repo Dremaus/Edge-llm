@@ -111,6 +111,16 @@ Remove:
 .\uninstall-autostart.ps1
 ```
 
+Watchdog (co 5 minut, opcjonalnie):
+
+```powershell
+.\install-watchdog.ps1 -Minutes 5
+.\uninstall-watchdog.ps1
+```
+
+**Expected:** task `EdgeLLMWatchdog` w Harmonogramie; jeśli `/ready` żyje,
+`run-online.ps1` kończy się bez drugiej kopii.
+
 ### 5. Restart safely
 
 ```powershell

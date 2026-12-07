@@ -87,6 +87,8 @@ Zrzuty: `dist/apk-release-030b.png`, `dist/apk-picked.png`, `dist/apk-vision.png
 - `install-autostart.ps1` zapisuje wpis w `HKCU\...\Run` (bez admina).
 - `run-online.ps1` wykrywa działający `/ready` i nie tworzy drugiej kopii.
 - Test: ponowne `run-online.ps1` → „Edge LLM już działa”, exit 0.
+- `install-watchdog.ps1` dodaje zadanie co 5 min; test zadania nie zmienił PID
+  (`before=46516 after=46516`).
 
 ## CI
 

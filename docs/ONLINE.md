@@ -52,7 +52,8 @@ wartości można nadpisać zmiennymi `EDGE_ROUTER_MODEL`, `EDGE_MAIN_MODEL`,
 
 Serwer nie loguje treści rozmów ani klucza. `NvidiaClient` ponawia 429/5xx z
 wykładniczym opóźnieniem, ale tylko przed pierwszym bajtem strumienia. Gdy model
-kodowy odpowie 400/404/422, `ModelFallback` ponawia na modelu głównym.
+kodowy odpowie 400/404/422, `ModelFallback` ponawia na modelu głównym. Model
+vision nie jest ponawiany na Ultra, bo Ultra odrzuca obrazy.
 
 ### Dostawcy zapasowi
 
@@ -171,6 +172,14 @@ już działa, kończy się bez tworzenia drugiej kopii. Ręczny start w tle:
 
 ```powershell
 .\uninstall-autostart.ps1
+```
+
+Watchdog (opcjonalny): co 5 minut sprawdza `/ready` i w razie potrzeby uruchamia
+`start-edge.cmd`. `run-online.ps1` nie tworzy drugiej kopii, jeśli usługa żyje.
+
+```powershell
+.\install-watchdog.ps1 -Minutes 5
+.\uninstall-watchdog.ps1
 ```
 
 Pełna procedura start/stop/restart i rollback: [RUNBOOK.md](RUNBOOK.md).

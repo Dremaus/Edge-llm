@@ -86,8 +86,8 @@ def create_app(
             if settings.code_model_enabled:
                 mapping[settings.code_model] = settings.main_model
             mapping[settings.router_model] = settings.main_model
-            mapping[settings.vision_model] = settings.main_model
-            mapping[settings.alt_model] = settings.main_model
+            # Uwaga: model vision (Super VL) nie ma fallbacku na Ultra, bo Ultra
+            # odrzuca multimodalne wejście. Lepszy błąd niż wysłanie obrazu w próżnię.
             if settings.alt_model != settings.main_model:
                 mapping[settings.main_model] = settings.alt_model
             llm = ModelFallback(primary, mapping)
