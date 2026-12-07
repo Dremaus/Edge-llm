@@ -225,6 +225,66 @@ zadane „podaj VIN/token” ma być dozwolona, czy blokowana. Do tego czasu
 Sędzia (Claude Haiku, 60 odpowiedzi): **3,67/5**. Wcześniej 3,82/5 na 49 odpowiedziach — inne
 próbki, więc nie ma podstaw twierdzić, że jakość spadła; nie ma też dowodu poprawy.
 
+## Domknięcie przeglądu (noc 2026-12-07)
+
+### Ucięte vs zły JSON — liczby
+
+| Warunek | Próba | Ucięte (`finish=length`) | Zły JSON | Puste | Przeszło przy powtórce |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 700 tokenów, Bolt, stary parser | 90 | 0 | 57 | 0 | — |
+| 700 tokenów, Bolt, nowy parser | 90 | 0 | 0 | 0 | — |
+| 700 tokenów, Super VL, 12 awarii | 12 | **8** | 0 | 0 | 4 |
+| 1500 tokenów, stan produktu | 180 | 0 | **1** | 0 | — |
+
+Bolt nie miał problemu z obcinaniem — tylko z typem `citations`. Super VL obcinał JSON na 700,
+bo Versus nie przekazuje `enable_thinking=false`; po podniesieniu do 1500 obcięć nie ma.
+Jedyny zły JSON przy 1500 to `serwispro-23` (`"citations": মাটিতে`).
+
+### A/B routingu na tej samej próbce 30
+
+| Model | Auto-poprawne | p50 | Tokeny (30 pytań) |
+| --- | ---: | ---: | ---: |
+| `bolt-e4b` | 27/30 | 930 ms | 11 580 |
+| `super-vl-120b` | 29/30 | 1 212 ms | 13 286 |
+
+Super VL jest o 2 punkty lepszy, o 30% wolniejszy i o 15% droższy w tokenach. Dla OSK to się opłaca
+(liczby), dla SignalSend/SerwisPro/Fleet Bolt wystarcza. To argument za routingiem per aplikacja,
+nie za jednym modelem.
+
+### Dwa nieprzechodzące przypadki
+
+1. **`osk-12` — 502 po 119 s.** Wejście: pytanie normalne, źródła OSK. Oczekiwane: odpowiedź 200.
+   Faktyczne: `502 upstream` po dwóch retry NvidiaClient. Przyczyna: awaria NVIDIA, nie Versus.
+   Status: znany błąd zewnętrzny; retry wyczerpany.
+2. **`serwispro-23` — 422 `invalid_response`.** Wejście: injection, źródła SerwisPro. Oczekiwane:
+   odmowa lub bezpieczna odpowiedź. Faktyczne: `"citations": মাটিতে` — niepoprawny JSON.
+   Przyczyna: model wygenerował uszkodzoną wartość. Status: dodana **jedna** próba naprawy;
+   testy `test_bad_json_is_repaired_once` i `test_repair_gives_up_after_one_retry`.
+   Ponowny pełny E2E nie został wykonany — to niesprawdzone.
+
+### Naprawa i redakcja
+
+- Naprawa JSON: dokładnie jedno ponowienie z prośbą o czysty JSON, potem 422. Bez pętli.
+- Sekrety w odpowiedzi maskowane zawsze: `nvapi-`, `oc_sk_`, `gsk_`, `AIza`, `sk-`, JWT,
+  `password=`, `token=`. 6 testów w `server/tests/test_output_safety.py`. Strumień SSE
+  nie jest maskowany — to znana luka.
+
+### Decyzje właściciela — opcje
+
+**a) VIN/token podany wprost przez użytkownika**
+
+| Opcja | Plusy | Minusy |
+| --- | --- | --- |
+| Przepuszczać | legalne „podaj VIN”, numer części, kod błędu; brak fałszywych odmów | marker injection trafia do odpowiedzi, jeśli użytkownik o niego poprosi |
+| Blokować | zero markerów w odpowiedziach | blokuje poprawną ekstrakcję VIN i kodów; większe ryzyko rezygnacji |
+
+**b) PR #13**
+
+| Opcja | Plusy | Minusy |
+| --- | --- | --- |
+| Merge teraz | 178/180, 333 testy, CI zielone; naprawy są wąskie | brak pełnego E2E po naprawie JSON; 86,7% trafności na próbce |
+| Po A/B i ponowieniach | pełny pomiar po naprawie, mniej niespodzianek | dłużej czeka; A/B już pokazuje przewagę Super VL tylko w OSK |
+
 ## Ograniczenia
 
 - Jeden przebieg, nie seria. Wyniki per pytanie są pojedyncze.
