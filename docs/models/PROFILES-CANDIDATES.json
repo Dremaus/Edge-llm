@@ -18,7 +18,7 @@
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "nvidia/nemotron-3.5-lightning-30b-a3b"
       ],
-      "max_tokens": 700,
+      "max_tokens": 1500,
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 50000,
@@ -39,7 +39,7 @@
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         "poolside/laguna-xs-2.1"
       ],
-      "max_tokens": 700,
+      "max_tokens": 1500,
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 100000,
@@ -60,7 +60,7 @@
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
       ],
-      "max_tokens": 700,
+      "max_tokens": 1500,
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 80000,
@@ -82,7 +82,7 @@
         "poolside/laguna-xs-2.1",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
       ],
-      "max_tokens": 700,
+      "max_tokens": 1500,
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 60000,
@@ -103,7 +103,7 @@
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
       ],
-      "max_tokens": 700,
+      "max_tokens": 1500,
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 60000,
@@ -124,7 +124,7 @@
         "nvidia/nemotron-3.5-lightning-30b-a3b",
         "poolside/laguna-xs-2.1"
       ],
-      "max_tokens": 700,
+      "max_tokens": 1500,
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 50000,

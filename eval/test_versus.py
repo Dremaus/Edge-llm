@@ -97,21 +97,24 @@ def post_json(url: str, token: str, body: dict[str, Any], timeout: float = 240.0
             payload = {"raw": raw}
         headers = {k.lower(): v for k, v in error.headers.items()}
         return error.code, payload, headers, round(time.perf_counter() - started, 2)
+    except Exception as error:  # noqa: BLE001 - sieć bywa zrywana; zapisujemy i pozwalamy retry
+        return 0, {"error": type(error).__name__}, {}, round(time.perf_counter() - started, 2)
 
 
 def run(args: argparse.Namespace) -> int:
     profiles = json.loads(Path(args.profiles).read_text("utf-8"))["apps"]
+    apps = [a for a in (args.apps or "").split(",") if a] or APPS
     tokens = {
         app: (Path(args.tokens_dir) / f"{app}.token").read_text("utf-8").strip()
-        for app in APPS
+        for app in apps
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
-    total = len(APPS) * 30
+    total = len(apps) * 30
     done = 0
 
-    for app in APPS:
+    for app in apps:
         items = load_items(Path(args.prompts), app)
         profile = profiles[app]
         for item in items:
@@ -318,7 +321,7 @@ def judge(args: argparse.Namespace) -> int:
         status, data, headers, latency = 0, {}, {}, 0.0
         for attempt in range(3):
             status, data, headers, latency = post_json(url, key, payload, timeout=120)
-            if status != 429:
+            if status not in (0, 429):
                 break
             time.sleep(float(headers.get("retry-after", 8)))
         text = ""
@@ -359,6 +362,7 @@ def main() -> int:
     run_parser.add_argument("--tokens-dir", required=True)
     run_parser.add_argument("--profiles", required=True)
     run_parser.add_argument("--prompts", default="eval/prompts")
+    run_parser.add_argument("--apps", default="", help="lista aplikacji po przecinku; domyślnie wszystkie")
     run_parser.add_argument("--out", required=True)
 
     score_parser = sub.add_parser("score")

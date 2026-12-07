@@ -110,6 +110,21 @@ def _strip_fences(text: str) -> str:
     return clean
 
 
+def _citation_items(raw: Any) -> list[str] | None:
+    """Modele małe często zwracają cytaty jako string: "A" albo "A, B".
+
+    Kontrakt nadal wymaga listy, ale pojedynczy string z identyfikatorami jest
+    jednoznaczny, więc normalizujemy go zamiast odrzucać całą odpowiedź.
+    """
+    if isinstance(raw, str):
+        text = raw.strip().strip("[]")
+        parts = [part.strip().strip("'\"").strip() for part in re.split(r"[\s,;]+", text)]
+        return [part for part in parts if part]
+    if isinstance(raw, list) and all(isinstance(item, str) for item in raw):
+        return raw
+    return None
+
+
 def parse_structured(text: str, allowed_ids: set[str]) -> dict[str, Any]:
     payload = _strip_fences(text or "")
     try:
@@ -127,10 +142,11 @@ def parse_structured(text: str, allowed_ids: set[str]) -> dict[str, Any]:
         raise CitationError("Odpowiedź jest zbyt długa", "invalid_response")
 
     citations_raw = data.get("citations", [])
-    if not isinstance(citations_raw, list) or any(not isinstance(c, str) for c in citations_raw):
+    citation_items = _citation_items(citations_raw)
+    if citation_items is None:
         raise CitationError("Pole citations musi być listą tekstów", "invalid_response")
     citations: list[str] = []
-    for citation in citations_raw:
+    for citation in citation_items:
         if citation not in allowed_ids:
             raise CitationError(f"Nieznane źródło w odpowiedzi: {citation[:64]}", "invalid_citation")
         if citation not in citations:

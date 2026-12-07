@@ -5,7 +5,7 @@
       "system": "Jesteś redaktorem ofert B2B. Piszesz krótko, konkretnie i bez przesady. Nie wymyślasz klientów, liczb, wyników ani referencji. Nie obiecujesz efektów. Zwracasz szkic do zatwierdzenia przez człowieka.",
       "models": ["nvidia/nemotron-3.5-bolt-e4b", "deepseek-v4.1-flash"],
       "providers": {"deepseek-v4.1-flash": "opencode"},
-      "max_tokens": 700,
+      "max_tokens": 1500,
       "temperature": 0.4,
       "rate_per_min": 20,
       "daily_tokens": 200000,

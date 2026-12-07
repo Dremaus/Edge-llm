@@ -81,6 +81,12 @@ Właściciel polecił zostać przy API NVIDIA i zamiast `nemotron-3-ultra-550b-a
 To wciąż wybór wstępny. Nie zmienia providera domyślnego Versus (NVIDIA) ani nie uruchamia DeepSeeka
 w produkcji bez `OPENCODE_API_KEY` i salda.
 
+Test end-to-end wykrył, że walidator JSON jest zbyt sztywny dla małych modeli. Wprowadzono dwie
+naprawy bez zmiany modeli: `parse_structured` normalizuje `citations` ze stringa do listy
+(`"A, B"`, `"A B"`) oraz `max_tokens` w profilach wzrósł z 700 do 1500. Wynik: 111/180 → 178/180
+odpowiedzi HTTP 200 przy tych samych modelach. Szczegóły: `docs/models/VERSUS-E2E.md`.
+Injection nadal przechodzi w pojedynczych przypadkach — potrzebny bezpiecznik na wyjściu.
+
 ## Alternatywy odrzucone
 
 - **Jeden model dla wszystkich aplikacji** — nie uwzględnia różnych granic danych i ryzyk (Fleet Tech vs copy).
