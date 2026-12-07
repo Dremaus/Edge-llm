@@ -35,7 +35,8 @@ from .github import GitHubClient, GitHubError
 from .profiles import ProfileStore
 from .thinking import apply_thinking
 from .llm import LLMClient, OllamaClient
-from .nvidia import NvidiaClient, NvidiaError
+from .nvidia import NvidiaError
+from .providers import ProviderRouter, build_provider_clients, model_providers
 from .router import ModelRouter
 from .security.redact import mask_content_pii
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
@@ -82,13 +83,11 @@ def create_app(
     profiles: ProfileStore | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
     if llm is None:
+        clients = build_provider_clients(settings)
         if settings.provider == "nvidia":
-            primary = NvidiaClient(
-                settings.nvidia_base_url,
-                settings.nvidia_api_key,
-                settings.request_timeout_s,
-            )
+            primary = clients["nvidia"]
             mapping: dict[str, str] = {}
             if settings.code_model_enabled:
                 mapping[settings.code_model] = settings.main_model
@@ -97,9 +96,19 @@ def create_app(
             # odrzuca multimodalne wejście. Lepszy błąd niż wysłanie obrazu w próżnię.
             if settings.alt_model != settings.main_model:
                 mapping[settings.main_model] = settings.alt_model
-            llm = ModelFallback(primary, mapping)
+            clients["nvidia"] = ModelFallback(primary, mapping)
+            default: LLMClient = clients["nvidia"]
+        elif settings.provider == "ollama":
+            default = OllamaClient(settings.ollama_url, settings.request_timeout_s)
         else:
-            llm = OllamaClient(settings.ollama_url, settings.request_timeout_s)
+            selected = clients.get(settings.provider)
+            if selected is None:
+                raise RuntimeError(
+                    f"Brak klucza dla dostawcy {settings.provider} (EDGE_PROVIDER)"
+                )
+            default = selected
+        # Profile aplikacji mogą wskazywać różnych dostawców; router wybiera klienta po modelu.
+        llm = ProviderRouter(default, clients, model_providers(profiles.all()))
     github = github or GitHubClient(
         settings.github_token,
         settings.github_user,
@@ -109,7 +118,6 @@ def create_app(
     tokens = tokens if tokens is not None else TokenStore(settings.tokens_file)
     pairing = pairing if pairing is not None else PairingManager(tokens, settings.pairing_file)
     store = store if store is not None else Storage(settings.db_file, settings.language)
-    profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
     router = ModelRouter(settings, llm)
     file_store = FileStore(settings.files_dir)
     stt = stt or (WhisperClient(settings.whisper_url) if settings.stt_enabled else None)

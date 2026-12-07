@@ -58,6 +58,7 @@ class AppProfile:
     name: str
     system: str
     models: tuple[str, ...]
+    provider: str = "nvidia"
     max_tokens: int = DEFAULT_MAX_TOKENS
     temperature: float = DEFAULT_TEMPERATURE
     rate_per_min: float = DEFAULT_RATE_PER_MIN
@@ -122,6 +123,7 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         "name",
         "system",
         "models",
+        "provider",
         "max_tokens",
         "temperature",
         "rate_per_min",
@@ -156,11 +158,18 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
     if locale not in ("pl", "en"):
         raise ProfileError(f"Profil {key}: locale musi być 'pl' albo 'en'")
 
+    provider = raw.get("provider", "nvidia")
+    if provider not in ("nvidia", "groq", "google", "opencode"):
+        raise ProfileError(
+            f"Profil {key}: provider musi być nvidia, groq, google albo opencode"
+        )
+
     return AppProfile(
         key=key,
         name=_text(raw.get("name"), "name", limit=80),
         system=_text(raw.get("system"), "system"),
         models=tuple(clean_models),
+        provider=provider,
         max_tokens=_int(raw.get("max_tokens"), "max_tokens", DEFAULT_MAX_TOKENS, 16, 4096),
         temperature=_float(raw.get("temperature"), "temperature", DEFAULT_TEMPERATURE, 0.0, 2.0),
         rate_per_min=_float(

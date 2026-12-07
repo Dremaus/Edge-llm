@@ -1,0 +1,81 @@
+url,title,data_sprawdzenia,typ,co_potwierdza,wiarygodnosc
+https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b,nemotron-3-ultra-550b-a55b Model by NVIDIA | NVIDIA NIM,2026-12-07,karta-modelu,"Nemotron 3 Ultra: kontekst 1M, jezyki bez PL, OpenMDW-1.1, structured=nie",A
+https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/apireference,API Reference | nemotron-3-ultra-550b-a55b Model by NVIDIA | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b,nemotron-3.5-super-vl-120b-a12b Model by NVIDIA | NVIDIA NIM,2026-12-07,karta-modelu,"Super VL: kontekst, wyjscie 131072, vision, structured=tak",A
+https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference,API Reference | nemotron-3.5-super-vl-120b-a12b Model by NVIDIA | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b,nemotron-3.5-lightning-30b-a3b Model by NVIDIA | NVIDIA NIM,2026-12-07,karta-modelu,"Lightning: 1M kontekstu, jezyki bez PL, structured=tak",A
+https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/apireference,API Reference | nemotron-3.5-lightning-30b-a3b Model by NVIDIA | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b,Nemotron 3.5 Bolt E4B Model by NVIDIA | NVIDIA NIM,2026-12-07,karta-modelu,"Bolt E4B: 64K kontekstu, jezyki bez PL, structured=tak",A
+https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b/apireference,API Reference | Nemotron 3.5 Bolt E4B Model by NVIDIA | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nemotron-3-nano-omni-30b-a3b-reasoning Model by NVIDIA | NVIDIA NIM,2026-12-07,karta-modelu,"Nano Omni: audio/wideo, 'English only', structured=nie",A
+https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/apireference,API Reference | nemotron-3-nano-omni-30b-a3b-reasoning Model by NVIDIA | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/mistralai/mistral-large-4-1t-a52b,Mistral Large 4 Model by Mistral AI | NVIDIA NIM,2026-12-07,karta-modelu,"Mistral Large 4: 160+ jezykow, structured/tools, licencja wlasnosciowa",A
+https://build.nvidia.com/mistralai/mistral-large-4-1t-a52b/apireference,API Reference | Mistral Large 4 Model by Mistral AI | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/moonshotai/kimi-k3_1-pro,kimi-k3.1-pro Model by Moonshotai | NVIDIA NIM,2026-12-07,karta-modelu,"Kimi K3.1 Pro: 1M kontekstu, licencja Kimi, tools/vision",A
+https://build.nvidia.com/moonshotai/kimi-k3_1-pro/apireference,API Reference | kimi-k3.1-pro Model by Moonshotai | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/minimaxai/minimax-m3.1-flash,minimax-m3.1-flash Model by Minimaxai | NVIDIA NIM,2026-12-07,karta-modelu,"MiniMax M3.1 Flash: licencja community, tools/vision, 1M w karcie",A
+https://build.nvidia.com/minimaxai/minimax-m3.1-flash/apireference,API Reference | minimax-m3.1-flash Model by Minimaxai | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/stepfun-ai/step-5-preview,Step 5 Preview Model by Stepfun-ai | NVIDIA NIM,2026-12-07,karta-modelu,"Step 5 Preview: 1M kontekstu i wyjscia, structured=nie",A
+https://build.nvidia.com/stepfun-ai/step-5-preview/apireference,API Reference | Step 5 Preview Model by Stepfun-ai | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/thinkingmachines/inkling-2-small,Inkling 2 Small Model by Thinkingmachines | NVIDIA NIM,2026-12-07,karta-modelu,"Inkling 2 Small: Apache-2.0, 1M kontekstu, multilingual bez listy jezykow",A
+https://build.nvidia.com/thinkingmachines/inkling-2-small/apireference,API Reference | Inkling 2 Small Model by Thinkingmachines | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/z-ai/glm-5-3-flash,glm-5-3-flash Model by Z-ai | NVIDIA NIM,2026-12-07,karta-modelu,"GLM-5.3 Flash: MIT, 1M kontekstu, structured/tools",A
+https://build.nvidia.com/z-ai/glm-5-3-flash/apireference,API Reference | glm-5-3-flash Model by Z-ai | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/poolside/laguna-xs-2.1,laguna-xs-2.1 Model by Poolside | NVIDIA NIM,2026-12-07,karta-modelu,"Laguna XS 2.1: 262K kontekstu, structured=nie, tools=tak",A
+https://build.nvidia.com/poolside/laguna-xs-2.1/apireference,API Reference | laguna-xs-2.1 Model by Poolside | NVIDIA NIM,2026-12-07,dokumentacja-api,"Schemat ChatRequest, limit max_tokens, obsluga bledow",A
+https://build.nvidia.com/models,Models | Try NVIDIA NIM APIs,2026-12-07,katalog-publiczny,Publiczny indeks modeli build.nvidia.com,A
+https://build.nvidia.com/models.md,models.md,2026-12-07,katalog-publiczny,Maszynowy indeks modeli (186 wpisow),A
+https://build.nvidia.com/llms.txt,llms.txt,2026-12-07,dokumentacja-api,Base URL integrate.api.nvidia.com/v1 i auth Bearer,A
+https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf,NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf,2026-12-07,regulamin,"Trial: prototyp/research/test, NVIDIA moze uzywac tresci do ulepszania",A
+https://www.nvidia.com/en-us/data-center/products/ai-enterprise/,NVIDIA AI Enterprise | Cloud-native Software Platform | NVIDIA,2026-12-07,dokumentacja-dostawcy,Produkcja wymaga NVIDIA AI Enterprise,A
+https://docs.nvidia.com/nim/,NVIDIA NIM - NVIDIA Docs,2026-12-07,dokumentacja-dostawcy,NIM: wdrozenia i wymagania produkcyjne,A
+https://docs.api.nvidia.com/nim/reference/,Models,2026-12-07,dokumentacja-api,Referencja API NIM,A
+https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-agreement/,NVIDIA Open Model Agreement,2026-12-07,licencja,NVIDIA Open Model Agreement dla modeli rodziny Nemotron,A
+https://openmdw.ai/license/1-1/,OpenMDW-1.1 | OpenMDW,2026-12-07,licencja,OpenMDW-1.1 dla Nemotron/Laguna,A
+https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE,LICENSE · moonshotai/Kimi-K3.1-Pro at main,2026-12-07,licencja,Kimi K3.1 Pro License,A
+https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/blob/main/LICENSE,LICENSE · MiniMaxAI/MiniMax-M3.1-Flash at main,2026-12-07,licencja,MiniMax Community License,A
+https://huggingface.co/stepfun-ai/Step-5-Preview/blob/main/LICENSE.txt,LICENSE.txt · stepfun-ai/Step-5-Preview at main,2026-12-07,licencja,StepFun Model License 1.0,A
+https://docs.mistral.ai/models/mistral-large-4-0,Mistral Large 4 | Mistral documentation,2026-12-07,karta-modelu,Karta dostawcy Mistral Large 4,A
+https://mistral.ai/news/mistral-large-4/,Introducing Mistral Large 4 | Mistral,2026-12-07,komunikat-dostawcy,Premiera i pozycjonowanie Mistral Large 4,A
+https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B,mistralai/Mistral-Large-4-1T-A52B · Hugging Face,2026-12-07,karta-modelu,Checkpoint Mistral Large 4,A
+https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf,NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf,2026-12-07,raport-techniczny,Architektura i trening Nemotron 3 Ultra,A
+https://huggingface.co/collections/nvidia/nvidia-nemotron-v3,NVIDIA Nemotron v3 - a nvidia Collection,2026-12-07,karta-modelu,Rodzina modeli Nemotron 3,A
+https://ai.google.dev/gemini-api/docs/models,Models - Gemini API | Google AI Studio,2026-12-07,dokumentacja-dostawcy,Lista modeli Gemini i limity kontekstu/wyjscia,A
+https://ai.google.dev/gemini-api/docs/pricing,Gemini Developer API pricing - Gemini API | Google AI Studio,2026-12-07,cennik,Ceny i informacja o free tier,A
+https://ai.google.dev/gemini-api/terms,Gemini API Additional Terms of Service - Gemini API | Google AI Studio,2026-12-07,regulamin,Gemini API Additional Terms: free tier i uzycie tresci,A
+https://ai.google.dev/gemini-api/docs/openai,OpenAI compatibility - Gemini API | Google AI Studio,2026-12-07,dokumentacja-api,OpenAI-compatible endpoint Gemini,A
+https://ai.google.dev/gemini-api/docs/rate-limits,Rate limits - Gemini API | Google AI Studio,2026-12-07,dokumentacja-dostawcy,Limity RPM/RPD/TPM free tier,A
+https://ai.google.dev/gemma/docs,Google Gemma Open Models - Gemma Docs,2026-12-07,dokumentacja-dostawcy,Dokumentacja modeli Gemma,A
+https://console.groq.com/docs/models,Supported Models - GroqDocs,2026-12-07,dokumentacja-dostawcy,"Modele Groq, kontekst i limity wyjscia",A
+https://console.groq.com/docs/rate-limits,Rate Limits - GroqDocs,2026-12-07,dokumentacja-dostawcy,Limity RPM/RPD/TPM/TPD planu darmowego,A
+https://console.groq.com/docs/openai,OpenAI Compatibility - GroqDocs,2026-12-07,dokumentacja-api,OpenAI-compatible endpoint Groq,A
+https://groq.com/terms-of-service/,Terms of Use | Groq,2026-12-07,regulamin,Warunki korzystania Groq,A
+https://groq.com/privacy-policy/,Privacy Policy | Groq,2026-12-07,regulamin,Polityka prywatnosci Groq,A
+https://groq.com/pricing/,"Groq | Fast, Secure, Reliable AI Infrastructure",2026-12-07,cennik,Plany i ceny Groq,A
+https://docs.x.ai/docs/models,Grok models & pricing | SpaceXSI Docs,2026-12-07,dokumentacja-dostawcy,"Modele xAI/Grok (dowod, ze klucz gsk_ to nie xAI)",A
+https://huggingface.co/spaces/speakleash/open_pl_llm_leaderboard,Open PL LLM Leaderboard - a Hugging Face Space by speakleash,2026-12-07,leaderboard-PL,"Open PL LLM Leaderboard: wyniki polskich zadan, tylko modele otwarte",A
+https://huggingface.co/spaces/speakleash/cptu_bench,CPTU-Bench - a Hugging Face Space by speakleash,2026-12-07,leaderboard-PL,CPTU-Bench: rozumienie trudnych polskich tekstow,A
+https://www.bielik.ai/en/research/benchmarks/cptu-bench,CPTU Bench — benchmark | Bielik.ai,2026-12-07,leaderboard-PL,Opis CPTU-Bench i odsylacz do Space,B
+https://huggingface.co/speakleash/Bielik-11B-v3.0-Instruct,speakleash/Bielik-11B-v3.0-Instruct · Hugging Face,2026-12-07,karta-modelu,"Bielik 11B v3.0: karta, licencja, wyniki PL",A
+https://arxiv.org/abs/2505.02550,[2505.02550] Bielik v3 Small: Technical Report,2026-12-07,raport-techniczny,Bielik v3: metodyka i wyniki Open PL/CPTU/EQ-Bench,A
+https://arxiv.org/abs/2503.00995,[2503.00995] Evaluating Polish linguistic and cultural competency in large language models,2026-12-07,raport-techniczny,PLCC: 600 pytan o jezyk i kulture Polski,A
+https://pllum.org.pl/,PLLuM - Polish Large Language Model,2026-12-07,dokumentacja-dostawcy,"PLLuM: otwarte modele polskie, licencje",A
+https://pllum.org.pl/prompt_book,PLLuM - Polish Large Language Model,2026-12-07,dokumentacja-dostawcy,PLLuM: warianty i wyniki PLCC,A
+https://www.gov.pl/web/cyfryzacja/pllum--polski-model-jezykowy-jak-dziala-i-do-czego-moze-sie-przydac,PLLuM - polski model językowy. Jak działa i do czego może się przydać? - Ministerstwo Cyfryzacji - Portal Gov.pl,2026-12-07,artykul-rzadowy,"PLLuM: warianty, licencje, czat CLARIN",A
+https://huggingface.co/collections/CYFRAGOVPL/pllum-12b-nc-250715-68777715104865436244ae8d,PLLuM Non-commercial - a CYFRAGOVPL Collection,2026-12-07,karta-modelu,Kolekcja PLLuM 12B nc 2025-07-15,A
+https://huggingface.co/CYFRAGOVPL/PLLuM-12B-instruct-2512,CYFRAGOVPL/PLLuM-12B-instruct-2512 · Hugging Face,2026-12-07,karta-modelu,PLLuM 12B instruct 2512: karta i licencja,A
+https://aiedu.pl/wiedza/najlepszy-model-ai-po-polsku,Najlepsze AI po polsku: ranking polskich benchmarków | AI EDU,2026-12-07,przeglad-branzowy,"Porownanie PLCC, Open PL, CPTUB, LLMzSzL (stan 2026-10)",B
+https://theaggregate.ai/benchmark?slug=plcc-overall,PLCC - Overall Leaderboard · The Aggregate,2026-12-07,benchmark-niezalezny,"PLCC: tabela i metodologia, snapshot 2026-12-06",B
+https://llmbench.site/benchmarks/whatmodel/cptub-speakleash-avg/,"CPTUB average (SpeakLeash, 0-5 judge scale) (whatmodel.sh) — llmbench",2026-12-07,benchmark-niezalezny,CPTUB: wyniki z data i sędzią LLM,B
+https://jelesnianski.com/artificial-intelligence/llm-ranking-report-2026-on-content-generation-in-the-polish-language/,LLM Ranking/Report (2026) on Content Generation in the Polish Language - Marek Jeleśniański,2026-12-07,benchmark-niezalezny,Raport jakosci generowania po polsku (marzec 2026),B
+https://www.benchmarkalmanac.com/benchmarks/open-pl-llm-leaderboard/,Open PL LLM Leaderboard leaderboard and scores (December 2026) | Benchmark Almanac,2026-12-07,benchmark-niezalezny,Open PL: agregacja i data odczytu 2026-12-07,C
+https://artificialanalysis.ai/models,"Comparison of AI Models across Intelligence, Performance, and Price | Artificial Analysis",2026-12-07,benchmark-niezalezny,Artificial Analysis: indeksy jakosci i szybkosci,B
+https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard,Open LLM Leaderboard - a Hugging Face Space by open-llm-leaderboard,2026-12-07,benchmark-niezalezny,Open LLM Leaderboard (EN),B
+https://github.com/EleutherAI/lm-evaluation-harness,GitHub - EleutherAI/lm-evaluation-harness: A framework for few-shot evaluation of language models. · GitHub,2026-12-07,narzedzie-benchmark,Harness ewaluacji uzyty w raportach,A
+https://arxiv.org/abs/2306.05685,[2306.05685] Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena,2026-12-07,raport-techniczny,LLM-as-a-judge: metodyka i ograniczenia sedziego,A
+https://arxiv.org/abs/2302.12173,[2302.12173] Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection,2026-12-07,raport-techniczny,Prompt injection: ataki przez tresc instrukcji,A
+https://owasp.org/www-project-top-10-for-large-language-model-applications/,OWASP Top 10 for Large Language Model Applications | OWASP Foundation,2026-12-07,standard,OWASP Top 10 dla LLM: prompt injection (LLM01),A
+https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679,https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679,2026-12-07,regulamin,RODO: podstawa oceny danych klientow,A
+https://huggingface.co/google/gemma-3-12b-it,google/gemma-3-12b-it · Hugging Face,2026-12-07,karta-modelu,"Gemma 3 12B: karta dostawcy (kontekst, jezyki, licencja)",A
+https://huggingface.co/google/gemma-3-4b-it,google/gemma-3-4b-it · Hugging Face,2026-12-07,karta-modelu,Gemma 3 4B: karta dostawcy,A
+https://ai.google.dev/gemma/docs/core,Gemma 4 model overview - Gemma Docs,2026-12-07,dokumentacja-dostawcy,Gemma 4: przeglad modeli i wielojezycznosc (dokumentacja Google),A

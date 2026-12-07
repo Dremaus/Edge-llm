@@ -1,0 +1,192 @@
+from __future__ import annotations
+
+import httpx
+import pytest
+
+from app.config import Settings
+from app.nvidia import NvidiaClient, NvidiaError
+from app.profiles import AppProfile, ProfileError, load_profiles
+from app.providers import ProviderRouter, build_provider_clients, model_providers
+
+
+def profile(key: str, provider: str, models: tuple[str, ...]) -> AppProfile:
+    return AppProfile(key=key, name=key, system="test", models=models, provider=provider)
+
+
+def settings(**kwargs) -> Settings:
+    base = {
+        "nvidia_api_key": "",
+        "groq_api_key": "",
+        "google_api_key": "",
+        "opencode_api_key": "",
+        "opencode_go": False,
+    }
+    base.update(kwargs)
+    return Settings(**base)
+
+
+def test_nvidia_client_exists_even_without_key():
+    clients = build_provider_clients(settings())
+    assert "nvidia" in clients
+    assert "groq" not in clients
+    assert "google" not in clients
+    assert "opencode" not in clients
+
+
+def test_extra_providers_need_their_own_key():
+    clients = build_provider_clients(
+        settings(nvidia_api_key="nvapi-x", groq_api_key="gsk-x", google_api_key="goog-x")
+    )
+    assert {"nvidia", "groq", "google"} <= set(clients)
+    assert "opencode" not in clients
+
+
+def test_opencode_base_url_depends_on_plan():
+    paid = build_provider_clients(settings(nvidia_api_key="x", opencode_api_key="oc_sk_x"))
+    assert paid["opencode"]._base_url == "https://opencode.ai/inference/openai/v1"
+
+    go = build_provider_clients(
+        settings(nvidia_api_key="x", opencode_api_key="oc_sk_x", opencode_go=True)
+    )
+    assert go["opencode"]._base_url == "https://opencode.ai/inference/go/openai/v1"
+
+
+def test_go_client_sends_session_header():
+    clients = build_provider_clients(
+        settings(nvidia_api_key="x", opencode_api_key="oc_sk_x", opencode_go=True)
+    )
+    headers = clients["opencode"]._headers()
+    assert headers["x-opencode-session"].startswith("ses_versus_")
+
+
+def test_model_providers_rejects_conflict():
+    profiles = {
+        "a": profile("a", "groq", ("qwen3.8-flash",)),
+        "b": profile("b", "google", ("qwen3.8-flash",)),
+    }
+    with pytest.raises(ProfileError):
+        model_providers(profiles)
+
+
+def test_profile_accepts_known_provider(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        '{"apps": {"osk": {"name": "OSK", "system": "test", "models": ["glm-5.3-flash"], '
+        '"provider": "opencode"}}}',
+        encoding="utf-8",
+    )
+    parsed = load_profiles(path)
+    assert parsed["osk"].provider == "opencode"
+
+
+def test_profile_defaults_to_nvidia_and_rejects_unknown_provider(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        '{"apps": {"osk": {"name": "OSK", "system": "test", "models": ["m"]}}}',
+        encoding="utf-8",
+    )
+    assert load_profiles(path)["osk"].provider == "nvidia"
+
+    path.write_text(
+        '{"apps": {"osk": {"name": "OSK", "system": "test", "models": ["m"], '
+        '"provider": "openrouter"}}}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ProfileError):
+        load_profiles(path)
+
+
+def test_model_providers_maps_each_model():
+    profiles = {
+        "a": profile("a", "groq", ("qwen3.8-flash", "gpt-oss-120b")),
+        "b": profile("b", "google", ("gemini-3.5-flash-lite",)),
+    }
+    mapping = model_providers(profiles)
+    assert mapping["qwen3.8-flash"] == "groq"
+    assert mapping["gemini-3.5-flash-lite"] == "google"
+
+
+class FakeClient:
+    def __init__(self, label: str) -> None:
+        self.label = label
+        self.calls: list[tuple[str, str]] = []
+
+    async def complete(self, model: str, messages, **params) -> str:
+        self.calls.append(("complete", model))
+        return f"{self.label}:{model}"
+
+    async def complete_usage(self, model: str, messages, **params):
+        self.calls.append(("usage", model))
+        return f"{self.label}:{model}", {"prompt_tokens": 1}
+
+    def stream(self, model: str, messages, **params):
+        self.calls.append(("stream", model))
+        return iter([b"data: [DONE]\n\n"])
+
+    async def list_models(self) -> list[str]:
+        return [self.label]
+
+
+@pytest.mark.asyncio
+async def test_router_sends_model_to_its_provider():
+    default = FakeClient("default")
+    groq = FakeClient("groq")
+    router = ProviderRouter(
+        default,
+        {"groq": groq},
+        {"qwen3.8-flash": "groq"},
+    )
+
+    assert await router.complete("qwen3.8-flash", []) == "groq:qwen3.8-flash"
+    assert await router.complete("main-model", []) == "default:main-model"
+    assert groq.calls == [("complete", "qwen3.8-flash")]
+
+
+@pytest.mark.asyncio
+async def test_router_complete_usage_passes_usage():
+    default = FakeClient("default")
+    groq = FakeClient("groq")
+    router = ProviderRouter(default, {"groq": groq}, {"qwen3.8-flash": "groq"})
+    text, usage = await router.complete_usage("qwen3.8-flash", [])
+    assert text == "groq:qwen3.8-flash"
+    assert usage == {"prompt_tokens": 1}
+
+
+@pytest.mark.asyncio
+async def test_router_fails_closed_when_provider_has_no_key():
+    router = ProviderRouter(FakeClient("default"), {}, {"qwen3.8-flash": "groq"})
+    with pytest.raises(NvidiaError) as error:
+        await router.complete("qwen3.8-flash", [])
+    assert error.value.status_code == 503
+    assert "groq" in str(error.value)
+
+
+@pytest.mark.asyncio
+async def test_missing_key_message_names_provider():
+    client = NvidiaClient("https://api.groq.com/openai/v1", "", provider_label="Groq")
+    with pytest.raises(NvidiaError) as error:
+        await client.complete("qwen3.8-flash", [])
+    assert "Groq" in str(error.value)
+
+
+@pytest.mark.asyncio
+async def test_groq_client_uses_its_own_url_and_key():
+    seen: dict[str, str] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["auth"] = request.headers.get("authorization", "")
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": "ok"}}]},
+        )
+
+    client = NvidiaClient(
+        "https://api.groq.com/openai/v1",
+        "gsk-test",
+        transport=httpx.MockTransport(handler),
+        provider_label="Groq",
+    )
+    assert await client.complete("qwen3.8-flash", [{"role": "user", "content": "Hej"}]) == "ok"
+    assert seen["url"] == "https://api.groq.com/openai/v1/chat/completions"
+    assert seen["auth"] == "Bearer gsk-test"
