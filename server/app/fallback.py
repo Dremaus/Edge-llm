@@ -36,6 +36,21 @@ class ModelFallback:
             log.warning("model %s rejected; retry on %s", model, target)
             return await self._primary.complete(target, messages, **params)
 
+    async def complete_usage(
+        self, model: str, messages: list[dict[str, Any]], **params: Any
+    ) -> tuple[str, dict[str, Any]]:
+        getter = getattr(self._primary, "complete_usage", None)
+        if getter is None:
+            return await self.complete(model, messages, **params), {}
+        try:
+            return await getter(model, messages, **params)
+        except NvidiaError as exc:
+            target = self._target(model, exc)
+            if target is None:
+                raise
+            log.warning("model %s rejected; retry on %s", model, target)
+            return await getter(target, messages, **params)
+
     async def complete_message(
         self, model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
     ) -> dict[str, Any]:

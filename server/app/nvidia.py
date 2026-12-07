@@ -102,13 +102,21 @@ class NvidiaClient:
         return await self._post(payload)
 
     async def complete(self, model: str, messages: list[dict[str, Any]], **params: Any) -> str:
+        content, _ = await self.complete_usage(model, messages, **params)
+        return content
+
+    async def complete_usage(
+        self, model: str, messages: list[dict[str, Any]], **params: Any
+    ) -> tuple[str, dict[str, Any]]:
+        """Jak `complete`, ale zwraca też `usage` z odpowiedzi (budżet tokenów)."""
         payload = self._payload(model, messages, False, params)
         data = await self._post(payload)
         try:
             content = data["choices"][0]["message"].get("content")
         except (KeyError, IndexError, TypeError, AttributeError) as exc:
             raise NvidiaError("Nieprawidłowa odpowiedź modelu", 502, False) from exc
-        return content or ""
+        usage = data.get("usage")
+        return content or "", usage if isinstance(usage, dict) else {}
 
     async def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
         last_error: Exception | None = None

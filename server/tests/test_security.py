@@ -10,6 +10,7 @@ import pytest
 
 from app.security.ratelimit import FailureLockout, TokenBucket
 from app.security.tokens import TokenStore
+from app.security.redact import mask_all, mask_pii
 from app.security.validation import (
     MAX_IMAGES,
     MAX_TOKENS_CAP,
@@ -75,11 +76,66 @@ def test_create_does_not_clobber_cli_revoke(tmp_path):
     assert on_disk[first.id]["revoked"] is True
 
 
+def test_service_token_scopes_are_validated_and_stored():
+    store = TokenStore()
+    with pytest.raises(ValueError):
+        store.create_service("Bad Key", "x", ["chat"])
+    with pytest.raises(ValueError):
+        store.create_service("app", "x", ["admin"])
+    with pytest.raises(ValueError):
+        store.create_service("app", "x", [])
+    record, secret = store.create_service("app", "Aplikacja", ["chat", "extract"])
+    assert record.kind == "service" and record.app == "app"
+    assert record.scopes == ["chat", "extract"]
+    verified = store.verify(secret)
+    assert verified is not None and verified.app == "app"
+
+
 def test_tokens_are_unique_and_long():
     store = TokenStore()
     secrets_ = {store.create(str(i))[1] for i in range(50)}
     assert len(secrets_) == 50
     assert all(len(s) >= 40 for s in secrets_)
+
+
+# --- maskowanie PII (faza 0.4) ------------------------------------------
+PII_CASES = [
+    ("44051401359", "[PESEL]"),
+    ("5260250995", "[NIP]"),
+    ("123456785", "[REGON]"),
+    ("12345678500002", "[REGON]"),
+    ("PL61109010140000071219812874", "[IBAN]"),
+    ("+48 501 234 567", "[TELEFON]"),
+    ("501-234-567", "[TELEFON]"),
+    ("jan.kowalski@example.com", "[E-MAIL]"),
+]
+
+
+@pytest.mark.parametrize("raw,label", PII_CASES)
+def test_mask_pii_each_pattern(raw, label):
+    assert mask_pii(f"dane: {raw} koniec") == f"dane: {label} koniec"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "44051401358",  # PESEL z błędną sumą
+        "1234567890",  # NIP z błędną sumą
+        "123456780",  # REGON z błędną sumą
+        "PL00109010140000071219812874",  # IBAN z błędną sumą
+        "123-456",  # za krótkie, nie telefon
+    ],
+)
+def test_mask_pii_keeps_invalid_numbers(raw):
+    text = f"dane: {raw} koniec"
+    assert mask_pii(text) == text
+
+
+def test_mask_all_keeps_secrets_and_pii():
+    text = "klucz sk-proj-abcdefghijklmnopqrstuvwxyz012345, PESEL 44051401359"
+    masked = mask_all(text)
+    assert "sk-proj" not in masked and "[SEKRET]" in masked
+    assert "44051401359" not in masked and "[PESEL]" in masked
 
 
 # --- limity -------------------------------------------------------------

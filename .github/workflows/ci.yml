@@ -38,6 +38,26 @@ jobs:
           exit $status
       - run: pytest -q ../tools/test_bench.py
 
+# Klienci integracyjni: Python i TypeScript (faza 0).
+  clients:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "pytest>=8"
+      - name: Klient Python
+        run: pytest -q clients/python/tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Klient TypeScript
+        working-directory: clients/typescript
+        run: npm ci && npm test
+
   security-scan:
     runs-on: ubuntu-latest
     defaults:

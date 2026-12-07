@@ -72,6 +72,17 @@ CREATE TABLE IF NOT EXISTS audit_log (
     ms INTEGER
 );
 CREATE INDEX IF NOT EXISTS audit_device ON audit_log(device_id, id DESC);
+CREATE TABLE IF NOT EXISTS usage_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    app TEXT NOT NULL,
+    ts REAL NOT NULL,
+    model TEXT NOT NULL,
+    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+    completion_tokens INTEGER NOT NULL DEFAULT 0,
+    outcome TEXT NOT NULL DEFAULT 'ok',
+    ms INTEGER
+);
+CREATE INDEX IF NOT EXISTS usage_app ON usage_log(app, ts DESC);
 """
 
 AUDIT_KEEP_PER_DEVICE = 2000
@@ -269,6 +280,52 @@ class Storage:
                 (device_id, max(1, min(limit, 500))),
             ).fetchall()
         return [{**dict(r), "ok": None if r["ok"] is None else bool(r["ok"])} for r in rows]
+
+    # --- dziennik użycia aplikacji (bez treści zapytań) -------------------
+    def add_usage(
+        self,
+        app: str,
+        model: str,
+        prompt_tokens: int = 0,
+        completion_tokens: int = 0,
+        outcome: str = "ok",
+        ms: int | None = None,
+    ) -> None:
+        with self._lock:
+            self._db.execute(
+                "INSERT INTO usage_log(app, ts, model, prompt_tokens, completion_tokens, outcome, ms) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (
+                    app[:41],
+                    time.time(),
+                    model[:120],
+                    max(0, int(prompt_tokens)),
+                    max(0, int(completion_tokens)),
+                    outcome[:20],
+                    None if ms is None else max(0, int(ms)),
+                ),
+            )
+            self._db.commit()
+
+    def usage_since(self, app: str, since_ts: float) -> int:
+        """Suma tokenów aplikacji od podanego czasu (budżet dzienny)."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT COALESCE(SUM(prompt_tokens + completion_tokens), 0) FROM usage_log "
+                "WHERE app = ? AND ts >= ?",
+                (app, since_ts),
+            ).fetchone()
+        return int(row[0] or 0)
+
+    def usage_report(self, since_ts: float, limit: int = 50) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT app, COUNT(*) AS calls, COALESCE(SUM(prompt_tokens), 0) AS prompt_tokens, "
+                "COALESCE(SUM(completion_tokens), 0) AS completion_tokens, MAX(ts) AS last_ts "
+                "FROM usage_log WHERE ts >= ? GROUP BY app ORDER BY calls DESC LIMIT ?",
+                (since_ts, max(1, min(limit, 500))),
+            ).fetchall()
+        return [dict(r) for r in rows]
 
     # --- notatki (narzędzie agenta) ---------------------------------------
     def add_note(self, device_id: str, text: str) -> int:

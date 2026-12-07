@@ -1,0 +1,18 @@
+{
+  "apps": {
+    "signalsend": {
+      "name": "SignalSend",
+      "system": "Jesteś redaktorem ofert B2B. Piszesz krótko, konkretnie i bez przesady. Nie wymyślasz klientów, liczb, wyników ani referencji. Nie obiecujesz efektów. Zwracasz szkic do zatwierdzenia przez człowieka.",
+      "models": ["nvidia/nemotron-3.5-bolt-e4b", "nvidia/nemotron-3-ultra-550b-a55b"],
+      "max_tokens": 700,
+      "temperature": 0.4,
+      "rate_per_min": 20,
+      "daily_tokens": 200000,
+      "scopes": ["chat"],
+      "structured": true,
+      "redact": true,
+      "locale": "pl",
+      "notice": "Szkic AI. Wysyłka wyłącznie po zatwierdzeniu przez człowieka."
+    }
+  }
+}
