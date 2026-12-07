@@ -1,0 +1,7 @@
+edge.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8088 {
+        # SSE: bez buforowania i kompresji strumienia
+        flush_interval -1
+    }
+}

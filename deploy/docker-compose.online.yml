@@ -1,0 +1,31 @@
+name: edge-llm
+
+services:
+  edge-llm:
+    build:
+      context: ../server
+    image: edge-llm-online:0.4.0
+    restart: unless-stopped
+    env_file:
+      - ../server/.env.online
+    environment:
+      EDGE_PROVIDER: nvidia
+      EDGE_TOKENS_FILE: /data/tokens.json
+      EDGE_DB_FILE: /data/edge.db
+      EDGE_PAIRING_FILE: /data/pairing.json
+      EDGE_FILES_DIR: /data/files
+      EDGE_SANDBOX_DIR: /data/sandbox
+      EDGE_DEBUG: "0"
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - edge-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+
+volumes:
+  edge-data:

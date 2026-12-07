@@ -91,6 +91,15 @@ Zrzuty: `dist/apk-release-040.png`, `dist/apk-picked.png`, `dist/apk-vision.png`
 - `install-watchdog.ps1` dodaje zadanie co 5 min; test zadania nie zmienił PID
   (`before=46516 after=46516`).
 
+## Docker / VPS
+
+- `docker build` obrazu `edge-llm-test:0.4.0`: **sukces**.
+- `docker run` + `/health` i `/ready`: **healthy**, `provider=nvidia`.
+- Chat w kontenerze: **„OK”** (Bolt E4B) po zamontowaniu lokalnego CA Avast;
+  bez CA Docker Desktop zgłasza `CERTIFICATE_VERIFY_FAILED` (opis w `DEPLOY.md`).
+- `docker compose -f deploy/docker-compose.online.yml config`: **OK**.
+- Kontener: non-root UID 10001, `cap_drop: ALL`, port tylko `127.0.0.1`.
+
 ## CI
 
 - Run `47724437076`: **success** — Python 3.10/3.12, Flutter, security-scan,

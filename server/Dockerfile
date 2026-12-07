@@ -1,0 +1,42 @@
+# Obraz produkcyjny serwera Edge LLM (Linux, bez roota).
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    EDGE_PROVIDER=nvidia \
+    EDGE_TOKENS_FILE=/data/tokens.json \
+    EDGE_DB_FILE=/data/edge.db \
+    EDGE_PAIRING_FILE=/data/pairing.json \
+    EDGE_FILES_DIR=/data/files \
+    EDGE_SANDBOX_DIR=/data/sandbox \
+    EDGE_DEBUG=0
+
+WORKDIR /app
+
+RUN groupadd --gid 10001 edge \
+    && useradd --uid 10001 --gid edge --create-home --shell /usr/sbin/nologin edge
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.lock pyproject.toml ./
+# Domyślnie pełna weryfikacja TLS. W sieci z lokalnym proxy MITM można podać
+# --build-arg PIP_TRUSTED_HOSTS="--trusted-host pypi.org --trusted-host files.pythonhosted.org"
+# wyłącznie do lokalnego testu; na produkcji zostaw puste.
+ARG PIP_TRUSTED_HOSTS=""
+RUN pip install --require-hashes -r requirements.lock $PIP_TRUSTED_HOSTS
+
+COPY app ./app
+RUN mkdir -p /data/files /data/sandbox \
+    && chown -R edge:edge /app /data
+
+USER edge
+
+EXPOSE 8088
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3)"
+
+CMD ["python", "-m", "uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8088", "--no-access-log"]

@@ -18,9 +18,10 @@ Pełny plan projektu (cele, sprzęt, modele, architektura, koszty, roadmapa) jes
 | `server/` | Serwer API (FastAPI) z orkiestratorem LangGraph: router modeli, API zgodne z OpenAI, strumieniowanie SSE, uwierzytelnianie, interfejs webowy |
 | `server/app/web/` | Ciemny interfejs PWA: parowanie, czat, historia, wybór modelu |
 | `mobile/android-native/` | Natywny wrapper APK (Java + WebView) dla trybu online |
+| `deploy/` | Docker Compose + Caddy dla VPS (online, 24/7) |
 | `mobile/app/` | Starszy klient Flutter: kreator, parowanie QR, czat, pliki, głos |
 | `device/` | Instalacja urządzenia: skrypt instalacyjny, katalog modeli z Hugging Face, usługa systemd |
-| `docs/` | API (`api.md`), online (`ONLINE.md`), runbook (`RUNBOOK.md`), QA (`QA_ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
+| `docs/` | API (`api.md`), online (`ONLINE.md`), wdrożenie (`DEPLOY.md`), runbook (`RUNBOOK.md`), QA (`QA_ONLINE.md`), bezpieczeństwo (`security.md`), decyzje (`decisions.md`), plan prac (`roadmap.md`) |
 | `eval/`, `tools/` | Zestaw 100 pytań PL/EN i benchmark na tydzień testów |
 
 ## Tryby pracy
