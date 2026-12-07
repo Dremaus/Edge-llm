@@ -176,7 +176,7 @@ def _cli(argv: list[str]) -> int:
     store = TokenStore(path)
     if argv[:1] == ["add"] and len(argv) >= 2:
         record, secret = store.create(" ".join(argv[1:]))
-        print(f"id: {record.id}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # lgtm[py/clear-text-logging-sensitive-data]
+        print(f"id: {record.id}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # codeql[py/clear-text-logging-sensitive-data]
         return 0
     if argv[:1] == ["add-service"]:
         rest = argv[1:]
@@ -198,7 +198,7 @@ def _cli(argv: list[str]) -> int:
             print(f"Błąd: {exc}")
             return 2
         # Token jest pokazywany raz, to cel CLI; nie trafia do logów serwera.
-        print(f"id: {record.id}\naplikacja: {record.app}\nzakresy: {', '.join(record.scopes)}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # lgtm[py/clear-text-logging-sensitive-data]
+        print(f"id: {record.id}\naplikacja: {record.app}\nzakresy: {', '.join(record.scopes)}\nnazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}")  # codeql[py/clear-text-logging-sensitive-data]
         return 0
     if argv[:1] == ["list"]:
         for t in store.list():
