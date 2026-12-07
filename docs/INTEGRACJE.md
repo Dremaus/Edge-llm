@@ -187,9 +187,9 @@ Stan grafów:
 
 | Aplikacja | Graf | Stan |
 | --- | --- | --- |
-| OSK Control | `assistant/graph.json` | PR w toku |
+| OSK Control | `assistant/graph.json` | [PR #34](https://github.com/Dremaus/osk-control/pull/34), draft |
 | SignalSend | `assistant/graph.json` | [PR #7](https://github.com/Dremaus/signalsend/pull/7), draft |
 | SerwisPro | `assistant/graph.json` | [PR #11](https://github.com/Dremaus/serwispro/pull/11), draft |
-| ePapug | `assistant/graph.json` | PR w toku |
+| ePapug | `assistant/graph.json` | [PR #6](https://github.com/Dremaus/epapug/pull/6), draft |
 | Fleet Tech | po zgodzie na telemetrię | zablokowane |
 
