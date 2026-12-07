@@ -105,7 +105,7 @@ bez niego, maskowanie ma testy, logi bez treści, zaktualizowana polityka prywat
 
 ## 9. Stan realizacji (2026-12-07)
 
-### Faza 0 — Versus (zrealizowana na `feat/versus-service-integrations`)
+### Faza 0: Versus (scalona w PR #9)
 
 | Element | Stan | Dowód |
 | --- | --- | --- |
