@@ -91,6 +91,78 @@ def test_service_token_scopes_are_validated_and_stored():
     assert verified is not None and verified.app == "app"
 
 
+def test_cli_writes_token_to_0600_file_without_printing_secret(tmp_path, monkeypatch, capsys):
+    from app.security.tokens import _cli
+
+    tokens_path = tmp_path / "tokens.json"
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(tokens_path))
+    assert _cli(["add", "Telefon"]) == 0
+    output = capsys.readouterr().out
+    files = list(tmp_path.glob("token-*.txt"))
+    assert len(files) == 1
+    secret = files[0].read_text(encoding="utf-8").strip()
+    assert secret.startswith("vs_")
+    assert secret not in output
+    assert str(files[0]) in output
+    record = TokenStore(tokens_path).verify(secret)
+    assert record is not None and record.name == "Telefon"
+    if os.name == "posix":
+        assert stat.S_IMODE(os.stat(files[0]).st_mode) == 0o600
+
+
+def test_cli_does_not_overwrite_existing_token_file(tmp_path, monkeypatch, capsys):
+    from app.security.tokens import _cli
+
+    tokens_path = tmp_path / "tokens.json"
+    out = tmp_path / "token.txt"
+    out.write_text("stary\n", encoding="utf-8")
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(tokens_path))
+    assert _cli(["add", "Telefon", "--out", str(out)]) == 1
+    assert out.read_text(encoding="utf-8") == "stary\n"
+    output = capsys.readouterr().out
+    assert "unieważniony" in output.lower()
+    assert any(token.revoked for token in TokenStore(tokens_path).list())
+
+
+def test_cli_service_token_goes_to_file_and_reports_scope(tmp_path, monkeypatch, capsys):
+    from app.security.tokens import _cli
+
+    tokens_path = tmp_path / "tokens.json"
+    out = tmp_path / "service-token.txt"
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(tokens_path))
+    assert (
+        _cli(
+            [
+                "add-service",
+                "signalsend",
+                "SignalSend",
+                "--scopes",
+                "chat,extract",
+                "--out",
+                str(out),
+            ]
+        )
+        == 0
+    )
+    output = capsys.readouterr().out
+    secret = out.read_text(encoding="utf-8").strip()
+    assert secret not in output
+    assert "aplikacja: signalsend" in output
+    assert "zakresy: chat, extract" in output
+    record = TokenStore(tokens_path).verify(secret)
+    assert record is not None and record.app == "signalsend"
+    assert record.scopes == ["chat", "extract"]
+
+
+def test_cli_rejects_out_without_path(tmp_path, monkeypatch):
+    from app.security.tokens import _cli
+
+    tokens_path = tmp_path / "tokens.json"
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(tokens_path))
+    assert _cli(["add", "Telefon", "--out"]) == 2
+    assert TokenStore(tokens_path).list() == []
+
+
 def test_tokens_are_unique_and_long():
     store = TokenStore()
     secrets_ = {store.create(str(i))[1] for i in range(50)}

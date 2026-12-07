@@ -87,6 +87,10 @@ Long-lived token:
 .\.venv\Scripts\python -m app.security.tokens add "Telefon"
 ```
 
+CLI writes the token to a new 0600 file (default `token-<id>.txt` next to the
+tokens file) and prints only the path. Pass the token to the operator, then
+delete the file. Expected: `token: /.../token-<id>.txt (0600)`.
+
 Revoke:
 
 ```powershell

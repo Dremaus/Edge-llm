@@ -134,6 +134,8 @@ python -m app.security.tokens add-service signalsend "SignalSend prod" --scopes 
 python -m app.security.tokens add-service serwispro-stt "SerwisPro STT" --scopes stt
 ```
 
+CLI zapisuje token do nowego pliku z uprawnieniami 0600 (domyślnie `token-<id>.txt` obok pliku tokenów) i pokazuje tylko ścieżkę. Opcjonalnie wskaż plik przez `--out <ścieżka>`. Po przekazaniu tokenu operator usuwa plik.
+
 Zakresy: `chat`, `extract`, `stt`. Token usługowy **nie ma** dostępu do `/v1/files`,
 `/v1/agent`, `/v1/github`, `/v1/conversations`, `/v1/memory`, `/v1/settings`,
 `/v1/devices`, `/v1/status`, `/v1/audit` ani `/v1/usage` — serwer zwraca 403,
