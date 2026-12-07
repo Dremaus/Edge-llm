@@ -33,7 +33,7 @@ class ModelFallback:
             target = self._target(model, exc)
             if target is None:
                 raise
-            log.warning("model %s rejected; retry on %s", model, target)
+            log.warning("model rejected; retry on fallback")
             return await self._primary.complete(target, messages, **params)
 
     async def complete_usage(
@@ -48,7 +48,7 @@ class ModelFallback:
             target = self._target(model, exc)
             if target is None:
                 raise
-            log.warning("model %s rejected; retry on %s", model, target)
+            log.warning("model rejected; retry on fallback")
             return await getter(target, messages, **params)
 
     async def complete_message(
@@ -60,7 +60,7 @@ class ModelFallback:
             target = self._target(model, exc)
             if target is None:
                 raise
-            log.warning("model %s rejected; retry on %s", model, target)
+            log.warning("model rejected; retry on fallback")
             return await self._primary.complete_message(target, messages, tools)
 
     async def stream(
@@ -76,7 +76,7 @@ class ModelFallback:
             target = self._target(model, exc)
             if started or target is None:
                 raise
-            log.warning("model %s rejected; retry stream on %s", model, target)
+            log.warning("model rejected; retry stream on fallback")
         async for chunk in self._primary.stream(target, messages, **params):
             yield chunk
 

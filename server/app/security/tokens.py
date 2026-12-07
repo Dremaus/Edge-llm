@@ -197,7 +197,8 @@ def _cli(argv: list[str]) -> int:
         except ValueError as exc:
             print(f"Błąd: {exc}")
             return 2
-        print(
+        # Token jest pokazywany raz, to cel CLI; nie trafia do logów serwera.
+        print(  # lgtm[py/clear-text-logging-sensitive-data]
             f"id: {record.id}\naplikacja: {record.app}\nzakresy: {', '.join(record.scopes)}\n"
             f"nazwa: {record.name}\ntoken (pokazywany tylko raz): {secret}"
         )

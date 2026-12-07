@@ -377,7 +377,7 @@ def create_app(
             params = apply_thinking(user_settings.thinking, model, settings.thinking_models, params)
 
         label = f"app={profile.key}" if profile else f"device={device.id}"
-        log.info("chat %s model=%s route=%s", label, model, route_info.get("route"))
+        log.info("chat %s route=%s", label, route_info.get("route"))
         headers = {**SECURITY_HEADERS, "X-Versus-Model": model}
         if profile is not None:
             headers["X-Versus-Profile"] = profile.key
@@ -414,7 +414,7 @@ def create_app(
                     yield chunk
             except NvidiaError as exc:
                 log.warning("nvidia stream error %s status=%s", label, exc.status_code)
-                yield f"data: {json.dumps({'error': str(exc)})}\n\n".encode()
+                yield b'data: {"error": "Model jest chwilowo niedost\\u0119pny", "code": "upstream"}\n\n'
                 yield b"data: [DONE]\n\n"
 
         def stream_done(text: str, usage: dict[str, Any]) -> None:
@@ -433,7 +433,18 @@ def create_app(
             except CitationError as exc:
                 record_usage(usage, content, "invalid_response")
                 log.warning("structured response rejected app=%s code=%s", profile.key, exc.code)
-                return JSONResponse({"error": str(exc), "code": exc.code}, 422, headers=headers)
+                messages_by_code = {
+                    "invalid_citation": "Odpowiedź wskazała źródło spoza dostarczonych",
+                    "invalid_response": "Nieprawidłowa odpowiedź modelu",
+                }
+                return JSONResponse(
+                    {
+                        "error": messages_by_code.get(exc.code, "Nieprawidłowa odpowiedź modelu"),
+                        "code": exc.code,
+                    },
+                    422,
+                    headers=headers,
+                )
             record_usage(usage, content)
             return JSONResponse(
                 {
