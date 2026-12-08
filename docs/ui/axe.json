@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-07",
+  "standard": "WCAG 2.0/2.1/2.2 A+AA (axe-core tags)",
+  "totalViolations": 0,
+  "results": [
+    {
+      "label": "pairing-1280-dark",
+      "violations": [],
+      "passes": 25,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "pairing-1280-light",
+      "violations": [],
+      "passes": 25,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "pairing-375-light",
+      "violations": [],
+      "passes": 25,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chat-1280-dark",
+      "violations": [],
+      "passes": 32,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chat-1280-light",
+      "violations": [],
+      "passes": 32,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chat-375-light",
+      "violations": [],
+      "passes": 32,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "chat-1280-light-limit",
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "label": "github-dialog-1280-dark",
+      "violations": [],
+      "passes": 16,
+      "incomplete": []
+    },
+    {
+      "label": "settings-1280-light",
+      "violations": [],
+      "passes": 16,
+      "incomplete": []
+    }
+  ]
+}

@@ -2,8 +2,9 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0f0e">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b0f0e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f8f5" media="(prefers-color-scheme: light)">
   <meta name="description" content="Versus — prywatny interfejs do modeli NVIDIA NIM. Router, strumieniowanie i historia rozmów.">
   <title>Versus</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -11,7 +12,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <a class="skip" href="#composer">Przejdź do pola wiadomości</a>
+  <a class="skip" href="#input">Przejdź do pola wiadomości</a>
 
   <div id="pairing" class="pairing" hidden>
     <div class="pairing-panel">
@@ -77,8 +78,7 @@
 
       <div class="sidebar-foot">
         <div class="status-line">
-          <span id="status-dot" class="status-dot" data-state="loading"></span>
-          <span id="status-text">Łączenie…</span>
+          <span id="status-text" class="status-text" data-state="loading">Łączenie…</span>
         </div>
         <p id="provider-label" class="provider-label">NVIDIA NIM</p>
         <div class="sidebar-actions">
@@ -115,6 +115,10 @@
           <p class="eyebrow">Versus</p>
           <h1>Jedno okno.<br>Cztery modele.</h1>
           <p class="lede">Router sam wybiera model do zadania. Możesz też wskazać Ultra, Super VL, Bolt albo model kodu ręcznie.</p>
+          <div class="welcome-meta" aria-label="Aktywny dostawca i model">
+            <span class="chip"><span>Dostawca</span> <strong id="welcome-provider">—</strong></span>
+            <span class="chip"><span>Model</span> <strong id="welcome-model">Auto</strong></span>
+          </div>
           <div class="prompt-grid">
             <button class="prompt-card" type="button" data-prompt="Wyjaśnij w pięciu punktach, czym jest edge computing i kiedy ma sens.">
               <span class="prompt-num">01</span>
