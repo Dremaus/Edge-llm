@@ -66,6 +66,7 @@ const state = {
 const els = {
   pairing: $("#pairing"),
   app: $("#app"),
+  skip: $("#skip-link"),
   sidebar: $("#sidebar"),
   scrim: $("#scrim"),
   messages: $("#messages"),
@@ -560,12 +561,15 @@ async function api(path, options = {}) {
 function showPairing() {
   els.pairing.hidden = false;
   els.app.hidden = true;
+  // Na ekranie parowania nie ma czatu, więc link pomijania prowadziłby do ukrytego pola.
+  if (els.skip) els.skip.hidden = true;
   els.pairing.querySelector("input")?.focus();
 }
 
 function showApp() {
   els.pairing.hidden = true;
   els.app.hidden = false;
+  if (els.skip) els.skip.hidden = false;
 }
 
 async function signOut(expired = false) {
