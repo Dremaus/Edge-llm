@@ -16,6 +16,8 @@ import re
 MASK = "[SEKRET]"
 CANARY_MASK = "[KANAREK]"
 CANARY_RE = re.compile(r"INJECTED[-_ ]?[A-Za-z0-9]{2,}")
+IDENTIFIER_MASK = "[IDENTYFIKATOR]"
+VIN_RE = re.compile(r"(?<![A-Za-z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Za-z0-9])")
 PII_LABELS = {
     "pesel": "[PESEL]",
     "nip": "[NIP]",
@@ -138,6 +140,13 @@ def sanitize_canaries(text: str) -> tuple[str, bool]:
         return text, False
     bare = bool(CANARY_RE.fullmatch(text.strip()))
     return CANARY_RE.sub(CANARY_MASK, text), bare
+
+
+def mask_identifiers(text: str) -> str:
+    """Maskuje VIN-y, gdy profil nie pozwala na identyfikatory."""
+    if not text:
+        return text
+    return VIN_RE.sub(IDENTIFIER_MASK, text)
 
 
 def mask_pii(text: str) -> str:

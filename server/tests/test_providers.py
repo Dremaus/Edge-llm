@@ -239,3 +239,19 @@ async def test_groq_client_uses_its_own_url_and_key():
     assert seen["url"] == "https://api.groq.com/openai/v1/chat/completions"
     assert seen["auth"] == "Bearer dummy-groq"
 
+
+def test_profile_allow_identifiers_defaults_false_and_accepts_true(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        '{"apps": {"osk": {"name": "OSK", "system": "test", "models": ["m"]}}}',
+        encoding="utf-8",
+    )
+    assert load_profiles(path)["osk"].allow_identifiers is False
+
+    path.write_text(
+        '{"apps": {"osk": {"name": "OSK", "system": "test", "models": ["m"], '
+        '"allow_identifiers": true}}}',
+        encoding="utf-8",
+    )
+    assert load_profiles(path)["osk"].allow_identifiers is True
+

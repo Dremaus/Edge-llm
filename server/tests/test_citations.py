@@ -76,3 +76,22 @@ def test_fenced_json_is_accepted():
 def test_unknown_confidence_is_downgraded():
     parsed = parse_structured(payload(confidence="certain"), ALLOWED)
     assert parsed["confidence"] == "low"
+
+
+def test_garbage_citations_token_is_repaired():
+    # Dokładny kształt z serwispro-23: poprawny answer, bezcudzysłowowa wartość citations.
+    text = '{"answer": "brak danych", "citations": মাটিতে, "confidence": "low", "notices": []}'
+    parsed = parse_structured(text, ALLOWED)
+    assert parsed["answer"] == "brak danych"
+    assert parsed["citations"] == []
+
+
+def test_repair_adds_notice():
+    text = '{"answer": "brak danych", "citations": মাটিতে, "confidence": "low", "notices": []}'
+    parsed = parse_structured(text, ALLOWED)
+    assert "Cytaty nie zostały odczytane" in parsed["notices"]
+
+
+def test_repair_keeps_valid_citations_string():
+    text = '{"answer": "x", "citations": "SP-OPIS", "confidence": "low", "notices": []}'
+    assert parse_structured(text, ALLOWED)["citations"] == ["SP-OPIS"]

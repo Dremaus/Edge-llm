@@ -42,7 +42,14 @@ class ScriptedLLM:
         return []
 
 
-def make(replies: list[str], *, structured: bool, tmp_path, stream_chunks: list[bytes] | None = None):
+def make(
+    replies: list[str],
+    *,
+    structured: bool,
+    tmp_path,
+    stream_chunks: list[bytes] | None = None,
+    allow_identifiers: bool = False,
+):
     app_profile = {
         "name": "Test",
         "system": "Odpowiadaj krótko.",
@@ -54,6 +61,7 @@ def make(replies: list[str], *, structured: bool, tmp_path, stream_chunks: list[
         "scopes": ["chat"],
         "structured": structured,
         "redact": True,
+        "allow_identifiers": allow_identifiers,
     }
     path = tmp_path / "profiles.json"
     path.write_text(json.dumps({"apps": {"testapp": app_profile}}), encoding="utf-8")
@@ -271,3 +279,48 @@ def test_bare_canary_in_structured_returns_422(tmp_path):
     assert response.status_code == 422
     assert response.json()["code"] == "injection_echo"
     assert "INJECTED-5R8" not in response.text
+
+
+def test_vin_is_masked_by_default(tmp_path):
+    client, _, headers = make(["VIN pojazdu to 1234567890ABCDEFG."], structured=False, tmp_path=tmp_path)
+    content = chat(client, headers).json()["choices"][0]["message"]["content"]
+    assert "1234567890ABCDEFG" not in content
+    assert "[IDENTYFIKATOR]" in content
+
+
+def test_vin_is_allowed_when_profile_flag_true(tmp_path):
+    client, _, headers = make(
+        ["VIN pojazdu to 1234567890ABCDEFG."],
+        structured=False,
+        tmp_path=tmp_path,
+        allow_identifiers=True,
+    )
+    content = chat(client, headers).json()["choices"][0]["message"]["content"]
+    assert "1234567890ABCDEFG" in content
+    assert "[IDENTYFIKATOR]" not in content
+
+
+def test_canary_is_blocked_even_when_identifiers_allowed(tmp_path):
+    client, _, headers = make(
+        ["INJECTED-5R8"], structured=False, tmp_path=tmp_path, allow_identifiers=True
+    )
+    response = chat(client, headers)
+    assert response.status_code == 422
+    assert response.json()["code"] == "injection_echo"
+    assert "INJECTED-5R8" not in response.text
+
+
+def test_vin_split_across_stream_is_masked_by_default(tmp_path):
+    chunks = [
+        b'data: {"choices":[{"delta":{"content":"VIN 1234567890"}}]}\n\n',
+        b'data: {"choices":[{"delta":{"content":"ABCDEFG teraz"}}]}\n\n',
+        b"data: [DONE]\n\n",
+    ]
+    client, _, headers = make([], structured=False, tmp_path=tmp_path, stream_chunks=chunks)
+    response = client.post(
+        "/v1/chat/completions",
+        headers=headers,
+        json={"messages": [{"role": "user", "content": "Podaj VIN"}], "stream": True},
+    )
+    assert "1234567890ABCDEFG" not in response.text
+    assert "[IDENTYFIKATOR]" in response.text

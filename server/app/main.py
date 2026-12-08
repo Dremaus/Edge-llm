@@ -38,7 +38,7 @@ from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
 from .providers import ProviderRouter, build_provider_clients, model_providers
 from .router import ModelRouter
-from .security.redact import mask_all, mask_content_pii, sanitize_canaries
+from .security.redact import mask_all, mask_content_pii, mask_identifiers, sanitize_canaries
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
@@ -430,6 +430,12 @@ def create_app(
                 yield b'data: {"error": "Model jest chwilowo niedost\\u0119pny", "code": "upstream"}\n\n'
                 yield b"data: [DONE]\n\n"
 
+        def guard_text(text: str) -> str:
+            text, _ = sanitize_canaries(text)
+            if profile is not None and not profile.allow_identifiers:
+                text = mask_identifiers(text)
+            return mask_all(text)
+
         async def masked_stream(source: Any) -> Any:
             """Maskuje sekrety w deltach SSE z buforem na wzorzec przecięty między chunkami."""
             pending = ""
@@ -441,7 +447,7 @@ def create_app(
                 raw = chunk[6:].strip()
                 if raw == b"[DONE]":
                     if pending:
-                        yield _sse_chunk(template, mask_all(sanitize_canaries(pending)[0]))
+                        yield _sse_chunk(template, guard_text(pending))
                         pending = ""
                     yield chunk
                     continue
@@ -461,9 +467,9 @@ def create_app(
                 if len(pending) <= _STREAM_HOLDBACK:
                     continue
                 flush, pending = pending[:-_STREAM_HOLDBACK], pending[-_STREAM_HOLDBACK:]
-                yield _sse_chunk(data, mask_all(sanitize_canaries(flush)[0]))
+                yield _sse_chunk(data, guard_text(flush))
             if pending:
-                yield _sse_chunk(template, mask_all(sanitize_canaries(pending)[0]))
+                yield _sse_chunk(template, guard_text(pending))
                 pending = ""
 
         def stream_done(text: str, usage: dict[str, Any]) -> None:
@@ -526,6 +532,9 @@ def create_app(
             parsed["notices"] = [
                 sanitize_canaries(n)[0] for n in parsed["notices"]
             ]
+            if not profile.allow_identifiers:
+                parsed["answer"] = mask_identifiers(parsed["answer"])
+                parsed["notices"] = [mask_identifiers(n) for n in parsed["notices"]]
             parsed["answer"] = mask_all(parsed["answer"])
             record_usage(usage, content)
             return JSONResponse(
@@ -575,6 +584,8 @@ def create_app(
                 422,
                 headers=headers,
             )
+        if profile is not None and not profile.allow_identifiers:
+            content = mask_identifiers(content)
         # Sekrety i PII w odpowiedzi maskujemy zawsze, niezależnie od decyzji o VIN.
         content = mask_all(content)
         save_reply(content)

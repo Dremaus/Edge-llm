@@ -70,6 +70,9 @@ class AppProfile:
     scopes: tuple[str, ...] = ("chat",)
     structured: bool = False
     redact: bool = True
+    # Czy profil może zwrócić VIN/token, o który użytkownik wprost poprosił.
+    # Domyślnie False = blokada. Kanarki INJECTED-* są blokowane zawsze.
+    allow_identifiers: bool = False
     locale: str = "pl"
     notice: str = ""
 
@@ -135,6 +138,7 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         "daily_tokens",
         "scopes",
         "structured",
+        "allow_identifiers",
         "redact",
         "locale",
         "notice",
@@ -203,6 +207,7 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         ),
         scopes=tuple(sorted(set(scopes_raw))),
         structured=_bool(raw.get("structured"), "structured", False),
+        allow_identifiers=_bool(raw.get("allow_identifiers"), "allow_identifiers", False),
         redact=_bool(raw.get("redact"), "redact", True),
         locale=locale,
         notice=_text(raw.get("notice"), "notice", required=False, limit=400),
