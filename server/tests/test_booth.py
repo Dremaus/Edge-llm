@@ -382,13 +382,15 @@ def test_hmac_required_and_replay_rejected(tmp_path):
     )
     assert missing.status_code == 401
 
+    # Ten sam timestamp i podpis w obu próbach; inaczej test zależy od granicy sekundy.
+    signature = signed_headers(secret, payload)
     signed = client.post(
-        "/v1/booth/lookup", headers={**headers, **signed_headers(secret, payload)}, content=payload
+        "/v1/booth/lookup", headers={**headers, **signature}, content=payload
     )
     assert signed.status_code == 200, signed.text
 
     replay = client.post(
-        "/v1/booth/lookup", headers={**headers, **signed_headers(secret, payload)}, content=payload
+        "/v1/booth/lookup", headers={**headers, **signature}, content=payload
     )
     assert replay.status_code == 401
     assert "Powtórzony" in replay.json()["detail"]
