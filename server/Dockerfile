@@ -29,14 +29,16 @@ ARG PIP_TRUSTED_HOSTS=""
 RUN pip install --require-hashes -r requirements.lock $PIP_TRUSTED_HOSTS
 
 COPY app ./app
-RUN mkdir -p /data/files /data/sandbox \
+# .pyc powstają w obrazie; read-only rootfs i tak nie pozwala ich dopisać.
+RUN python -m compileall -q app \
+    && mkdir -p /data/files /data/sandbox \
     && chown -R versus:versus /app /data
 
 USER versus
 
 EXPOSE 8088
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=5s --timeout=3s --start-period=30s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3)"
 
 CMD ["python", "-m", "uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8088", "--no-access-log"]

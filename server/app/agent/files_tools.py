@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import importlib.util
 import io
 import re
 import zipfile
@@ -18,14 +19,10 @@ from typing import Any
 from ..files import FileError, FileStore, clean_name, human_age_days
 from .policy import Risk, ToolSpec
 
-try:  # opcjonalne: bez bibliotek narzędzia PDF/XLSX po prostu nie są rejestrowane
-    import pypdf
-except ImportError:  # pragma: no cover
-    pypdf = None
-try:
-    import openpyxl
-except ImportError:  # pragma: no cover
-    openpyxl = None
+# Samo sprawdzenie modułu nie importuje go. Ciężkie pypdf/openpyxl ładują się
+# dopiero przy odczycie PDF/XLSX, więc start serwera nie płaci za nie.
+PDF_AVAILABLE = importlib.util.find_spec("pypdf") is not None
+XLSX_AVAILABLE = importlib.util.find_spec("openpyxl") is not None
 
 MAX_READ_CHARS = 6000
 MAX_PDF_PAGES = 30
@@ -65,7 +62,9 @@ def build_file_tools(files: FileStore) -> dict[str, tuple[ToolSpec, dict[str, An
         return "\n".join(f"- {f['name']} ({f['size']} B, {human_age_days(f['modified'])} dni)" for f in rows) or "Brak plików."
 
     def read_pdf(path, start: int) -> str:
-        reader = pypdf.PdfReader(str(path))
+        from pypdf import PdfReader
+
+        reader = PdfReader(str(path))
         if reader.is_encrypted:
             return "PDF jest zaszyfrowany — nie czytam."
         total = len(reader.pages)
@@ -78,7 +77,9 @@ def build_file_tools(files: FileStore) -> dict[str, tuple[ToolSpec, dict[str, An
         return "\n".join(parts) if has_text else "Brak warstwy tekstowej (skan?) — wymagany OCR."
 
     def read_xlsx(path) -> str:
-        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        from openpyxl import load_workbook
+
+        wb = load_workbook(path, read_only=True, data_only=True)
         out = []
         for ws in wb.worksheets[:5]:
             out.append(f"[arkusz {ws.title}]")
@@ -94,11 +95,11 @@ def build_file_tools(files: FileStore) -> dict[str, tuple[ToolSpec, dict[str, An
         path = files.path(dev, str(args.get("name", "")))
         ext = path.suffix.lower()
         if ext == ".pdf":
-            if pypdf is None:
+            if not PDF_AVAILABLE:
                 return "Obsługa PDF niedostępna na tym urządzeniu."
             return read_pdf(path, max(0, int(args.get("start_page", 1)) - 1))[:MAX_READ_CHARS * 3]
         if ext == ".xlsx":
-            if openpyxl is None:
+            if not XLSX_AVAILABLE:
                 return "Obsługa XLSX niedostępna na tym urządzeniu."
             return read_xlsx(path)[:MAX_READ_CHARS]
         if ext in {".txt", ".md", ".csv", ".json", ".log", ".tsv"}:
@@ -172,17 +173,19 @@ def build_file_tools(files: FileStore) -> dict[str, tuple[ToolSpec, dict[str, An
         return f"Rozpakowano {done} plików, pominięto {skipped}."
 
     def pdf_pages(args, dev):
+        from pypdf import PdfReader, PdfWriter
+
         out_name = clean_name(str(args.get("output", "wynik.pdf")))
-        writer = pypdf.PdfWriter()
+        writer = PdfWriter()
         if args.get("merge"):
             for n in _names(args, "merge", 20):
-                r = pypdf.PdfReader(str(files.path(dev, n)))
+                r = PdfReader(str(files.path(dev, n)))
                 if r.is_encrypted:
                     raise FileError("Zaszyfrowany PDF")
                 for page in r.pages:
                     writer.add_page(page)
         else:
-            r = pypdf.PdfReader(str(files.path(dev, str(args.get("name", "")))))
+            r = PdfReader(str(files.path(dev, str(args.get("name", "")))))
             if r.is_encrypted:
                 raise FileError("Zaszyfrowany PDF")
             wanted: list[int] = []
@@ -215,7 +218,7 @@ def build_file_tools(files: FileStore) -> dict[str, tuple[ToolSpec, dict[str, An
         "extract_zip": (EXTRACT_ZIP, _obj({"name": _STR}, ["name"]), extract_zip),
         "delete_files": (DELETE_FILES, _obj({"names": _NAMES}, ["names"]), delete_files),
     }
-    if pypdf is not None:
+    if PDF_AVAILABLE:
         reg["pdf_pages"] = (
             PDF_PAGES,
             _obj({"name": _STR, "pages": _STR, "merge": _NAMES, "output": _STR}),
