@@ -103,6 +103,7 @@ const els = {
   githubInsert: $("#github-insert"),
   githubNote: $("#github-note"),
   toast: $("#toast"),
+  live: $("#live-region"),
   settings: $("#settings"),
 };
 
@@ -115,6 +116,15 @@ function toast(message, kind = "") {
   toast.timer = setTimeout(() => {
     els.toast.className = "toast";
   }, 4200);
+}
+
+function announce(message) {
+  // Osobny region: czytnik dostaje jedną sensowną informację, nie każdy chunk.
+  if (!els.live || !message) return;
+  els.live.textContent = "";
+  requestAnimationFrame(() => {
+    els.live.textContent = message;
+  });
 }
 
 async function copyText(text) {
@@ -916,6 +926,7 @@ function errorBox(message) {
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "msg-retry";
+    retry.setAttribute("aria-label", "Ponów odpowiedź");
     retry.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg> Ponów';
     retry.addEventListener("click", () => retryLastResponse());
@@ -1000,6 +1011,7 @@ function messageElement(message) {
     const copy = document.createElement("button");
     copy.type = "button";
     copy.className = "msg-action";
+    copy.setAttribute("aria-label", "Kopiuj odpowiedź");
     copy.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg> Kopiuj';
     copy.addEventListener("click", async () => {
@@ -1076,6 +1088,7 @@ function stopStreaming() {
     }
   }
   setStreaming(false);
+  announce("Zatrzymano generowanie.");
 }
 
 function parseSseBlock(raw) {
@@ -1179,6 +1192,7 @@ async function streamReply() {
 
   state.controller = new AbortController();
   setStreaming(true);
+  announce("Generowanie odpowiedzi.");
   const started = performance.now();
   let streamed = "";
   let usage = null;
@@ -1274,6 +1288,7 @@ async function streamReply() {
       restorePrompt();
       setStreaming(false);
       state.controller = null;
+      announce("Model nie zwrócił treści. Spróbuj ponownie.");
       return;
     }
 
@@ -1288,6 +1303,7 @@ async function streamReply() {
     setStreaming(false);
     state.controller = null;
     scrollToBottom(true);
+    announce(streamed);
     await loadConversations();
     if (!state.currentTitle || state.currentTitle === "Nowa rozmowa") {
       state.currentTitle = titleSeed.slice(0, 70);
@@ -1315,6 +1331,7 @@ async function streamReply() {
       assistant.content = error.message || "Nie udało się połączyć z modelem.";
       toast(assistant.errorTitle, "error");
       restorePrompt();
+      announce(`${assistant.errorTitle}. ${assistant.errorHint}`);
     }
     ref.node.replaceWith(messageElement(assistant));
     setStreaming(false);
@@ -1635,7 +1652,14 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     newChat();
   }
-  if (event.key === "Escape") closeSidebar();
+  if (event.key === "Escape") {
+    if (state.streaming) {
+      event.preventDefault();
+      stopStreaming();
+      return;
+    }
+    closeSidebar();
+  }
 });
 $("#open-sidebar").addEventListener("click", openSidebar);
 $("#close-sidebar").addEventListener("click", closeSidebar);

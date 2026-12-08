@@ -79,7 +79,7 @@
 
     <div id="scrim" class="scrim" hidden></div>
 
-    <main class="main">
+    <main class="main is-empty">
       <header class="topbar">
         <button id="open-sidebar" class="icon-btn only-mobile" type="button" aria-label="Otwórz menu" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
@@ -92,7 +92,7 @@
         </div>
       </header>
 
-      <section id="messages" class="messages" aria-live="polite" aria-label="Wiadomości">
+      <section id="messages" class="messages" aria-label="Wiadomości">
         <div id="welcome" class="welcome">
           <h2>O co chcesz zapytać?</h2>
           <p class="lede">Wybierz model w polu poniżej. Odpowiedź możesz skopiować albo doprecyzować pytanie.</p>
@@ -219,7 +219,7 @@
         </button>
       </div>
       <div class="github-pathbar">
-        <button id="github-up" class="text-btn" type="button" aria-label="Katalog wyżej">← W górę</button>
+        <button id="github-up" class="text-btn" type="button">← W górę</button>
         <span id="github-path">/</span>
       </div>
       <div id="github-list" class="github-list" aria-live="polite"></div>
@@ -234,6 +234,7 @@
     </form>
   </dialog>
 
+  <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="./app.js"></script>
