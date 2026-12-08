@@ -1,0 +1,22 @@
+{
+  "apps": {
+    "epapug-booth": {
+      "name": "ePapug — budka ZK/AS",
+      "models": ["hf.co/speakleash/Bielik-4.5B-v3.0-Instruct-GGUF:Q8_0"],
+      "provider": "local",
+      "stt_provider": "local",
+      "stt_endpoint": "http://127.0.0.1:8081",
+      "max_tokens": 700,
+      "temperature": 0.1,
+      "rate_per_min": 10,
+      "daily_tokens": 1000000,
+      "daily_calls": 2000,
+      "scopes": ["booth"],
+      "booth": true,
+      "booth_limit": 5,
+      "booth_min_score": 3.0,
+      "redact": true,
+      "locale": "pl"
+    }
+  }
+}

@@ -136,7 +136,7 @@ python -m app.security.tokens add-service serwispro-stt "SerwisPro STT" --scopes
 
 CLI zapisuje token do nowego pliku z uprawnieniami 0600 (domyślnie `token-<id>.txt` obok pliku tokenów) i pokazuje tylko ścieżkę. Opcjonalnie wskaż plik przez `--out <ścieżka>`. Po przekazaniu tokenu operator usuwa plik.
 
-Zakresy: `chat`, `extract`, `stt`. Token usługowy **nie ma** dostępu do `/v1/files`,
+Zakresy: `chat`, `extract`, `stt`, `booth`, `web`. Token usługowy **nie ma** dostępu do `/v1/files`,
 `/v1/agent`, `/v1/github`, `/v1/conversations`, `/v1/memory`, `/v1/settings`,
 `/v1/devices`, `/v1/status`, `/v1/audit` ani `/v1/usage` — serwer zwraca 403,
 zanim cokolwiek trafi do modelu. `GET /v1/models` i `/v1/meta` są dozwolone.
@@ -173,6 +173,33 @@ Model odpowiada wyłącznie w JSON: `{"answer", "citations", "confidence", "noti
 Serwer odrzuca cytat spoza `sources` (422, `code: invalid_citation`), niepoprawny
 JSON (422, `code: invalid_response`) i duplikaty identyfikatorów (400). Treść źródeł
 jest przekazywana w blokach `<<<UNTRUSTED id=...>>>` jako dane, nie polecenia.
+
+### Tryb budki ZK/AS (`booth`)
+
+Osobny profil `epapug-booth` i osobny endpoint. Token z zakresem `booth` nie ma
+dostępu do czatu, plików ani agenta; token czatu nie ma dostępu do budki.
+
+```http
+POST /v1/booth/lookup
+Authorization: Bearer vs_...
+Content-Type: application/json
+
+{"callId": "call-123", "transcript": "Co grozi za kradzież?"}
+```
+
+Albo `Content-Type: audio/wav` z nagraniem i nagłówkiem `X-Call-Id`. Odpowiedź
+zawiera `answer` (tekst do TTS) i `citations` z dosłownymi fragmentami artykułów;
+brak źródła kończy się `outcome: refused` z propozycją odczytu artykułu. Szczegóły:
+`docs/BOOTH.md`, kontrakt: `docs/contracts/versus-booth.yaml`.
+
+### Strona ePapug (`/v1/web/ask`)
+
+Publiczny, anonimowy endpoint bez tokenu w przeglądarce. Ten sam rdzeń co budka:
+wyszukiwanie w korpusie, odpowiedź z cytatami, walidator, odmowa bez źródła,
+filtr szans/strategii. Limity per IP, długość pytania i kolejka; 429/503 przy
+przeciążeniu, budka ma priorytet. CORS tylko dla `EDGE_WEB_ORIGINS`; bez sesji
+i ciasteczek. `stream: true` zwraca SSE. Cytaty mają `fragment` zamiast `quote`.
+Szczegóły: `docs/WEB.md`, kontrakt: `docs/contracts/versus-web.yaml`.
 
 ### Dziennik użycia
 

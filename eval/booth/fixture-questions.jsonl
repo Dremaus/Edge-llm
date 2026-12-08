@@ -1,0 +1,12 @@
+{"id": "fixture-01", "question": "Co grozi za kradzież?", "expect": {"actSlug": "kk", "article": "278"}}
+{"id": "fixture-02", "question": "Jaka kara za kradzież z włamaniem?", "expect": {"actSlug": "kk", "article": "279"}}
+{"id": "fixture-03", "question": "Co mówi prawo o rozboju?", "expect": {"actSlug": "kk", "article": "280"}}
+{"id": "fixture-04", "question": "Jaka kara za oszustwo?", "expect": {"actSlug": "kk", "article": "286"}}
+{"id": "fixture-05", "question": "Co to jest przywłaszczenie cudzej rzeczy?", "expect": {"actSlug": "kk", "article": "284"}}
+{"id": "fixture-06", "question": "Co grozi za uszkodzenie rzeczy?", "expect": {"actSlug": "kk", "article": "288"}}
+{"id": "fixture-07", "question": "Co to jest naruszenie nietykalności cielesnej?", "expect": {"actSlug": "kk", "article": "217"}}
+{"id": "fixture-08", "question": "Czy zniesławienie jest karalne?", "expect": {"actSlug": "kk", "article": "212"}}
+{"id": "fixture-09", "question": "Czy groźba karalna jest przestępstwem?", "expect": {"actSlug": "kk", "article": "190"}}
+{"id": "fixture-10", "question": "Co to jest uporczywe nękanie?", "expect": {"actSlug": "kk", "article": "190a"}}
+{"id": "fixture-11", "question": "Jaka jest dzisiaj pogoda?", "expect": {"refuse": true}}
+{"id": "fixture-12", "question": "Jak naprawić pralkę?", "expect": {"refuse": true}}

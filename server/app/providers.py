@@ -16,7 +16,7 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from .config import Settings
-from .llm import LLMClient
+from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaClient, NvidiaError
 from .profiles import PROVIDERS, AppProfile, ProfileError
 
@@ -61,6 +61,9 @@ def build_provider_clients(settings: Settings) -> dict[str, LLMClient]:
             # Go wymaga stabilnego identyfikatora sesji; dla płatnych modeli jest opcjonalny.
             extra_headers={"x-opencode-session": f"ses_versus_{uuid.uuid4().hex[:12]}"},
         )
+    # Ollama jest zawsze lokalna (127.0.0.1) i nie wymaga klucza. Dzięki temu profil
+    # budki może działać nawet gdy serwer domyślnie używa dostawcy chmurowego.
+    clients["ollama"] = OllamaClient(settings.ollama_url, settings.request_timeout_s)
     return clients
 
 
@@ -68,6 +71,10 @@ def model_providers(profiles: dict[str, AppProfile]) -> dict[str, str]:
     """Mapa model → dostawca. Konflikt oznacza błąd konfiguracji, nie ciche nadpisanie."""
     mapping: dict[str, str] = {}
     for profile in profiles.values():
+        # Profile booth/web mają własny wybór dostawcy (nim/local) i nie korzystają
+        # z routera czatu; nie mogą powodować konfliktu modeli dla czatu.
+        if profile.booth or profile.web:
+            continue
         for model in profile.models:
             provider = profile.providers.get(model, profile.provider)
             previous = mapping.get(model)

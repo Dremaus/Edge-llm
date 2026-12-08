@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: Versus web API (ePapug)
+  version: 0.1.0
+  description: |
+    Anonimowe pytanie ze strony ePapug. Ten sam rdzeń co budka: wyszukiwanie
+    w korpusie, odpowiedź z cytatami, walidator, odmowa bez źródła, filtr
+    szans/strategii. Bez sesji i ciasteczek; CORS tylko dla domeny ePapug.
+servers:
+  - url: https://epapug.example
+    description: Za proxy Caddy; Versus nie zmienia DNS w tym PR.
+paths:
+  /v1/web/ask:
+    post:
+      summary: Odpowiedź na pytanie ze strony (JSON albo SSE)
+      description: |
+        Endpoint publiczny. Nie wymaga Authorization. Limity per IP, długość
+        pytania i kolejka; przy przeciążeniu 429/503. Budka ma priorytet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+      responses:
+        '200':
+          description: Odpowiedź, odmowa albo strumień SSE
+          headers:
+            Access-Control-Allow-Origin:
+              schema: {type: string}
+              description: Tylko dokładny Origin z EDGE_WEB_ORIGINS.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AnswerResponse'
+                  - $ref: '#/components/schemas/RefusalResponse'
+            text/event-stream:
+              schema:
+                type: string
+                description: |
+                  Zdarzenia `data:` typu chunk, potem done z cytatami, na końcu [DONE].
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+components:
+  schemas:
+    AskRequest:
+      type: object
+      additionalProperties: false
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+        stream:
+          type: boolean
+          default: false
+    Citation:
+      type: object
+      additionalProperties: false
+      required: [actSlug, article, stateDate, fragment]
+      properties:
+        actSlug: {type: string, examples: [kk]}
+        article: {type: string, examples: ['278']}
+        stateDate: {type: string, examples: ['2026-09-27']}
+        fragment:
+          type: string
+          description: Dosłowny fragment artykułu; walidowany po białych znakach.
+          maxLength: 500
+    Candidate:
+      type: object
+      additionalProperties: false
+      required: [actSlug, article, segmentId]
+      properties:
+        actSlug: {type: [string, 'null']}
+        article: {type: [string, 'null']}
+        segmentId: {type: string}
+    AnswerResponse:
+      type: object
+      additionalProperties: false
+      required: [outcome, stateDate, answer, citations, candidates]
+      properties:
+        outcome: {type: string, enum: [ok]}
+        stateDate: {type: string}
+        answer:
+          type: string
+          description: |
+            Zaczyna się od "Stan prawny: <data>. To informacja prawna, nie porada."
+            Każde zdanie z twierdzeniem prawnym ma marker [n].
+        citations:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items: {$ref: '#/components/schemas/Citation'}
+        candidates:
+          type: array
+          items: {$ref: '#/components/schemas/Candidate'}
+    RefusalResponse:
+      type: object
+      additionalProperties: false
+      required: [outcome, reason, message, candidates]
+      properties:
+        outcome: {type: string, enum: [refused]}
+        reason:
+          type: string
+          enum:
+            - empty_transcript
+            - out_of_scope
+            - no_source
+            - below_threshold
+            - invalid_citation
+            - invalid_answer
+            - unsafe_advice
+            - answer_unavailable
+            - invalid_ranking
+        message: {type: string}
+        candidates:
+          type: array
+          items: {$ref: '#/components/schemas/Candidate'}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error, code]
+      properties:
+        error: {type: string}
+        code:
+          type: string
+          enum:
+            - invalid_request
+            - question_too_long
+            - rate_limited
+            - busy
+            - web_unavailable
+            - injection_echo
+  responses:
+    BadRequest:
+      description: Nieprawidłowy JSON albo pytanie
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Forbidden:
+      description: Origin spoza EDGE_WEB_ORIGINS
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    TooLarge:
+      description: Pytanie przekracza limit znaków
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    RateLimited:
+      description: Limit per IP
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Unavailable:
+      description: Kolejka pełna, brak korpusu albo modelu
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}

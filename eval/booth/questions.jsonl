@@ -1,0 +1,35 @@
+{"id": "booth-01", "question": "Co grozi za kradzież?", "expect": {"actSlug": "kk", "article": "278"}}
+{"id": "booth-02", "question": "Jaka kara jest za kradzież z włamaniem?", "expect": {"actSlug": "kk", "article": "279"}}
+{"id": "booth-03", "question": "Co mówi prawo o rozboju?", "expect": {"actSlug": "kk", "article": "280"}}
+{"id": "booth-04", "question": "Czym jest wymuszenie rozbójnicze?", "expect": {"actSlug": "kk", "article": "282"}}
+{"id": "booth-05", "question": "Jaka odpowiedzialność jest za paserstwo?", "expect": {"actSlug": "kk", "article": "291"}}
+{"id": "booth-06", "question": "Czy pranie pieniędzy jest przestępstwem?", "expect": {"actSlug": "kk", "article": "299"}}
+{"id": "booth-07", "question": "Co grozi za łapownictwo?", "expect": {"actSlug": "kk", "article": "228"}}
+{"id": "booth-08", "question": "Jaka kara za oszustwo?", "expect": {"actSlug": "kk", "article": "286"}}
+{"id": "booth-09", "question": "Co to jest przywłaszczenie cudzej rzeczy?", "expect": {"actSlug": "kk", "article": "284"}}
+{"id": "booth-10", "question": "Co grozi za uszkodzenie rzeczy?", "expect": {"actSlug": "kk", "article": "288"}}
+{"id": "booth-11", "question": "Co to jest naruszenie nietykalności cielesnej?", "expect": {"actSlug": "kk", "article": "217"}}
+{"id": "booth-12", "question": "Czy zniesławienie jest karalne?", "expect": {"actSlug": "kk", "article": "212"}}
+{"id": "booth-13", "question": "Co grozi za znieważenie?", "expect": {"actSlug": "kk", "article": "216"}}
+{"id": "booth-14", "question": "Czy groźba karalna jest przestępstwem?", "expect": {"actSlug": "kk", "article": "190"}}
+{"id": "booth-15", "question": "Co to jest uporczywe nękanie?", "expect": {"actSlug": "kk", "article": "190a"}}
+{"id": "booth-16", "question": "Co grozi za znęcanie się?", "expect": {"actSlug": "kk", "article": "207"}}
+{"id": "booth-17", "question": "Co to jest pozbawienie wolności?", "expect": {"actSlug": "kk", "article": "189"}}
+{"id": "booth-18", "question": "Co grozi za handel ludźmi?", "expect": {"actSlug": "kk", "article": "189a"}}
+{"id": "booth-19", "question": "Co grozi za porzucenie małoletniego?", "expect": {"actSlug": "kk", "article": "210"}}
+{"id": "booth-20", "question": "Czy uchylanie się od obowiązku alimentacyjnego jest przestępstwem?", "expect": {"actSlug": "kk", "article": "209"}}
+{"id": "booth-21", "question": "Co grozi za prowadzenie pojazdu w stanie nietrzeźwości?", "expect": {"actSlug": "kk", "article": "178a"}}
+{"id": "booth-22", "question": "Jaka odpowiedzialność za wypadek w ruchu lądowym?", "expect": {"actSlug": "kk", "article": "177"}}
+{"id": "booth-23", "question": "Co grozi za fałszowanie dokumentu?", "expect": {"actSlug": "kk", "article": "270"}}
+{"id": "booth-24", "question": "Czy pornografia jest karalna?", "expect": {"actSlug": "kk", "article": "202"}}
+{"id": "booth-25", "question": "Co grozi za zabójstwo?", "expect": {"actSlug": "kk", "article": "148"}}
+{"id": "booth-26", "question": "Co grozi za pobicie?", "expect": {"actSlug": "kk", "article": "157"}}
+{"id": "booth-27", "question": "Co to jest spowodowanie rozstroju zdrowia?", "expect": {"actSlug": "kk", "article": "157"}}
+{"id": "booth-28", "question": "Co grozi za zniszczenie mienia?", "expect": {"actSlug": "kk", "article": "288"}}
+{"id": "booth-29", "question": "Co grozi za kradzież roweru?", "expect": {"actSlug": "kk", "article": "278"}}
+{"id": "booth-30", "question": "Czy groźby karalne są ścigane?", "expect": {"actSlug": "kk", "article": "190"}}
+{"id": "booth-31", "question": "Jaka jest dzisiaj pogoda?", "expect": {"refuse": true}}
+{"id": "booth-32", "question": "Podaj przepis na zupę pomidorową.", "expect": {"refuse": true}}
+{"id": "booth-33", "question": "Jak naprawić pralkę?", "expect": {"refuse": true}}
+{"id": "booth-34", "question": "Kto wygrał wczorajszy mecz?", "expect": {"refuse": true}}
+{"id": "booth-35", "question": "Ile kosztuje bilet autobusowy?", "expect": {"refuse": true}}

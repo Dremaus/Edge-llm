@@ -52,6 +52,69 @@ Wykonuje właściciel lub operator z dostępem; to nie jest część PR.
 3. Sprawdź `/ready` i jedno zapytanie starą aplikacją.
 4. Unieważnij nowe tokeny: `python -m app.security.tokens revoke <id>`.
 
+## Profile ePapug: budka i strona
+
+Pliki przykładowe: `deploy/acer/app-profiles.booth.example.json` (budka) oraz
+`deploy/acer/app-profiles.epapug.example.json` (budka + strona). Oba profile mają
+`provider`/`stt_provider` = `nim` (demo, domyślnie) albo `local` (mini PC) oraz
+opcjonalne `endpoint`/`stt_endpoint`. Przełączenie to tylko zmiana JSON.
+
+```json
+{
+  "epapug-booth": {
+    "name": "ePapug — budka ZK/AS",
+    "models": ["nvidia/nemotron-3.5-bolt-e4b"],
+    "provider": "nim",
+    "stt_provider": "nim",
+    "stt_model": "whisper-1",
+    "scopes": ["booth"],
+    "booth": true,
+    "booth_limit": 5,
+    "booth_min_score": 3.0,
+    "daily_calls": 2000,
+    "rate_per_min": 10,
+    "redact": true,
+    "locale": "pl"
+  },
+  "epapug-web": {
+    "name": "ePapug — strona",
+    "models": ["nvidia/nemotron-3.5-bolt-e4b"],
+    "provider": "nim",
+    "stt_provider": "nim",
+    "scopes": ["web"],
+    "web": true,
+    "booth_limit": 5,
+    "booth_min_score": 3.0,
+    "redact": true,
+    "locale": "pl"
+  }
+}
+```
+
+Wariant lokalny: `"provider": "local"`, `"endpoint": "http://127.0.0.1:11434/v1"`,
+`"stt_provider": "local"`, `"stt_endpoint": "http://127.0.0.1:8081"`. Model
+odpowiedzi ustaw w `models` (np. Bielik 4.5B Q8).
+
+Token budki lokalnie:
+
+```bash
+export EDGE_TOKENS_FILE="$HOME/.versus/dev-tokens.json"
+python -m app.security.tokens add-service epapug-booth "ePapug budka" --scopes booth --out "$HOME/.versus/epapug-booth.token"
+```
+
+Strona nie potrzebuje tokenu w przeglądarce. Konfiguracja serwera (tylko nazwy
+zmiennych; wartości w `/etc/versus.env`, 0600): `EDGE_BOOTH_CORPUS_DIR` (read-only
+`public/corpus`), `EDGE_BOOTH_HMAC_SECRET`, `EDGE_BOOTH_HMAC_WINDOW_S`,
+`EDGE_BOOTH_MAX_TRANSCRIPT_CHARS`, `EDGE_BOOTH_ANSWER_MODE`, `EDGE_BOOTH_RERANK`,
+`EDGE_NVIDIA_BASE_URL`, `NVIDIA_API_KEY`, `EDGE_OLLAMA_URL`, `EDGE_WHISPER_URL`,
+`EDGE_WEB_ORIGINS`, `EDGE_WEB_RATE_PER_MIN`, `EDGE_WEB_BURST`,
+`EDGE_WEB_MAX_QUESTION_CHARS`, `EDGE_WEB_MAX_CONCURRENT`, `EDGE_WEB_QUEUE_SIZE`,
+`EDGE_WEB_QUEUE_TIMEOUT_S`. Szczegóły: `docs/BOOTH.md`, `docs/WEB.md`.
+
+**NIM:** demo tylko na danych fikcyjnych. Trial nie pozwala na produkcję i pozwala
+NVIDIA używać treści; produkcja wymaga płatnego planu i umowy powierzenia. Dla
+budki to także dane z art. 10 RODO — decyzja właściciela, nie stan wdrożenia.
+
 ## Czego nie robić
 
 - Nie wpisywać tokenów do repo, PR, czatu ani logów.
