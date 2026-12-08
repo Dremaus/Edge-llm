@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -87,6 +88,33 @@ def test_revoked_token_rejected():
     device = store.list()[0]
     store.revoke(device.id)
     assert chat(client, headers).status_code == 401
+
+
+def test_revoked_token_rejected_everywhere_and_not_logged(caplog):
+    client, _, headers, store = make_client()
+    token = headers["Authorization"].split(" ", 1)[1]
+    store.revoke(store.list()[0].id)
+    with caplog.at_level(logging.WARNING):
+        assert client.get("/v1/models", headers=headers).status_code == 401
+        assert client.get("/v1/settings", headers=headers).status_code == 401
+        assert client.get("/v1/conversations", headers=headers).status_code == 401
+        assert client.get("/v1/github/status", headers=headers).status_code == 401
+        revoked_chat = chat(client, headers)
+        assert revoked_chat.status_code == 401
+    assert token not in revoked_chat.text
+    assert token not in caplog.text
+
+
+def test_presented_bad_token_is_not_logged(caplog):
+    client, *_ = make_client()
+    bad = "vs_" + "A" * 40
+    with caplog.at_level(logging.WARNING):
+        response = client.get(
+            "/v1/models", headers={"Authorization": f"Bearer {bad}"}
+        )
+    assert response.status_code == 401
+    assert bad not in response.text
+    assert bad not in caplog.text
 
 
 def test_rate_limit_per_device():

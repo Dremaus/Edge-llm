@@ -115,6 +115,7 @@ def make(
     answerer: Answerer | None = None,
     transcriber: Any = None,
     hmac_secret: str = "",
+    hmac_window_s: int = 300,
     daily_calls: int = 50,
     reranker: Any = None,
     chat_token: bool = False,
@@ -168,6 +169,7 @@ def make(
         router_model="bielik",
         booth_corpus_dir=str(tmp_path / "missing-corpus") if corpus_missing else "",
         booth_hmac_secret=hmac_secret,
+        booth_hmac_window_s=hmac_window_s,
     )
     app = create_app(
         settings,
@@ -405,6 +407,56 @@ def test_stale_hmac_is_rejected(tmp_path):
         "/v1/booth/lookup", headers={**headers, **stale}, content=payload
     )
     assert response.status_code == 401
+
+
+def test_hmac_wrong_signature_and_malformed_timestamp_do_not_leak_secret(
+    tmp_path, caplog
+):
+    secret = "top-secret-hmac-value"
+    client, _, headers, _ = make(tmp_path, hmac_secret=secret)
+    payload = body("kradzież", "call-bad-hmac")
+
+    wrong = signed_headers(secret, payload)
+    wrong["X-Versus-Signature"] = "0" * 64
+    response = client.post(
+        "/v1/booth/lookup", headers={**headers, **wrong}, content=payload
+    )
+    assert response.status_code == 401
+    assert "Nieprawid" in response.json()["detail"]
+    assert secret not in response.text
+
+    malformed = signed_headers(secret, payload)
+    malformed["X-Versus-Timestamp"] = "nie-liczba"
+    response = client.post(
+        "/v1/booth/lookup", headers={**headers, **malformed}, content=payload
+    )
+    assert response.status_code == 401
+    assert "znacznik" in response.json()["detail"]
+    assert secret not in response.text
+    assert secret not in caplog.text
+
+
+def test_hmac_window_boundary_is_inclusive(tmp_path, monkeypatch):
+    import app.main as main_module
+
+    secret = "boundary-hmac-secret"
+    client, _, headers, _ = make(tmp_path, hmac_secret=secret, hmac_window_s=300)
+    fixed_now = 2_000_000
+    monkeypatch.setattr(main_module.time, "time", lambda: float(fixed_now))
+    payload = body("kradzież", "call-boundary")
+
+    exact = signed_headers(secret, payload, timestamp=fixed_now - 300)
+    accepted = client.post(
+        "/v1/booth/lookup", headers={**headers, **exact}, content=payload
+    )
+    assert accepted.status_code == 200
+
+    too_old = signed_headers(secret, payload, timestamp=fixed_now - 301)
+    rejected = client.post(
+        "/v1/booth/lookup", headers={**headers, **too_old}, content=payload
+    )
+    assert rejected.status_code == 401
+    assert "wygas" in rejected.json()["detail"]
 
 
 def test_daily_call_limit_returns_429(tmp_path):

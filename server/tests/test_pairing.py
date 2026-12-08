@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import stat
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -112,3 +113,49 @@ def test_malformed_codes_rejected(bad):
     mgr.new_code()
     with pytest.raises(PairingError):
         mgr.redeem(bad, "a")
+
+
+def test_cli_rejects_bad_arguments(tmp_path, monkeypatch):
+    from app.security.pairing import _cli
+
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(tmp_path / "tokens.json"))
+    monkeypatch.setenv("EDGE_PAIRING_FILE", str(tmp_path / "pairing.json"))
+    assert _cli([]) == 2
+    assert _cli(["new", "abc"]) == 2
+    assert _cli(["new", "51"]) == 2
+
+
+def test_code_expires_at_exact_boundary():
+    mgr, _, clock = make()
+    code, _ = mgr.new_code()
+    clock.t += CODE_TTL_S
+    with pytest.raises(PairingError):
+        mgr.redeem(code, "a")
+
+
+def test_redeem_uses_scopes_of_matching_code_not_last():
+    mgr, tokens, _ = make()
+    owner_code, _ = mgr.new_code(scopes=["repos"])
+    mgr.new_code()  # kod bez zakresów, dodany później
+    _, token = mgr.redeem(owner_code, "Telefon właściciela")
+    record = tokens.verify(token)
+    assert record is not None
+    assert record.scopes == ["repos"]
+
+
+def test_parallel_redeem_of_one_code_succeeds_once():
+    mgr, tokens, _ = make()
+    code, _ = mgr.new_code()
+
+    def attempt(index: int):
+        try:
+            return mgr.redeem(code, f"Telefon {index}")
+        except PairingError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(attempt, range(8)))
+
+    winners = [result for result in results if result is not None]
+    assert len(winners) == 1
+    assert tokens.verify(winners[0][1]) is not None

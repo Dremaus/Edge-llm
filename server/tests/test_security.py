@@ -163,6 +163,73 @@ def test_cli_rejects_out_without_path(tmp_path, monkeypatch):
     assert TokenStore(tokens_path).list() == []
 
 
+def test_device_scope_validation_and_missing_ids():
+    store = TokenStore()
+    with pytest.raises(ValueError):
+        store.create("Telefon", scopes=["admin"])
+    record, secret = store.create("Telefon", scopes=[" repos ", ""])
+    assert record.scopes == ["repos"]
+
+    assert store.grant("nieistnieje", "repos") is False
+    assert store.revoke_scope("nieistnieje", "repos") is False
+    assert store.revoke("nieistnieje") is False
+
+    service, _ = store.create_service("app", "Aplikacja", ["chat"])
+    assert store.grant(service.id, "repos") is False
+
+    assert store.revoke_scope(record.id, "repos") is True
+    assert TokenStore().verify(secret) is None  # inny, pusty store
+    assert store.verify(secret) is not None
+    assert record.scopes == []
+
+
+def test_revoke_is_idempotent_and_hides_token():
+    store = TokenStore()
+    record, secret = store.create("Telefon")
+    assert store.revoke(record.id) is True
+    assert store.revoke(record.id) is True
+    assert store.verify(secret) is None
+    assert store.revoke_scope(record.id, "repos") is True
+
+
+def test_save_failure_cleans_temp_and_keeps_old_file(tmp_path, monkeypatch):
+    import app.security.tokens as token_module
+
+    path = tmp_path / "tokens.json"
+    store = TokenStore(path)
+    store.create("Pierwszy")
+    before = path.read_text(encoding="utf-8")
+
+    def fail_replace(_src, _dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(token_module.os, "replace", fail_replace)
+    with pytest.raises(OSError):
+        store.create("Drugi")
+    assert path.read_text(encoding="utf-8") == before
+    assert list(tmp_path.glob(".tokens-*")) == []
+
+
+def test_cli_rejects_bad_token_arguments_without_writing_secret(
+    tmp_path, monkeypatch, capsys
+):
+    from app.security.tokens import _cli
+
+    path = tmp_path / "tokens.json"
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(path))
+    record, _ = TokenStore(path).create("Telefon")
+
+    assert _cli(["add"]) == 2
+    assert _cli(["add-service", "app", "x", "--scopes"]) == 2
+    assert _cli(["add-service", "app"]) == 2
+    assert _cli(["add-service", "Bad Key", "x"]) == 2
+    assert _cli(["grant", record.id, "admin"]) == 2
+    assert _cli(["revoke", "nieistnieje"]) == 1
+    assert _cli(["revoke-scope", "nieistnieje", "repos"]) == 1
+    assert _cli(["nieznane"]) == 2
+    assert "vs_" not in capsys.readouterr().out
+
+
 def test_tokens_are_unique_and_long():
     store = TokenStore()
     secrets_ = {store.create(str(i))[1] for i in range(50)}
