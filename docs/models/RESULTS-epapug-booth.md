@@ -3,7 +3,9 @@
 Pomiar: `eval/booth_eval.py`, tryb **ekstrakcyjny** (bez modelu), prawdziwy korpus
 ePapug `public/corpus` tylko do odczytu, 30 pytań + 5 odmów. Surowy plik:
 `results/booth-eval-local-2026-12-08.json`. To **nie** pomiar na Acerze i **nie**
-pomiar Bielika — brak modelu lokalnego w tej sesji.
+pomiar Bielika — brak modelu lokalnego w tej sesji. Acer ma 7 GB RAM i nie ma
+Ollamy ani whispera, więc lokalny model tam nie działa; docelowy mini PC: 16 GB
+minimum, 32 GB zalecane, iGPU Vulkan/ROCm (szczegóły w `docs/BOOTH.md`).
 
 | Miara | Wynik |
 | --- | ---: |

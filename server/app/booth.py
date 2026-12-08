@@ -642,6 +642,10 @@ class LLMAnswerer:
         self._llm = llm
         self._default_model = default_model
 
+    @property
+    def llm(self) -> Any:
+        return self._llm
+
     async def answer(
         self, query: str, context: list[dict[str, Any]], model: str
     ) -> dict[str, Any]:

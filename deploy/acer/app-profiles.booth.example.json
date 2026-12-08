@@ -3,7 +3,9 @@
     "epapug-booth": {
       "name": "ePapug — budka ZK/AS",
       "models": ["hf.co/speakleash/Bielik-4.5B-v3.0-Instruct-GGUF:Q8_0"],
-      "provider": "ollama",
+      "provider": "local",
+      "stt_provider": "local",
+      "stt_endpoint": "http://127.0.0.1:8081",
       "max_tokens": 700,
       "temperature": 0.1,
       "rate_per_min": 10,

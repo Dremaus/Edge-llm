@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Any
 
 PROFILE_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
-SCOPES = frozenset({"chat", "extract", "stt", "booth"})
+SCOPES = frozenset({"chat", "extract", "stt", "booth", "web"})
 # "ollama" = model lokalny na urzadzeniu; profile budki nie moga wskazac chmury.
 PROVIDERS = ("nvidia", "groq", "google", "opencode", "ollama")
 
@@ -74,9 +74,17 @@ class AppProfile:
     # Czy profil może zwrócić VIN/token, o który użytkownik wprost poprosił.
     # Domyślnie False = blokada. Kanarki INJECTED-* są blokowane zawsze.
     allow_identifiers: bool = False
-    # Tryb budki ZK/AS: tylko wyszukiwanie kandydatow w korpusie, bez generowania tekstu.
-    # Profil budki musi uzywac lokalnej Ollamy (provider="ollama") i zakresu "booth".
+    # Tryb budki ZK/AS: odpowiedz z korpusu, STT + model wg konfiguracji profilu.
     booth: bool = False
+    # Tryb strony ePapug: anonimowy endpoint publiczny, ten sam rdzen odpowiedzi.
+    web: bool = False
+    # Dla booth/web: "nim" (chmura NVIDIA, domyslnie) albo "local" (Ollama/whisper).
+    # endpoint/stt_endpoint sa opcjonalne; brak = adres z EDGE_NVIDIA_BASE_URL /
+    # EDGE_OLLAMA_URL / EDGE_WHISPER_URL. Przelaczenie to tylko zmiana JSON.
+    endpoint: str = ""
+    stt_provider: str = ""
+    stt_endpoint: str = ""
+    stt_model: str = ""
     booth_limit: int = 5
     booth_min_score: float = 3.0
     # Dzienny limit wywolan (0 = bez limitu); uzupelnia limit zapytan/min.
@@ -148,6 +156,11 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         "structured",
         "allow_identifiers",
         "booth",
+        "web",
+        "endpoint",
+        "stt_provider",
+        "stt_endpoint",
+        "stt_model",
         "booth_limit",
         "booth_min_score",
         "daily_calls",
@@ -179,10 +192,14 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
     if locale not in ("pl", "en"):
         raise ProfileError(f"Profil {key}: locale musi być 'pl' albo 'en'")
 
-    provider = raw.get("provider", "nvidia")
-    if provider not in PROVIDERS:
+    answer_profile = bool(raw.get("booth") or raw.get("web"))
+    provider = raw.get("provider", "nim" if answer_profile else "nvidia")
+    if not isinstance(provider, str) or (
+        provider not in PROVIDERS and provider not in ("nim", "local")
+    ):
         raise ProfileError(
-            f"Profil {key}: provider musi być jednym z {', '.join(PROVIDERS)}"
+            f"Profil {key}: provider musi być jednym z {', '.join(PROVIDERS)} "
+            f"albo nim/local dla booth/web"
         )
 
     overrides_raw = raw.get("providers", {})
@@ -203,11 +220,40 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         overrides[model_id] = provider_id
 
     booth = _bool(raw.get("booth"), "booth", False)
+    web = _bool(raw.get("web"), "web", False)
     scopes = tuple(sorted(set(scopes_raw)))
-    if booth:
-        if provider != "ollama" or overrides:
+    stt_provider = _text(
+        raw.get("stt_provider"), "stt_provider", required=False, limit=16
+    )
+    endpoint = _text(raw.get("endpoint"), "endpoint", required=False, limit=300)
+    stt_endpoint = _text(
+        raw.get("stt_endpoint"), "stt_endpoint", required=False, limit=300
+    )
+    stt_model = _text(raw.get("stt_model"), "stt_model", required=False, limit=120)
+    if booth and web:
+        raise ProfileError(f"Profil {key}: booth i web sa wzajemnie wykluczone")
+    if not (booth or web):
+        if provider in ("nim", "local"):
+            raise ProfileError(f"Profil {key}: provider nim/local tylko dla booth/web")
+        if stt_provider or endpoint or stt_endpoint or stt_model:
             raise ProfileError(
-                f"Profil {key}: tryb budki wymaga provider='ollama' bez nadpisan dostawcow"
+                f"Profil {key}: endpoint/stt_provider/stt_endpoint tylko dla booth/web"
+            )
+    if web:
+        if provider not in ("nim", "local") or overrides:
+            raise ProfileError(
+                f"Profil {key}: tryb web wymaga provider=nim/local bez nadpisan dostawcow"
+            )
+        if set(scopes) != {"web"}:
+            raise ProfileError(f"Profil {key}: tryb web wymaga scopes=['web']")
+        if _bool(raw.get("structured"), "structured", False):
+            raise ProfileError(f"Profil {key}: tryb web nie uzywa structured")
+    elif "web" in scopes:
+        raise ProfileError(f"Profil {key}: zakres web wymaga web=true")
+    if booth:
+        if provider not in ("nim", "local") or overrides:
+            raise ProfileError(
+                f"Profil {key}: tryb budki wymaga provider=nim/local bez nadpisan dostawcow"
             )
         if set(scopes) != {"booth"}:
             raise ProfileError(f"Profil {key}: tryb budki wymaga scopes=['booth']")
@@ -215,11 +261,20 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
             raise ProfileError(f"Profil {key}: tryb budki nie uzywa structured")
     elif "booth" in scopes:
         raise ProfileError(f"Profil {key}: zakres booth wymaga booth=true")
+    if booth or web:
+        stt_provider = stt_provider or provider
+        if stt_provider not in ("nim", "local"):
+            raise ProfileError(
+                f"Profil {key}: stt_provider musi być nim albo local"
+            )
+        for field_name, value in (("endpoint", endpoint), ("stt_endpoint", stt_endpoint)):
+            if value and not value.startswith(("http://", "https://")):
+                raise ProfileError(f"Profil {key}: {field_name} musi być adresem http(s)")
 
     return AppProfile(
         key=key,
         name=_text(raw.get("name"), "name", limit=80),
-        system=_text(raw.get("system"), "system", required=not booth),
+        system=_text(raw.get("system"), "system", required=not booth and not web),
         models=tuple(clean_models),
         provider=provider,
         providers=overrides,
@@ -235,6 +290,11 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         structured=_bool(raw.get("structured"), "structured", False),
         allow_identifiers=_bool(raw.get("allow_identifiers"), "allow_identifiers", False),
         booth=booth,
+        web=web,
+        endpoint=endpoint,
+        stt_provider=stt_provider,
+        stt_endpoint=stt_endpoint,
+        stt_model=stt_model,
         booth_limit=_int(raw.get("booth_limit"), "booth_limit", 5, 1, 20),
         booth_min_score=_float(raw.get("booth_min_score"), "booth_min_score", 3.0, 0.0, 1000.0),
         daily_calls=_int(raw.get("daily_calls"), "daily_calls", 0, 0, 1_000_000),

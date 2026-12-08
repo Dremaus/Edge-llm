@@ -38,7 +38,7 @@ from pathlib import Path
 
 TOKEN_PREFIX = "vs_"
 DEFAULT_PATH = "/var/lib/versus/tokens.json"
-SERVICE_SCOPES = frozenset({"chat", "extract", "stt", "booth"})
+SERVICE_SCOPES = frozenset({"chat", "extract", "stt", "booth", "web"})
 APP_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
 
 

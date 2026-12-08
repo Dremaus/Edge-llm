@@ -27,6 +27,7 @@ from app.profiles import ProfileStore
 from app.security.pairing import PairingManager
 from app.security.tokens import TokenStore
 from app.storage import Storage
+from app.stt import SttError
 
 FIXTURE = Path(__file__).parent / "fixtures" / "booth-corpus"
 STATE_DATE = "2026-09-27"
@@ -123,7 +124,7 @@ def make(
     profile = {
         "name": "ePapug budka",
         "models": ["bielik"],
-        "provider": "ollama",
+        "provider": "local",
         "scopes": ["booth"],
         "booth": True,
         "booth_limit": 3,
@@ -433,8 +434,52 @@ def test_logs_have_metadata_but_not_transcript(tmp_path, caplog):
     client, _, headers, _ = make(tmp_path)
     caplog.set_level("INFO")
     ask(client, headers, "kradzież TAJNYTRANSKRYPT", "call-log")
-    assert "call-log" in caplog.text
+    expected = hashlib.sha256(b"call-log").hexdigest()[:12]
+    assert f"call={expected}" in caplog.text
+    assert "call-log" not in caplog.text
     assert "TAJNYTRANSKRYPT" not in caplog.text
+
+
+def test_call_id_with_crlf_is_rejected_and_not_logged(tmp_path, caplog):
+    client, _, headers, _ = make(tmp_path)
+    caplog.set_level("INFO")
+    payload = json.dumps(
+        {"callId": "call\r\nINJECTED", "transcript": "kradzież"}
+    ).encode("utf-8")
+    response = client.post(
+        "/v1/booth/lookup",
+        headers={**headers, "Content-Type": "application/json"},
+        content=payload,
+    )
+    assert response.status_code == 400
+    assert "INJECTED" not in caplog.text
+
+
+def test_booth_error_response_has_static_message(tmp_path):
+    class BrokenTranscriber:
+        async def transcribe(self, audio: bytes, filename: str, language: str) -> str:
+            raise SttError("SEKRET-W-WYJATKU")
+
+    client, _, headers, _ = make(tmp_path, transcriber=BrokenTranscriber())
+    response = client.post(
+        "/v1/booth/lookup",
+        headers={**headers, "Content-Type": "audio/wav", "X-Call-Id": "call-err"},
+        content=b"RIFF....WAVE",
+    )
+    assert response.status_code == 502
+    data = response.json()
+    assert data["code"] == "stt_failed"
+    assert data["error"] == "Nie udało się rozpoznać mowy"
+    assert "SEKRET" not in response.text
+
+
+def test_transcript_too_long_has_static_message(tmp_path):
+    client, _, headers, _ = make(tmp_path)
+    response = ask(client, headers, "kradzież " * 300)
+    assert response.status_code == 413
+    data = response.json()
+    assert data["code"] == "transcript_too_long"
+    assert data["error"] == "Transkrypt jest za długi"
 
 
 def test_corpus_search_supports_procedure_candidates():

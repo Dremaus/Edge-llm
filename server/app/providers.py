@@ -71,6 +71,10 @@ def model_providers(profiles: dict[str, AppProfile]) -> dict[str, str]:
     """Mapa model → dostawca. Konflikt oznacza błąd konfiguracji, nie ciche nadpisanie."""
     mapping: dict[str, str] = {}
     for profile in profiles.values():
+        # Profile booth/web mają własny wybór dostawcy (nim/local) i nie korzystają
+        # z routera czatu; nie mogą powodować konfliktu modeli dla czatu.
+        if profile.booth or profile.web:
+            continue
         for model in profile.models:
             provider = profile.providers.get(model, profile.provider)
             previous = mapping.get(model)

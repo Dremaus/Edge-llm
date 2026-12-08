@@ -21,11 +21,20 @@ jobs:
           python-version: "3.12"
       - run: pip install --require-hashes -r requirements.lock
       - run: pip install --no-deps -e . && pip install "pytest>=8" "pytest-asyncio>=0.23"
-      - name: Testy trybu budki
-        run: pytest -q tests/test_booth.py
-      - name: Ewaluacja na fiksturze (hermetyczna)
+      - name: Testy trybu budki i strony
+        run: pytest -q tests/test_booth.py tests/test_web.py tests/test_answer_service.py
+      - name: Ewaluacja budki na fiksturze (hermetyczna)
         run: |
           python ../eval/booth_eval.py \
+            --corpus-dir tests/fixtures/booth-corpus \
+            --questions ../eval/booth/fixture-questions.jsonl \
+            --min-score 0.0 \
+            --min-top1 0.8 \
+            --min-top3 1.0 \
+            --min-refusal 1.0
+      - name: Ewaluacja strony na fiksturze (hermetyczna)
+        run: |
+          python ../eval/web_eval.py \
             --corpus-dir tests/fixtures/booth-corpus \
             --questions ../eval/booth/fixture-questions.jsonl \
             --min-score 0.0 \

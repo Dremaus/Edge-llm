@@ -68,6 +68,23 @@ class Settings:
     booth_answer_mode: str = field(
         default_factory=lambda: _env("EDGE_BOOTH_ANSWER_MODE", "llm").strip().lower()
     )
+    # Publiczna strona ePapug: anonimowy endpoint, bez tokenu w przeglądarce.
+    # Lista dozwolonych Origin (dokładne dopasowanie), po przecinku.
+    web_origins: str = field(default_factory=lambda: _env("EDGE_WEB_ORIGINS", ""))
+    web_rate_per_min: float = field(
+        default_factory=lambda: float(_env("EDGE_WEB_RATE_PER_MIN", "6"))
+    )
+    web_burst: int = field(default_factory=lambda: int(_env("EDGE_WEB_BURST", "3")))
+    web_max_question_chars: int = field(
+        default_factory=lambda: int(_env("EDGE_WEB_MAX_QUESTION_CHARS", "500"))
+    )
+    web_max_concurrent: int = field(
+        default_factory=lambda: int(_env("EDGE_WEB_MAX_CONCURRENT", "2"))
+    )
+    web_queue_size: int = field(default_factory=lambda: int(_env("EDGE_WEB_QUEUE_SIZE", "8")))
+    web_queue_timeout_s: float = field(
+        default_factory=lambda: float(_env("EDGE_WEB_QUEUE_TIMEOUT_S", "5"))
+    )
     # Adres API Ollamy zgodnego z OpenAI — tylko localhost.
     ollama_url: str = field(default_factory=lambda: _env("EDGE_OLLAMA_URL", "http://127.0.0.1:11434/v1"))
     # Tryb pracy: "nvidia" (hosted NIM, OpenAI-compatible) albo "ollama" (lokalnie).

@@ -21,7 +21,8 @@ Zasady:
 | SignalSend | brief firmy, tekst oferty | demo tak; produkcja nie | **produkcja zablokowana do płatnego/enterprise lub instancji lokalnej** |
 | SerwisPro | karta pracy, kwoty, dane klienta | nie dla danych klienta | **produkcja zablokowana; preferowana instancja lokalna** |
 | ePapug | teksty redakcyjne autora | demo tak; produkcja nie | **produkcja zablokowana do płatnego/enterprise lub instancji lokalnej** |
-| ePapug — budka ZK/AS | mowa, sprawy karne (dane szczególne, art. 10 RODO) | **nie** | **tylko lokalne modele: whisper + Ollama; brak chmury** |
+| ePapug — budka ZK/AS | mowa, sprawy karne (dane szczególne, art. 10 RODO) | demo NIM tak (dane fikcyjne); produkcja nie | **demo NIM; produkcja: płatny NIM z umową powierzenia albo mini PC lokalnie** |
+| ePapug — strona | pytania użytkowników, sprawy karne (art. 10 RODO) | demo NIM tak (dane fikcyjne); produkcja nie | **demo NIM; produkcja: płatny NIM z umową powierzenia albo mini PC lokalnie** |
 | eSkarbonka | publiczne przepisy + własne liczby | demo na fikcyjnych tak; produkcja nie | **produkcja zablokowana do płatnego/enterprise lub instancji lokalnej** |
 | Fleet Tech | telemetria pojazdu | tylko demo, tylko odczyt | **produkcja zablokowana; bez sterowania, bez danych klientów** |
 | Osiedle Admin | dane mieszkańców | nie | **brak profilu; tylko instancja lokalna po decyzji właściciela** |
@@ -134,22 +135,54 @@ To **szkic analityczny**, nie kandydatura: dane mieszkańców wymagają instancj
 
 ## 7.1. ePapug — budka ZK/AS (`epapug-booth`)
 
-Funkcja: odpowiedź głosowa w budce ZK/AS na pytanie o przepis. Granica: tylko lokalne
-modele, tylko korpus ePapug, każdy cytat walidowany; brak źródła = odmowa.
+Funkcja: odpowiedź głosowa w budce ZK/AS na pytanie o przepis. Granica: tylko
+korpus ePapug, każdy cytat walidowany; brak źródła = odmowa. Dostawca modelu i STT
+jest w profilu: `nim` (domyślnie) albo `local`; przełączenie to zmiana JSON.
 
-| Rola | Model | Pomiar | Uzasadnienie |
+| Rola | Wariant NIM (demo) | Wariant lokalny (docelowy) | Pomiar |
 | --- | --- | --- | --- |
-| STT | `whisper.cpp large-v3-turbo q5_0` | brak pomiaru na Acerze; szacunek 2–5 s dla 10 s mowy | lokalny, 4 wątki, `127.0.0.1` |
-| odpowiedź | `Bielik-4.5B-v3.0-Instruct Q8_0` (Ollama) | brak pomiaru na Acerze; szacunek 10–25 s | polski, lokalny; brak chmury |
-| fallback | `extractive` (bez modelu) | 23/30 top-1, 29/30 top-3, cytaty 30/30, odmowy 5/5, p95 2,8 ms | deterministyczny, do testów i awarii |
+| STT | endpoint STT NIM (`stt_provider: nim`) | whisper.cpp large-v3-turbo q5_0, 4 wątki | brak pomiaru; szacunek 2–5 s / 10 s mowy |
+| odpowiedź | NVIDIA NIM (np. Nemotron) | Bielik 4.5B Q8 / Qwen3.5 4B (Ollama) | brak pomiaru modelu; szacunek 10–25 s |
+| fallback | — | `extractive` (bez modelu) | 23/30 top-1, 29/30 top-3, cytaty 30/30, odmowy 5/5, p95 2,8 ms |
 
-Profil redakcyjny ePapug (sekcja 4) zostaje osobny. Budka ma `provider: ollama`,
-zakres `booth` i nie widzi czatu. Szczegóły, kontrakt i logi: `docs/BOOTH.md`,
+Profil redakcyjny ePapug (sekcja 4) zostaje osobny. Budka ma `provider: nim|local`,
+zakres `booth` i nie widzi czatu. Szczegóły: `docs/BOOTH.md`,
 `docs/contracts/versus-booth.yaml`.
 
-**Czego nie zmierzono:** odpowiedzi Bielika na 30 pytaniach (brak Ollamy w tej sesji),
-whispera na Acerze, TTS (Versus zwraca tekst; synteza po stronie ePapug). To nie
-upoważnia do przełączenia na chmurę — art. 10 RODO i decyzja właściciela.
+**Ryzyko NIM (decyzja właściciela):** NVIDIA jest podmiotem przetwarzającym dane;
+budka dotyczy spraw karnych (art. 10 RODO). Trial NIM nie pozwala na produkcję
+i pozwala NVIDIA używać treści, więc produkcja wymaga płatnego planu z umową
+powierzenia; do tego czasu tylko demo na danych fikcyjnych.
+
+**Acer:** 7 GB RAM (ok. 5 GB zajęte), 4 rdzenie, Radeon HD 5650 bez CUDA, brak
+Ollamy i whispera — nie zakładamy lokalnego modelu i nie mierzymy tam p95.
+Mini PC docelowy: 16 GB minimum / **32 GB zalecane**, iGPU Vulkan/ROCm, Bielik
+lub Qwen 4B, whisper large-v3-turbo; oczekiwany p95 15–30 s na odpowiedź
+(60–90 s mowy), STT 2–5 s. To wymagania do potwierdzenia pomiarem.
+
+## 7.2. ePapug — strona internetowa (`epapug-web`)
+
+Ten sam rdzeń co budka, ale endpoint publiczny i anonimowy: bez tokenu w
+przeglądarce, bez sesji i ciasteczek. Limity per IP, długość pytania, kolejka;
+429 przy limicie, 503 przy przeciążeniu. CORS tylko dla dokładnej domeny ePapug.
+Budka ma pierwszeństwo przed web. Odpowiedź JSON albo SSE; cytaty mają
+`{actSlug, article, stateDate, fragment}`.
+
+| Miara | Wynik lokalny |
+| --- | ---: |
+| Trafność top-1 / top-3 (te same 30 pytań) | 23/30 (76,7%) / 29/30 (96,7%) |
+| Zgodność cytatów | 30/30 |
+| Odmowy bez źródła | 5/5 |
+| p95 endpointu (ekstrakcyjnie) | ok. 18 ms |
+| Przepustowość sekwencyjna (bez modelu) | ok. 98 req/s |
+
+Z modelem językowym wąskim gardłem jest generacja: ok. 10–25 s na odpowiedź,
+czyli ok. 0,04–0,1 req/s na jeden model; dlatego kolejka i priorytet budki.
+Dostawca NIM/local jak w budce; ryzyko NIM identyczne. Szczegóły: `docs/WEB.md`,
+`docs/contracts/versus-web.yaml`.
+
+**Czego nie zmierzono:** Bielika/NIM na 30 pytaniach, whispera na Acerze, TTS,
+nagrań prawdziwych osób. To pomiar lokalny/szacunek, nie deklaracja produkcyjna.
 
 ## 8. Czego brakuje, by zatwierdzić
 

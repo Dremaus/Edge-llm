@@ -269,7 +269,7 @@ def booth_profile(**overrides):
     base = {
         "name": "Budka",
         "models": ["bielik"],
-        "provider": "ollama",
+        "provider": "local",
         "scopes": ["booth"],
         "booth": True,
     }
@@ -300,3 +300,14 @@ def test_booth_profile_requires_booth_scope_only(tmp_path):
         encoding="utf-8",
     )
     assert load_profiles(path)["epapug-booth"].booth is True
+
+def test_answer_profiles_do_not_create_chat_provider_conflict():
+    booth = AppProfile(
+        key="epapug-booth", name="b", system="", models=("shared-model",),
+        provider="local", scopes=("booth",), booth=True, stt_provider="local",
+    )
+    web = AppProfile(
+        key="epapug-web", name="w", system="", models=("shared-model",),
+        provider="nim", scopes=("web",), web=True, stt_provider="nim",
+    )
+    assert model_providers({"epapug-booth": booth, "epapug-web": web}) == {}

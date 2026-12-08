@@ -20,6 +20,7 @@ import json
 import logging
 import re
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -31,14 +32,8 @@ from .agent import sandbox
 from .agent.builtin import SPECS, build_registry
 from .agent.policy import PolicyConfig, ToolPolicy
 from .agent.runner import AgentRunner
-from .booth import (
-    BoothCorpus,
-    BoothError,
-    BoothService,
-    ExtractiveAnswerer,
-    LLMAnswerer,
-    LLMReranker,
-)
+from .answer_service import build_answer_service
+from .booth import BoothCorpus, BoothError, BoothService
 from .citations import CitationError, build_system_prompt, normalize_sources, parse_structured
 from .files import FileError, FileStore, clean_name
 from .config import SYSTEM_PROMPTS, Settings, get_settings
@@ -66,13 +61,35 @@ from .security.validation import ValidationError, clean_messages, clean_params
 from .sse import tee_stream_usage
 from .status import collect
 from .storage import SettingsError, Storage
+from .web import WebBusy, WebGate
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("edge.api")
 
 AUTO_MODEL = "auto"
+WEB_PROFILE = "epapug-web"
 BOOTH_CALL_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 BOOTH_JSON_FIELDS = frozenset({"callId", "transcript", "audioBase64", "audioFormat", "language"})
+WEB_JSON_FIELDS = frozenset({"question", "stream"})
+# Publiczne komunikaty błędów. Nie zawierają treści wyjątku ani danych wejściowych.
+BOOTH_ERROR_MESSAGES = {
+    "invalid_request": "Nieprawidłowe zapytanie",
+    "stt_unavailable": "Rozpoznawanie mowy jest wyłączone",
+    "stt_failed": "Nie udało się rozpoznać mowy",
+    "transcript_too_long": "Transkrypt jest za długi",
+    "injection_echo": "Odpowiedź powtórzyła znacznik injection",
+    "corpus_unavailable": "Korpus jest niedostępny",
+    "invalid_ranking": "Nieprawidłowy ranking kandydatów",
+    "question_too_long": "Pytanie jest za długie",
+    "rate_limited": "Zbyt wiele zapytań. Spróbuj później.",
+    "busy": "Serwer jest zajęty. Spróbuj ponownie za chwilę.",
+    "web_unavailable": "Tryb web nie jest skonfigurowany",
+}
+BOOTH_ERROR_DEFAULT = "Nie udało się przetworzyć zapytania"
+
+
+def booth_error_text(code: str) -> str:
+    return BOOTH_ERROR_MESSAGES.get(code, BOOTH_ERROR_DEFAULT)
 BOOTH_AUDIO_FORMATS = {
     "wav": "wav",
     "wave": "wav",
@@ -114,6 +131,7 @@ def create_app(
     github: GitHubClient | None = None,
     profiles: ProfileStore | None = None,
     booth_service: BoothService | None = None,
+    web_service: BoothService | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
@@ -154,40 +172,40 @@ def create_app(
     router = ModelRouter(settings, llm)
     file_store = FileStore(settings.files_dir)
     stt = stt or (WhisperClient(settings.whisper_url) if settings.stt_enabled else None)
-    # Tryb budki ZK/AS: osobny profil i osobny endpoint. Korpus ePapug jest read-only,
-    # a STT korzysta z lokalnego whisper.cpp (nawet gdy ogólne STT jest wyłączone).
-    if booth_service is None and settings.booth_corpus_dir:
+    # Tryb budki i strony ePapug: wspólny rdzeń, osobne profile i endpointy.
+    # Dostawcę (NIM albo lokalny mini PC) wybiera profil; korpus jest read-only.
+    if settings.booth_corpus_dir and (booth_service is None or web_service is None):
         try:
-            booth_corpus = BoothCorpus.load(settings.booth_corpus_dir)
-            booth_transcriber = stt or WhisperClient(settings.whisper_url)
-            booth_reranker = (
-                LLMReranker(
-                    OllamaClient(settings.ollama_url, settings.request_timeout_s), ""
-                )
-                if settings.booth_rerank
-                else None
-            )
-            booth_answerer = (
-                ExtractiveAnswerer()
-                if settings.booth_answer_mode == "extractive"
-                else LLMAnswerer(
-                    OllamaClient(settings.ollama_url, settings.request_timeout_s)
-                )
-            )
-            booth_service = BoothService(
-                booth_corpus,
-                transcriber=booth_transcriber,
-                answerer=booth_answerer,
-                reranker=booth_reranker,
-                max_transcript_chars=settings.booth_max_transcript_chars,
-            )
-            log.info("booth enabled segments=%d", len(booth_corpus))
+            answer_corpus = BoothCorpus.load(settings.booth_corpus_dir)
+            booth_profile = profiles.get("epapug-booth")
+            if booth_service is None and booth_profile is not None and booth_profile.booth:
+                booth_service = build_answer_service(booth_profile, answer_corpus, settings)
+            web_profile = profiles.get("epapug-web")
+            if web_service is None and web_profile is not None and web_profile.web:
+                web_service = build_answer_service(web_profile, answer_corpus, settings)
+            log.info("answer core enabled segments=%d", len(answer_corpus))
             if not settings.booth_hmac_secret:
                 log.warning("booth HMAC disabled: ustaw EDGE_BOOTH_HMAC_SECRET")
         except BoothError as exc:
-            log.error("booth disabled: %s", exc)
+            log.error("answer core disabled: %s", exc)
             booth_service = None
+            web_service = None
+    if web_service is None:
+        # Testy i wdrożenia z jednym rdzeniem: web korzysta z tego samego serwisu.
+        web_service = booth_service
     booth_seen: dict[str, float] = {}
+    # Publiczna strona ePapug: anonimowy limit per IP, kolejka i priorytet budki.
+    web_gate = WebGate(
+        settings.web_max_concurrent,
+        settings.web_queue_size,
+        settings.web_queue_timeout_s,
+    )
+    web_limiter = TokenBucket(settings.web_rate_per_min, settings.web_burst)
+    web_origins = {
+        origin.strip()
+        for origin in settings.web_origins.split(",")
+        if origin.strip()
+    }
     # Agent: narzędzia lokalne; sieć wyłączona. Kod uruchamia się tylko przy EDGE_EXECUTE_ENABLED=1
     # i zainstalowanej piaskownicy (podman + gVisor); bez niej narzędzie w ogóle nie jest rejestrowane.
     run_code = settings.execute_enabled and sandbox.available()
@@ -212,8 +230,31 @@ def create_app(
         openapi_url="/openapi.json" if settings.debug else None,
     )
 
+    def cors_headers(origin: str) -> dict[str, str]:
+        # Bez credentials: strona ePapug nie używa ciasteczek ani sesji.
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+            "Access-Control-Max-Age": "600",
+            "Vary": "Origin",
+        }
+
     @app.middleware("http")
     async def guard(request: Request, call_next):
+        origin = request.headers.get("origin")
+        is_web = request.url.path == "/v1/web/ask"
+        if is_web and origin:
+            if origin not in web_origins:
+                return JSONResponse(
+                    {"error": "Origin niedozwolony"},
+                    403,
+                    headers=SECURITY_HEADERS,
+                )
+            if request.method == "OPTIONS":
+                return JSONResponse(
+                    {}, 204, headers={**SECURITY_HEADERS, **cors_headers(origin)}
+                )
         # Odrzucamy zbyt duże zapytania, zanim cokolwiek zostanie wczytane.
         length = request.headers.get("content-length")
         if length is not None:
@@ -231,6 +272,9 @@ def create_app(
             if key == "Content-Security-Policy" and not is_api:
                 value = UI_CSP
             response.headers.setdefault(key, value)
+        if is_web and origin in web_origins:
+            for key, value in cors_headers(origin).items():
+                response.headers.setdefault(key, value)
         return response
 
     def client_key(request: Request) -> str:
@@ -1063,25 +1107,33 @@ def create_app(
         raw = await request.body()
         verify_booth_hmac(request, raw)
         call_id, transcript, audio, filename = parse_booth_request(request, raw)
+        # Do logów tylko skrót: callId może pochodzić z zewnątrz, a log injection
+        # (CR/LF) i prywatność wymagają, żeby nie trafiał tam surowy identyfikator.
+        call_ref = hashlib.sha256(call_id.encode("utf-8")).hexdigest()[:12]
         started = time.monotonic()
         model = profile.models[0] if profile.models else "whisper"
         try:
-            result = await booth_service.answer(
-                call_id=call_id,
-                transcript=transcript,
-                audio=audio,
-                filename=filename,
-                limit=profile.booth_limit,
-                min_score=profile.booth_min_score,
-                rerank_model=model,
-                answer_model=model,
-            )
+            async with web_gate.booth():
+                result = await booth_service.answer(
+                    call_id=call_id,
+                    transcript=transcript,
+                    audio=audio,
+                    filename=filename,
+                    limit=profile.booth_limit,
+                    min_score=profile.booth_min_score,
+                    rerank_model=model,
+                    answer_model=model,
+                )
         except BoothError as exc:
             ms = int((time.monotonic() - started) * 1000)
             store.add_usage(profile.key, model, 0, 0, exc.code, ms)
-            log.warning("booth call=%s outcome=%s ms=%d", call_id, exc.code, ms)
+            log.warning("booth call=%s outcome=%s ms=%d", call_ref, exc.code, ms)
             return JSONResponse(
-                {"callId": call_id, "error": str(exc), "code": exc.code},
+                {
+                    "callId": call_id,
+                    "error": booth_error_text(exc.code),
+                    "code": exc.code,
+                },
                 exc.status,
                 headers={**SECURITY_HEADERS, "X-Versus-Profile": profile.key},
             )
@@ -1091,7 +1143,7 @@ def create_app(
         # Logi tylko metadane: callId, wynik, czas, długość i liczba cytatów. Bez treści.
         log.info(
             "booth call=%s outcome=%s ms=%d chars=%d citations=%d candidates=%d",
-            call_id,
+            call_ref,
             outcome,
             ms,
             len(result.get("answer") or ""),
@@ -1101,6 +1153,144 @@ def create_app(
         return JSONResponse(
             result, headers={**SECURITY_HEADERS, "X-Versus-Profile": profile.key}
         )
+
+    # --- publiczna strona ePapug (anonimowo, bez ciasteczek) -----------------
+    def web_error(status: int, code: str) -> JSONResponse:
+        return JSONResponse(
+            {"error": booth_error_text(code), "code": code},
+            status,
+            headers={**SECURITY_HEADERS, "X-Versus-Profile": WEB_PROFILE},
+        )
+
+    def parse_web_request(raw: bytes) -> tuple[str, bool]:
+        if not raw:
+            raise BoothError("invalid_request", "Puste zapytanie", 400)
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            raise BoothError("invalid_request", "Nieprawidłowy JSON", 400) from None
+        if not isinstance(body, dict):
+            raise BoothError("invalid_request", "Nieprawidłowe zapytanie", 400)
+        unknown = set(body) - WEB_JSON_FIELDS
+        if unknown:
+            raise BoothError("invalid_request", "Nieznane pola zapytania", 400)
+        question = body.get("question")
+        if not isinstance(question, str) or not question.strip():
+            raise BoothError("invalid_request", "Wymagane pole question", 400)
+        question = question.strip()
+        if len(question) > settings.web_max_question_chars:
+            raise BoothError("question_too_long", "Pytanie jest za długie", 413)
+        stream = body.get("stream", False)
+        if not isinstance(stream, bool):
+            raise BoothError("invalid_request", "stream musi być true/false", 400)
+        return question, stream
+
+    def web_payload(result: dict[str, Any]) -> dict[str, Any]:
+        if result.get("outcome") != "ok":
+            return result
+        citations = [
+            {
+                "actSlug": citation.get("actSlug"),
+                "article": citation.get("article"),
+                "stateDate": citation.get("stateDate"),
+                "fragment": citation.get("quote"),
+            }
+            for citation in result.get("citations") or []
+        ]
+        return {
+            "outcome": "ok",
+            "stateDate": result.get("stateDate"),
+            "answer": result.get("answer"),
+            "citations": citations,
+            "candidates": result.get("candidates") or [],
+        }
+
+    def ip_hash(value: str) -> str:
+        return hashlib.sha256(value.encode("utf-8")).hexdigest()[:12]
+
+    def web_stream(payload: dict[str, Any]):
+        text = str(payload.get("answer") or "")
+        while text:
+            cut = text.rfind(" ", 0, 120)
+            if cut < 60:
+                cut = min(120, len(text))
+            chunk, text = text[:cut].strip(), text[cut:].strip()
+            if chunk:
+                yield b"data: " + json.dumps(
+                    {"type": "chunk", "text": chunk}, ensure_ascii=False
+                ).encode("utf-8") + b"\n\n"
+        done = {key: value for key, value in payload.items() if key != "answer"}
+        done["type"] = "done"
+        yield b"data: " + json.dumps(done, ensure_ascii=False).encode("utf-8") + b"\n\n"
+        yield b"data: [DONE]\n\n"
+
+    @app.post("/v1/web/ask")
+    async def web_ask(request: Request):
+        """Anonimowe pytanie ze strony ePapug: JSON albo SSE, bez sesji i ciasteczek."""
+        profile = profiles.get(WEB_PROFILE)
+        if profile is None or not profile.web:
+            return web_error(503, "web_unavailable")
+        if web_service is None:
+            return web_error(503, "web_unavailable")
+        key = client_key(request)
+        if not web_limiter.allow(key):
+            return web_error(429, "rate_limited")
+        raw = await request.body()
+        try:
+            question, stream = parse_web_request(raw)
+        except BoothError as exc:
+            return web_error(exc.status, exc.code)
+
+        call_id = f"web-{uuid.uuid4().hex[:16]}"
+        model = profile.models[0] if profile.models else ""
+        started = time.monotonic()
+        try:
+            async with web_gate.web():
+                result = await web_service.answer(
+                    call_id=call_id,
+                    transcript=question,
+                    limit=profile.booth_limit,
+                    min_score=profile.booth_min_score,
+                    answer_model=model,
+                )
+        except WebBusy as exc:
+            ms = int((time.monotonic() - started) * 1000)
+            store.add_usage(profile.key, model, 0, 0, "busy", ms)
+            log.warning("web busy ip_hash=%s reason=%s ms=%d", ip_hash(key), exc.reason, ms)
+            return web_error(503, "busy")
+        except BoothError as exc:
+            ms = int((time.monotonic() - started) * 1000)
+            store.add_usage(profile.key, model, 0, 0, exc.code, ms)
+            log.warning("web outcome=%s ms=%d ip_hash=%s", exc.code, ms, ip_hash(key))
+            return web_error(exc.status, exc.code)
+
+        ms = int((time.monotonic() - started) * 1000)
+        payload = web_payload(result)
+        outcome = "ok" if payload.get("outcome") == "ok" else str(
+            payload.get("reason") or "refused"
+        )
+        store.add_usage(profile.key, model, 0, 0, outcome, ms)
+        # Metadane: bez pytania, bez odpowiedzi, IP tylko jako skrót.
+        log.info(
+            "web outcome=%s ms=%d chars=%d citations=%d ip_hash=%s",
+            outcome,
+            ms,
+            len(payload.get("answer") or ""),
+            len(payload.get("citations") or []),
+            ip_hash(key),
+        )
+        headers = {**SECURITY_HEADERS, "X-Versus-Profile": profile.key}
+        if stream and payload.get("outcome") == "ok":
+            return StreamingResponse(
+                web_stream(payload),
+                media_type="text/event-stream",
+                headers={
+                    **headers,
+                    "X-Accel-Buffering": "no",
+                    "Cache-Control": "no-cache, no-transform",
+                },
+            )
+        return JSONResponse(payload, headers=headers)
 
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
     # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.
