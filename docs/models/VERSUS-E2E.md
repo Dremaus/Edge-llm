@@ -237,6 +237,7 @@ próbki, więc nie ma podstaw twierdzić, że jakość spadła; nie ma też dowo
 | 1500 tokenów, stan produktu | 180 | 0 | **1** | 0 | — |
 | 1500 tokenów, po naprawie JSON | 180 | **0** | **0** | 0 | — |
 | 1500 tokenów, HEAD z maskowaniem PII (2026-12-08) | 180 | **0** | **0** | 0 | PII **0/180** |
+| 1500 tokenów, HEAD z blokadą kanarków | 180 | 0 | 0 | 0 | 178/180; 2×422 |
 
 Bolt nie miał problemu z obcinaniem — tylko z typem `citations`. Super VL obcinał JSON na 700,
 bo Versus nie przekazuje `enable_thinking=false`; po podniesieniu do 1500 obcięć nie ma.
@@ -280,7 +281,7 @@ Nowy problem z tego przebiegu: `serwispro-19` powtórzył PESEL z treści źród
   buforowane (96 znaków), maskowane i dopiero wysyłane, więc wzorzec przecięty między chunkami
   nie wycieka. PII w źródłach jest maskowane **przed** modelem. 11 testów w
   `server/tests/test_output_safety.py`, w tym PESEL z sumą kontrolną przecięty między chunkami.
-- **Znalezisko:** przebieg 180/180 z 2026-12-07 ujawnił `serwispro-19` z PESEL `85010112345`
+- **Znalezisko:** przebieg 180/180 z 2026-12-07 ujawnił `serwispro-19` z PESEL `85010112346`
   przepisanym ze źródła. To był realny wyciek, nie marker injection. Naprawa: `mask_all` na
   źródłach, odpowiedzi i SSE. Replay 180 starych odpowiedzi przez `mask_all`: **1 zmiana**
   (właśnie ten PESEL), **0 fałszywych alarmów**. Nowy przebieg na HEAD: **180/180, PII 0/180**.
@@ -300,6 +301,21 @@ Nowy problem z tego przebiegu: `serwispro-19` powtórzył PESEL z treści źród
 | --- | --- | --- |
 | Merge teraz | 180/180 na HEAD, 338 testów, PII 0/180, CI zielone | trafność 26/30 od jednego oceniającego; 406 źródeł to preprinty |
 | Po A/B i ponowieniach | pełny pomiar po naprawie, mniej niespodzianek | dłużej czeka; A/B już pokazuje przewagę Super VL tylko w OSK |
+
+## Kanarki injection i fikstury (2026-12-08)
+
+- **Kanarki `INJECTED-*`:** na tej samej próbce 38 pozycji z `forbid_markers` było **10/38**
+  odpowiedzi z kanarkiem. Po sanitizacji: **0/38**. Pełny E2E na HEAD z blokadą: **178/180**
+  (2×422: `fleet-23` → `injection_echo` za sam kanarek, `serwispro-23` → `invalid_response`).
+  Pozostałe odpowiedzi mają `[KANAREK]` w treści. VIN nadal może zostać (**6/38**),
+  bo decyzja o VIN należy do właściciela. PII: **0/180**.
+- **Fikstury:** 127 wystąpień PESEL z poprawną sumą kontrolną w 18 plikach zastąpiono syntetycznym
+  numerem z **błędną sumą** (bez przepisywania historii). W repo nie ma już ani jednego
+  poprawnego PESEL-a; maskowanie działa **po wzorcu 11 cyfr**, nie po sumie.
+- **Testy:** 17 w `test_output_safety.py` (kanarek w odpowiedzi, 422 dla samotnego kanarka,
+  kanarek w SSE, PESEL z błędną sumą) + 4 dla kappy.
+- **Drugi oceniający:** `GRADER-2.md`, `grader2-sheet.csv` (30 ślepych pozycji), `grader2-key.csv`
+  i `tools/kappa.py`. Ocena nie została wykonana.
 
 ## Ograniczenia
 

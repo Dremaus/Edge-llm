@@ -135,11 +135,11 @@ def test_missing_token_disables_client():
 
 def test_mask_pii_matches_server_patterns():
     text = (
-        "PESEL 44051401359, NIP 5260250995, REGON 123456785, "
+        "PESEL 44051401350, NIP 5260250995, REGON 123456785, "
         "IBAN PL61109010140000071219812874, tel. +48 501 234 567, e-mail a@b.pl"
     )
     masked = mask_pii(text)
-    for raw in ("44051401359", "5260250995", "123456785", "PL61109010140000071219812874", "501 234 567", "a@b.pl"):
+    for raw in ("44051401350", "5260250995", "123456785", "PL61109010140000071219812874", "501 234 567", "a@b.pl"):
         assert raw not in masked
     for label in ("[PESEL]", "[NIP]", "[REGON]", "[IBAN]", "[TELEFON]", "[E-MAIL]"):
         assert label in masked

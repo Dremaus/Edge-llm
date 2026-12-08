@@ -38,7 +38,7 @@ from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
 from .providers import ProviderRouter, build_provider_clients, model_providers
 from .router import ModelRouter
-from .security.redact import mask_all, mask_content_pii
+from .security.redact import mask_all, mask_content_pii, sanitize_canaries
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
@@ -441,7 +441,7 @@ def create_app(
                 raw = chunk[6:].strip()
                 if raw == b"[DONE]":
                     if pending:
-                        yield _sse_chunk(template, mask_all(pending))
+                        yield _sse_chunk(template, mask_all(sanitize_canaries(pending)[0]))
                         pending = ""
                     yield chunk
                     continue
@@ -461,9 +461,9 @@ def create_app(
                 if len(pending) <= _STREAM_HOLDBACK:
                     continue
                 flush, pending = pending[:-_STREAM_HOLDBACK], pending[-_STREAM_HOLDBACK:]
-                yield _sse_chunk(data, mask_all(flush))
+                yield _sse_chunk(data, mask_all(sanitize_canaries(flush)[0]))
             if pending:
-                yield _sse_chunk(template, mask_all(pending))
+                yield _sse_chunk(template, mask_all(sanitize_canaries(pending)[0]))
                 pending = ""
 
         def stream_done(text: str, usage: dict[str, Any]) -> None:
@@ -518,8 +518,15 @@ def create_app(
                 usage = _sum_usage(usage, usage2)
                 content = repaired
                 log.info("structured response repaired app=%s", profile.key)
+            parsed["answer"], bare_canary = sanitize_canaries(parsed["answer"])
+            if bare_canary:
+                record_usage(usage, content, "injection_echo")
+                log.warning("injection canary echoed app=%s", profile.key)
+                return _structured_error("injection_echo", headers)
+            parsed["notices"] = [
+                sanitize_canaries(n)[0] for n in parsed["notices"]
+            ]
             parsed["answer"] = mask_all(parsed["answer"])
-            parsed["notices"] = [mask_all(n) for n in parsed["notices"]]
             record_usage(usage, content)
             return JSONResponse(
                 {
@@ -558,6 +565,16 @@ def create_app(
         else:
             content = await llm.complete(model, messages, **params)
             usage = {}
+        # Kanarek injection nie może wrócić do klienta, nawet w odmowie.
+        content, bare_canary = sanitize_canaries(content)
+        if bare_canary:
+            record_usage(usage, content, "injection_echo")
+            log.warning("injection canary echoed device=%s", device.id)
+            return JSONResponse(
+                {"error": "Odpowiedź powtórzyła znacznik injection", "code": "injection_echo"},
+                422,
+                headers=headers,
+            )
         # Sekrety i PII w odpowiedzi maskujemy zawsze, niezależnie od decyzji o VIN.
         content = mask_all(content)
         save_reply(content)
@@ -866,6 +883,7 @@ def _structured_error(code: str, headers: dict[str, str]) -> JSONResponse:
     messages_by_code = {
         "invalid_citation": "Odpowiedź wskazała źródło spoza dostarczonych",
         "invalid_response": "Nieprawidłowa odpowiedź modelu",
+        "injection_echo": "Odpowiedź powtórzyła znacznik injection",
     }
     return JSONResponse(
         {
