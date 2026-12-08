@@ -13,9 +13,8 @@ from __future__ import annotations
 
 import logging
 import re
+import threading
 from typing import Any, Literal, TypedDict
-
-from langgraph.graph import END, START, StateGraph
 
 from .config import Settings
 from .llm import LLMClient
@@ -88,7 +87,10 @@ class ModelRouter:
     def __init__(self, settings: Settings, llm: LLMClient) -> None:
         self._settings = settings
         self._llm = llm
-        self._graph = self._build()
+        # LangGraph to ~0.6 s importu. Budujemy graf przy pierwszej trasie,
+        # żeby /ready i start kontenera nie czekały na bibliotekę.
+        self._graph = None
+        self._graph_lock = threading.Lock()
 
     # --- węzły grafu ---------------------------------------------------
     def _rules(self, state: RouterState) -> RouterState:
@@ -134,6 +136,8 @@ class ModelRouter:
 
     # --- budowa grafu --------------------------------------------------
     def _build(self):
+        from langgraph.graph import END, START, StateGraph
+
         graph = StateGraph(RouterState)
         graph.add_node("rules", self._rules)
         graph.add_node("classify", self._classify)
@@ -148,5 +152,12 @@ class ModelRouter:
         graph.add_edge("pick_model", END)
         return graph.compile()
 
+    def _compiled(self):
+        if self._graph is None:
+            with self._graph_lock:
+                if self._graph is None:
+                    self._graph = self._build()
+        return self._graph
+
     async def route(self, messages: list[dict[str, Any]], prefer_alt: bool = False) -> RouterState:
-        return await self._graph.ainvoke({"messages": messages, "prefer_alt": prefer_alt})
+        return await self._compiled().ainvoke({"messages": messages, "prefer_alt": prefer_alt})
