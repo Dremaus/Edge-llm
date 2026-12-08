@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -143,6 +144,8 @@ def test_old_tokens_file_without_scopes_loads_as_empty(tmp_path: Path, capsys):
         ),
         encoding="utf-8",
     )
+    if os.name == "posix":
+        os.chmod(path, 0o600)
     store = TokenStore(path)
     record = store.list()[0]
     assert record.scopes == []
