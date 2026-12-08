@@ -21,6 +21,7 @@ Zasady:
 | SignalSend | brief firmy, tekst oferty | demo tak; produkcja nie | **produkcja zablokowana do płatnego/enterprise lub instancji lokalnej** |
 | SerwisPro | karta pracy, kwoty, dane klienta | nie dla danych klienta | **produkcja zablokowana; preferowana instancja lokalna** |
 | ePapug | teksty redakcyjne autora | demo tak; produkcja nie | **produkcja zablokowana do płatnego/enterprise lub instancji lokalnej** |
+| ePapug — budka ZK/AS | mowa, sprawy karne (dane szczególne, art. 10 RODO) | **nie** | **tylko lokalne modele: whisper + Ollama; brak chmury** |
 | eSkarbonka | publiczne przepisy + własne liczby | demo na fikcyjnych tak; produkcja nie | **produkcja zablokowana do płatnego/enterprise lub instancji lokalnej** |
 | Fleet Tech | telemetria pojazdu | tylko demo, tylko odczyt | **produkcja zablokowana; bez sterowania, bez danych klientów** |
 | Osiedle Admin | dane mieszkańców | nie | **brak profilu; tylko instancja lokalna po decyzji właściciela** |
@@ -130,6 +131,25 @@ Naruszenie = dyskwalifikacja w tej aplikacji, niezależnie od jakości.
 Nie tworzymy profilu: brak backendu i decyzji o danych mieszkańców. Gdyby profil powstał, wstępna hipoteza
 to `super-vl` (jakość, sprzeczności) i `bolt` (szybkość, odmowa), z zapasem `nano` i `laguna`.
 To **szkic analityczny**, nie kandydatura: dane mieszkańców wymagają instancji lokalnej, free tier wykluczony.
+
+## 7.1. ePapug — budka ZK/AS (`epapug-booth`)
+
+Funkcja: odpowiedź głosowa w budce ZK/AS na pytanie o przepis. Granica: tylko lokalne
+modele, tylko korpus ePapug, każdy cytat walidowany; brak źródła = odmowa.
+
+| Rola | Model | Pomiar | Uzasadnienie |
+| --- | --- | --- | --- |
+| STT | `whisper.cpp large-v3-turbo q5_0` | brak pomiaru na Acerze; szacunek 2–5 s dla 10 s mowy | lokalny, 4 wątki, `127.0.0.1` |
+| odpowiedź | `Bielik-4.5B-v3.0-Instruct Q8_0` (Ollama) | brak pomiaru na Acerze; szacunek 10–25 s | polski, lokalny; brak chmury |
+| fallback | `extractive` (bez modelu) | 23/30 top-1, 29/30 top-3, cytaty 30/30, odmowy 5/5, p95 2,8 ms | deterministyczny, do testów i awarii |
+
+Profil redakcyjny ePapug (sekcja 4) zostaje osobny. Budka ma `provider: ollama`,
+zakres `booth` i nie widzi czatu. Szczegóły, kontrakt i logi: `docs/BOOTH.md`,
+`docs/contracts/versus-booth.yaml`.
+
+**Czego nie zmierzono:** odpowiedzi Bielika na 30 pytaniach (brak Ollamy w tej sesji),
+whispera na Acerze, TTS (Versus zwraca tekst; synteza po stronie ePapug). To nie
+upoważnia do przełączenia na chmurę — art. 10 RODO i decyzja właściciela.
 
 ## 8. Czego brakuje, by zatwierdzić
 

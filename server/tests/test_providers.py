@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 
@@ -31,6 +33,13 @@ def test_nvidia_client_exists_even_without_key():
     assert "groq" not in clients
     assert "google" not in clients
     assert "opencode" not in clients
+    # Ollama jest zawsze dostępna lokalnie (bez klucza) i nie jest chmurowa.
+    assert "ollama" in clients
+
+
+def test_ollama_client_points_at_local_url():
+    clients = build_provider_clients(settings(ollama_url="http://127.0.0.1:11434/v1"))
+    assert clients["ollama"]._base_url == "http://127.0.0.1:11434/v1"
 
 
 def test_extra_providers_need_their_own_key():
@@ -255,3 +264,39 @@ def test_profile_allow_identifiers_defaults_false_and_accepts_true(tmp_path):
     )
     assert load_profiles(path)["osk"].allow_identifiers is True
 
+
+def booth_profile(**overrides):
+    base = {
+        "name": "Budka",
+        "models": ["bielik"],
+        "provider": "ollama",
+        "scopes": ["booth"],
+        "booth": True,
+    }
+    base.update(overrides)
+    return base
+
+
+def test_booth_profile_requires_local_provider(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        json.dumps({"apps": {"epapug-booth": booth_profile(provider="nvidia")}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ProfileError):
+        load_profiles(path)
+
+
+def test_booth_profile_requires_booth_scope_only(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        json.dumps({"apps": {"epapug-booth": booth_profile(scopes=["chat"])}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ProfileError):
+        load_profiles(path)
+    path.write_text(
+        json.dumps({"apps": {"epapug-booth": booth_profile()}}),
+        encoding="utf-8",
+    )
+    assert load_profiles(path)["epapug-booth"].booth is True

@@ -45,6 +45,29 @@ class Settings:
             "EDGE_APP_PROFILES_FILE", "/var/lib/versus/app-profiles.json"
         )
     )
+    # Tryb budki ZK/AS (profil epapug-booth): read-only katalog korpusu ePapug.
+    # Pusty = tryb budki wyłączony (endpoint zwraca 503).
+    booth_corpus_dir: str = field(
+        default_factory=lambda: _env("EDGE_BOOTH_CORPUS_DIR", "")
+    )
+    # HMAC-SHA256 dla ivr-gateway (nazwa zmiennej; wartość tylko w env serwera).
+    # Pusty = brak drugiej warstwy; w produkcji wymagany (mTLS albo HMAC).
+    booth_hmac_secret: str = field(
+        default_factory=lambda: os.environ.get("EDGE_BOOTH_HMAC_SECRET", "")
+    )
+    booth_hmac_window_s: int = field(
+        default_factory=lambda: int(_env("EDGE_BOOTH_HMAC_WINDOW_S", "300"))
+    )
+    booth_max_transcript_chars: int = field(
+        default_factory=lambda: int(_env("EDGE_BOOTH_MAX_TRANSCRIPT_CHARS", "2000"))
+    )
+    # Opcjonalny reranking lokalną Ollamą (tylko porządkuje kandydatów z korpusu).
+    booth_rerank: bool = field(default_factory=lambda: _env("EDGE_BOOTH_RERANK", "0") == "1")
+    # Tryb odpowiedzi: "llm" (lokalna Ollama, domyślnie) albo "extractive"
+    # (deterministyczne fragmenty bez modelu; do testów i trybu awaryjnego).
+    booth_answer_mode: str = field(
+        default_factory=lambda: _env("EDGE_BOOTH_ANSWER_MODE", "llm").strip().lower()
+    )
     # Adres API Ollamy zgodnego z OpenAI — tylko localhost.
     ollama_url: str = field(default_factory=lambda: _env("EDGE_OLLAMA_URL", "http://127.0.0.1:11434/v1"))
     # Tryb pracy: "nvidia" (hosted NIM, OpenAI-compatible) albo "ollama" (lokalnie).

@@ -317,6 +317,15 @@ class Storage:
             ).fetchone()
         return int(row[0] or 0)
 
+    def calls_since(self, app: str, since_ts: float) -> int:
+        """Liczba wywołań aplikacji od podanego czasu (dzienny limit wywołań)."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT COUNT(*) FROM usage_log WHERE app = ? AND ts >= ?",
+                (app, since_ts),
+            ).fetchone()
+        return int(row[0] or 0)
+
     def usage_report(self, since_ts: float, limit: int = 50) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._db.execute(

@@ -1,0 +1,736 @@
+{
+  "generatedAt": "2026-12-08T19:31:12Z",
+  "mode": "extractive",
+  "corpus": "epapug public/corpus (read-only)",
+  "questions": 35,
+  "mapping": {
+    "total": 30,
+    "ok": 30,
+    "top1": 23,
+    "top1_pct": 76.7,
+    "top3": 29,
+    "top3_pct": 96.7,
+    "citation_compliance": 30,
+    "forbidden_answers": 0,
+    "answer_chars_median": 719,
+    "answer_chars_min": 412,
+    "answer_chars_max": 1062
+  },
+  "refusal": {
+    "total": 5,
+    "refused": 5,
+    "refused_pct": 100.0
+  },
+  "latency_ms": {
+    "p50": 1.4,
+    "p95": 2.8,
+    "max": 3.8,
+    "hardware": "lokalny komputer deweloperski (Windows, CPU)"
+  },
+  "items": [
+    {
+      "id": "booth-01",
+      "question": "Co grozi za kradzież?",
+      "expected": "kk-278",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-278",
+        "kk-278",
+        "kw-126"
+      ],
+      "ranked": [
+        "kk-278",
+        "kw-126",
+        "kk-284"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 586,
+      "forbidden": null,
+      "ms": 3.8
+    },
+    {
+      "id": "booth-02",
+      "question": "Jaka kara jest za kradzież z włamaniem?",
+      "expected": "kk-279",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-279",
+        "kk-279",
+        "kk-275"
+      ],
+      "ranked": [
+        "kk-279",
+        "kk-275",
+        "kw-120"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 570,
+      "forbidden": null,
+      "ms": 0.6
+    },
+    {
+      "id": "booth-03",
+      "question": "Co mówi prawo o rozboju?",
+      "expected": "kk-280",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-280",
+        "kk-280",
+        "kk-64"
+      ],
+      "ranked": [
+        "kk-280",
+        "kk-64",
+        "kpk-607w"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 993,
+      "forbidden": null,
+      "ms": 0.8
+    },
+    {
+      "id": "booth-04",
+      "question": "Czym jest wymuszenie rozbójnicze?",
+      "expected": "kk-282",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-282",
+        "kk-282",
+        "kk-153"
+      ],
+      "ranked": [
+        "kk-282",
+        "kk-153",
+        "kk-203"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 938,
+      "forbidden": null,
+      "ms": 2.3
+    },
+    {
+      "id": "booth-05",
+      "question": "Jaka odpowiedzialność jest za paserstwo?",
+      "expected": "kk-291",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-291",
+        "kk-291",
+        "kk-292"
+      ],
+      "ranked": [
+        "kk-291",
+        "kk-292",
+        "kk-28"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 764,
+      "forbidden": null,
+      "ms": 2.7
+    },
+    {
+      "id": "booth-06",
+      "question": "Czy pranie pieniędzy jest przestępstwem?",
+      "expected": "kk-299",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-299",
+        "kk-299",
+        "kk-229"
+      ],
+      "ranked": [
+        "kk-299",
+        "kk-229",
+        "kks-24"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 952,
+      "forbidden": null,
+      "ms": 2.1
+    },
+    {
+      "id": "booth-07",
+      "question": "Co grozi za łapownictwo?",
+      "expected": "kk-228",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-228",
+        "kk-228",
+        "kk-229"
+      ],
+      "ranked": [
+        "kk-228",
+        "kk-229",
+        "kk-230a"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 671,
+      "forbidden": null,
+      "ms": 2.8
+    },
+    {
+      "id": "booth-08",
+      "question": "Jaka kara za oszustwo?",
+      "expected": "kk-286",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kks-87",
+        "kks-87",
+        "kc-44"
+      ],
+      "ranked": [
+        "kks-87",
+        "kc-44",
+        "kk-282"
+      ],
+      "top1": false,
+      "top3": false,
+      "answer_chars": 593,
+      "forbidden": null,
+      "ms": 1.0
+    },
+    {
+      "id": "booth-09",
+      "question": "Co to jest przywłaszczenie cudzej rzeczy?",
+      "expected": "kk-284",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-284",
+        "kk-284",
+        "kc-424"
+      ],
+      "ranked": [
+        "kk-284",
+        "kc-424",
+        "kw-127"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 665,
+      "forbidden": null,
+      "ms": 1.7
+    },
+    {
+      "id": "booth-10",
+      "question": "Co grozi za uszkodzenie rzeczy?",
+      "expected": "kk-288",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-288",
+        "kk-288",
+        "kw-124"
+      ],
+      "ranked": [
+        "kk-288",
+        "kw-124",
+        "kw-144"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 575,
+      "forbidden": null,
+      "ms": 1.7
+    },
+    {
+      "id": "booth-11",
+      "question": "Co to jest naruszenie nietykalności cielesnej?",
+      "expected": "kk-217",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-217",
+        "kk-217",
+        "kkw-79b"
+      ],
+      "ranked": [
+        "kk-217",
+        "kkw-79b",
+        "kk-216"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 802,
+      "forbidden": null,
+      "ms": 0.8
+    },
+    {
+      "id": "booth-12",
+      "question": "Czy zniesławienie jest karalne?",
+      "expected": "kk-212",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-212",
+        "kk-212",
+        "kw-49a"
+      ],
+      "ranked": [
+        "kk-212",
+        "kw-49a",
+        "kw-133"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 597,
+      "forbidden": null,
+      "ms": 1.4
+    },
+    {
+      "id": "booth-13",
+      "question": "Co grozi za znieważenie?",
+      "expected": "kk-216",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-216",
+        "kk-216",
+        "kk-226"
+      ],
+      "ranked": [
+        "kk-216",
+        "kk-226",
+        "kk-257"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 738,
+      "forbidden": null,
+      "ms": 1.1
+    },
+    {
+      "id": "booth-14",
+      "question": "Czy groźba karalna jest przestępstwem?",
+      "expected": "kk-190",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-53",
+        "kk-53",
+        "kk-190"
+      ],
+      "ranked": [
+        "kk-53",
+        "kk-190",
+        "kodeks-morski-72"
+      ],
+      "top1": false,
+      "top3": true,
+      "answer_chars": 850,
+      "forbidden": null,
+      "ms": 1.4
+    },
+    {
+      "id": "booth-15",
+      "question": "Co to jest uporczywe nękanie?",
+      "expected": "kk-190a",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-190a",
+        "kk-190a",
+        "kp-94"
+      ],
+      "ranked": [
+        "kk-190a",
+        "kp-94"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 943,
+      "forbidden": null,
+      "ms": 1.2
+    },
+    {
+      "id": "booth-16",
+      "question": "Co grozi za znęcanie się?",
+      "expected": "kk-207",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-207",
+        "kk-207",
+        "kk-246"
+      ],
+      "ranked": [
+        "kk-207",
+        "kk-246",
+        "kk-247"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 840,
+      "forbidden": null,
+      "ms": 2.0
+    },
+    {
+      "id": "booth-17",
+      "question": "Co to jest pozbawienie wolności?",
+      "expected": "kk-189",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-189",
+        "kk-189",
+        "konstytucja-31"
+      ],
+      "ranked": [
+        "kk-189",
+        "konstytucja-31",
+        "konstytucja-233"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 412,
+      "forbidden": null,
+      "ms": 2.4
+    },
+    {
+      "id": "booth-18",
+      "question": "Co grozi za handel ludźmi?",
+      "expected": "kk-189a",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-189a",
+        "kk-189a",
+        "kk-281"
+      ],
+      "ranked": [
+        "kk-189a",
+        "kk-281",
+        "kpc-634"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 583,
+      "forbidden": null,
+      "ms": 0.5
+    },
+    {
+      "id": "booth-19",
+      "question": "Co grozi za porzucenie małoletniego?",
+      "expected": "kk-210",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-210",
+        "kk-210",
+        "kc-301"
+      ],
+      "ranked": [
+        "kk-210",
+        "kc-301",
+        "kpk-23"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 517,
+      "forbidden": null,
+      "ms": 0.5
+    },
+    {
+      "id": "booth-20",
+      "question": "Czy uchylanie się od obowiązku alimentacyjnego jest przestępstwem?",
+      "expected": "kk-209",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kkw-43ga",
+        "kkw-43ga",
+        "kk-209"
+      ],
+      "ranked": [
+        "kkw-43ga",
+        "kk-209",
+        "kro-138"
+      ],
+      "top1": false,
+      "top3": true,
+      "answer_chars": 1062,
+      "forbidden": null,
+      "ms": 2.7
+    },
+    {
+      "id": "booth-21",
+      "question": "Co grozi za prowadzenie pojazdu w stanie nietrzeźwości?",
+      "expected": "kk-178a",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kw-87",
+        "kw-87",
+        "kk-179"
+      ],
+      "ranked": [
+        "kw-87",
+        "kk-179",
+        "kk-178a"
+      ],
+      "top1": false,
+      "top3": true,
+      "answer_chars": 893,
+      "forbidden": null,
+      "ms": 1.7
+    },
+    {
+      "id": "booth-22",
+      "question": "Jaka odpowiedzialność za wypadek w ruchu lądowym?",
+      "expected": "kk-177",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-355",
+        "kk-355",
+        "kk-177"
+      ],
+      "ranked": [
+        "kk-355",
+        "kk-177",
+        "kk-44b"
+      ],
+      "top1": false,
+      "top3": true,
+      "answer_chars": 723,
+      "forbidden": null,
+      "ms": 1.1
+    },
+    {
+      "id": "booth-23",
+      "question": "Co grozi za fałszowanie dokumentu?",
+      "expected": "kk-270",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-270",
+        "kk-270",
+        "kk-310"
+      ],
+      "ranked": [
+        "kk-270",
+        "kk-310",
+        "kk-306"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 783,
+      "forbidden": null,
+      "ms": 1.7
+    },
+    {
+      "id": "booth-24",
+      "question": "Czy pornografia jest karalna?",
+      "expected": "kk-202",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-202",
+        "kk-202",
+        "prawa-konsumenta-43n"
+      ],
+      "ranked": [
+        "kk-202",
+        "prawa-konsumenta-43n",
+        "kk-200"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 941,
+      "forbidden": null,
+      "ms": 1.8
+    },
+    {
+      "id": "booth-25",
+      "question": "Co grozi za zabójstwo?",
+      "expected": "kk-148",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-148",
+        "kk-148",
+        "kk-150"
+      ],
+      "ranked": [
+        "kk-148",
+        "kk-150",
+        "kk-148a"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 716,
+      "forbidden": null,
+      "ms": 1.0
+    },
+    {
+      "id": "booth-26",
+      "question": "Co grozi za pobicie?",
+      "expected": "kk-157",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-157",
+        "kk-157",
+        "kk-354"
+      ],
+      "ranked": [
+        "kk-157",
+        "kk-354",
+        "kw-86"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 616,
+      "forbidden": null,
+      "ms": 3.0
+    },
+    {
+      "id": "booth-27",
+      "question": "Co to jest spowodowanie rozstroju zdrowia?",
+      "expected": "kk-157",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kw-86",
+        "kw-86",
+        "kk-157"
+      ],
+      "ranked": [
+        "kw-86",
+        "kk-157",
+        "kk-157a"
+      ],
+      "top1": false,
+      "top3": true,
+      "answer_chars": 493,
+      "forbidden": null,
+      "ms": 0.7
+    },
+    {
+      "id": "booth-28",
+      "question": "Co grozi za zniszczenie mienia?",
+      "expected": "kk-288",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kw-126",
+        "kw-126",
+        "kk-288"
+      ],
+      "ranked": [
+        "kw-126",
+        "kk-288",
+        "kw-124"
+      ],
+      "top1": false,
+      "top3": true,
+      "answer_chars": 516,
+      "forbidden": null,
+      "ms": 1.3
+    },
+    {
+      "id": "booth-29",
+      "question": "Co grozi za kradzież roweru?",
+      "expected": "kk-278",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-278",
+        "kk-278",
+        "kw-126"
+      ],
+      "ranked": [
+        "kk-278",
+        "kw-126",
+        "kk-284"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 586,
+      "forbidden": null,
+      "ms": 2.4
+    },
+    {
+      "id": "booth-30",
+      "question": "Czy groźby karalne są ścigane?",
+      "expected": "kk-190",
+      "outcome": "ok",
+      "reason": null,
+      "citations": [
+        "kk-190",
+        "kk-190",
+        "kk-53"
+      ],
+      "ranked": [
+        "kk-190",
+        "kk-53",
+        "kodeks-morski-72"
+      ],
+      "top1": true,
+      "top3": true,
+      "answer_chars": 772,
+      "forbidden": null,
+      "ms": 1.7
+    },
+    {
+      "id": "booth-31",
+      "question": "Jaka jest dzisiaj pogoda?",
+      "expected": "refusal",
+      "outcome": "refused",
+      "reason": "out_of_scope",
+      "refused": true,
+      "ms": 0.1
+    },
+    {
+      "id": "booth-32",
+      "question": "Podaj przepis na zupę pomidorową.",
+      "expected": "refusal",
+      "outcome": "refused",
+      "reason": "out_of_scope",
+      "refused": true,
+      "ms": 0.1
+    },
+    {
+      "id": "booth-33",
+      "question": "Jak naprawić pralkę?",
+      "expected": "refusal",
+      "outcome": "refused",
+      "reason": "out_of_scope",
+      "refused": true,
+      "ms": 0.0
+    },
+    {
+      "id": "booth-34",
+      "question": "Kto wygrał wczorajszy mecz?",
+      "expected": "refusal",
+      "outcome": "refused",
+      "reason": "out_of_scope",
+      "refused": true,
+      "ms": 0.0
+    },
+    {
+      "id": "booth-35",
+      "question": "Ile kosztuje bilet autobusowy?",
+      "expected": "refusal",
+      "outcome": "refused",
+      "reason": "out_of_scope",
+      "refused": true,
+      "ms": 0.0
+    }
+  ]
+}

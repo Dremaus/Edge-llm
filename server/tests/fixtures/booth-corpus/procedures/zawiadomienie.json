@@ -1,0 +1,10 @@
+{
+  "id": "proc-zawiadomienie-o-przestepstwie",
+  "slug": "zawiadomienie-o-przestepstwie",
+  "title": "Zawiadomienie o przestępstwie",
+  "stateDate": "2026-09-27",
+  "steps": [
+    "Zawiadomienie o przestępstwie składa się pisemnie na policji lub w prokuraturze.",
+    "W zawiadomieniu podaje się dane zgłaszającego, opis zdarzenia i wskazanie sprawcy, jeżeli jest znany."
+  ]
+}

@@ -38,8 +38,9 @@ from pathlib import Path
 from typing import Any
 
 PROFILE_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
-SCOPES = frozenset({"chat", "extract", "stt"})
-PROVIDERS = ("nvidia", "groq", "google", "opencode")
+SCOPES = frozenset({"chat", "extract", "stt", "booth"})
+# "ollama" = model lokalny na urzadzeniu; profile budki nie moga wskazac chmury.
+PROVIDERS = ("nvidia", "groq", "google", "opencode", "ollama")
 
 MAX_SYSTEM_CHARS = 8000
 MAX_MODEL_ID_CHARS = 120
@@ -73,6 +74,13 @@ class AppProfile:
     # Czy profil może zwrócić VIN/token, o który użytkownik wprost poprosił.
     # Domyślnie False = blokada. Kanarki INJECTED-* są blokowane zawsze.
     allow_identifiers: bool = False
+    # Tryb budki ZK/AS: tylko wyszukiwanie kandydatow w korpusie, bez generowania tekstu.
+    # Profil budki musi uzywac lokalnej Ollamy (provider="ollama") i zakresu "booth".
+    booth: bool = False
+    booth_limit: int = 5
+    booth_min_score: float = 3.0
+    # Dzienny limit wywolan (0 = bez limitu); uzupelnia limit zapytan/min.
+    daily_calls: int = 0
     locale: str = "pl"
     notice: str = ""
 
@@ -139,6 +147,10 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         "scopes",
         "structured",
         "allow_identifiers",
+        "booth",
+        "booth_limit",
+        "booth_min_score",
+        "daily_calls",
         "redact",
         "locale",
         "notice",
@@ -190,10 +202,24 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
             )
         overrides[model_id] = provider_id
 
+    booth = _bool(raw.get("booth"), "booth", False)
+    scopes = tuple(sorted(set(scopes_raw)))
+    if booth:
+        if provider != "ollama" or overrides:
+            raise ProfileError(
+                f"Profil {key}: tryb budki wymaga provider='ollama' bez nadpisan dostawcow"
+            )
+        if set(scopes) != {"booth"}:
+            raise ProfileError(f"Profil {key}: tryb budki wymaga scopes=['booth']")
+        if _bool(raw.get("structured"), "structured", False):
+            raise ProfileError(f"Profil {key}: tryb budki nie uzywa structured")
+    elif "booth" in scopes:
+        raise ProfileError(f"Profil {key}: zakres booth wymaga booth=true")
+
     return AppProfile(
         key=key,
         name=_text(raw.get("name"), "name", limit=80),
-        system=_text(raw.get("system"), "system"),
+        system=_text(raw.get("system"), "system", required=not booth),
         models=tuple(clean_models),
         provider=provider,
         providers=overrides,
@@ -205,9 +231,13 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         daily_tokens=_int(
             raw.get("daily_tokens"), "daily_tokens", DEFAULT_DAILY_TOKENS, 1_000, 10_000_000
         ),
-        scopes=tuple(sorted(set(scopes_raw))),
+        scopes=scopes,
         structured=_bool(raw.get("structured"), "structured", False),
         allow_identifiers=_bool(raw.get("allow_identifiers"), "allow_identifiers", False),
+        booth=booth,
+        booth_limit=_int(raw.get("booth_limit"), "booth_limit", 5, 1, 20),
+        booth_min_score=_float(raw.get("booth_min_score"), "booth_min_score", 3.0, 0.0, 1000.0),
+        daily_calls=_int(raw.get("daily_calls"), "daily_calls", 0, 0, 1_000_000),
         redact=_bool(raw.get("redact"), "redact", True),
         locale=locale,
         notice=_text(raw.get("notice"), "notice", required=False, limit=400),

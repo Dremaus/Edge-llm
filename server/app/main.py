@@ -12,8 +12,13 @@ Warstwy ochrony (szczegóły: docs/security.md):
 
 from __future__ import annotations
 
+import base64
+import binascii
+import hashlib
+import hmac
 import json
 import logging
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -26,6 +31,14 @@ from .agent import sandbox
 from .agent.builtin import SPECS, build_registry
 from .agent.policy import PolicyConfig, ToolPolicy
 from .agent.runner import AgentRunner
+from .booth import (
+    BoothCorpus,
+    BoothError,
+    BoothService,
+    ExtractiveAnswerer,
+    LLMAnswerer,
+    LLMReranker,
+)
 from .citations import CitationError, build_system_prompt, normalize_sources, parse_structured
 from .files import FileError, FileStore, clean_name
 from .config import SYSTEM_PROMPTS, Settings, get_settings
@@ -58,6 +71,19 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("edge.api")
 
 AUTO_MODEL = "auto"
+BOOTH_CALL_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
+BOOTH_JSON_FIELDS = frozenset({"callId", "transcript", "audioBase64", "audioFormat", "language"})
+BOOTH_AUDIO_FORMATS = {
+    "wav": "wav",
+    "wave": "wav",
+    "x-wav": "wav",
+    "mpeg": "mp3",
+    "mp3": "mp3",
+    "mp4": "m4a",
+    "m4a": "m4a",
+    "ogg": "ogg",
+    "webm": "webm",
+}
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
 UI_CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -87,6 +113,7 @@ def create_app(
     stt: Transcriber | None = None,
     github: GitHubClient | None = None,
     profiles: ProfileStore | None = None,
+    booth_service: BoothService | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
@@ -127,6 +154,40 @@ def create_app(
     router = ModelRouter(settings, llm)
     file_store = FileStore(settings.files_dir)
     stt = stt or (WhisperClient(settings.whisper_url) if settings.stt_enabled else None)
+    # Tryb budki ZK/AS: osobny profil i osobny endpoint. Korpus ePapug jest read-only,
+    # a STT korzysta z lokalnego whisper.cpp (nawet gdy ogólne STT jest wyłączone).
+    if booth_service is None and settings.booth_corpus_dir:
+        try:
+            booth_corpus = BoothCorpus.load(settings.booth_corpus_dir)
+            booth_transcriber = stt or WhisperClient(settings.whisper_url)
+            booth_reranker = (
+                LLMReranker(
+                    OllamaClient(settings.ollama_url, settings.request_timeout_s), ""
+                )
+                if settings.booth_rerank
+                else None
+            )
+            booth_answerer = (
+                ExtractiveAnswerer()
+                if settings.booth_answer_mode == "extractive"
+                else LLMAnswerer(
+                    OllamaClient(settings.ollama_url, settings.request_timeout_s)
+                )
+            )
+            booth_service = BoothService(
+                booth_corpus,
+                transcriber=booth_transcriber,
+                answerer=booth_answerer,
+                reranker=booth_reranker,
+                max_transcript_chars=settings.booth_max_transcript_chars,
+            )
+            log.info("booth enabled segments=%d", len(booth_corpus))
+            if not settings.booth_hmac_secret:
+                log.warning("booth HMAC disabled: ustaw EDGE_BOOTH_HMAC_SECRET")
+        except BoothError as exc:
+            log.error("booth disabled: %s", exc)
+            booth_service = None
+    booth_seen: dict[str, float] = {}
     # Agent: narzędzia lokalne; sieć wyłączona. Kod uruchamia się tylko przy EDGE_EXECUTE_ENABLED=1
     # i zainstalowanej piaskownicy (podman + gVisor); bez niej narzędzie w ogóle nie jest rejestrowane.
     run_code = settings.execute_enabled and sandbox.available()
@@ -195,6 +256,8 @@ def create_app(
             return "extract" in scopes
         if path == "/v1/audio/transcriptions":
             return "stt" in scopes
+        if path == "/v1/booth/lookup":
+            return "booth" in scopes
         return False
 
     def day_start_utc() -> float:
@@ -220,6 +283,16 @@ def create_app(
             if profile is None:
                 log.warning("service token without profile app=%s", device.app)
                 raise HTTPException(403, "Brak profilu aplikacji")
+            # Rozdzielenie trybów: profil budki nie widzi czatu ani plików, a inne
+            # profile nie mogą wywołać endpointu budki.
+            if profile.booth and request.url.path not in (
+                "/v1/models",
+                "/v1/meta",
+                "/v1/booth/lookup",
+            ):
+                raise HTTPException(403, "Profil budki obsługuje tylko wyszukiwanie")
+            if request.url.path == "/v1/booth/lookup" and not profile.booth:
+                raise HTTPException(403, "Profil nie obsługuje trybu budki")
             bucket = app_limiters.get(profile.key)
             if bucket is None:
                 bucket = TokenBucket(profile.rate_per_min, max(1, int(profile.rate_per_min)))
@@ -228,6 +301,11 @@ def create_app(
                 raise HTTPException(429, "Limit zapytań aplikacji. Spróbuj później.")
             if store.usage_since(profile.key, day_start_utc()) >= profile.daily_tokens:
                 raise HTTPException(429, "Dzienny budżet tokenów aplikacji został wyczerpany.")
+            if (
+                profile.daily_calls
+                and store.calls_since(profile.key, day_start_utc()) >= profile.daily_calls
+            ):
+                raise HTTPException(429, "Dzienny limit wywołań aplikacji został wyczerpany.")
         elif not limiter.allow(device.id):
             raise HTTPException(429, "Zbyt wiele zapytań. Zwolnij.")
         return device
@@ -333,6 +411,8 @@ def create_app(
             raise HTTPException(400, message) from None
 
         profile = profiles.get(device.app) if device.kind == "service" else None
+        if profile is not None and profile.booth:
+            raise HTTPException(403, "Profil budki nie obsługuje czatu")
         sources: list[dict[str, str]] = []
         if profile is not None:
             if body.get("conversation_id") is not None:
@@ -876,6 +956,151 @@ def create_app(
             raise HTTPException(github_status(exc), str(exc)) from None
         log.info("github file device=%s repo=%s/%s chars=%d", device.id, owner, repo, len(file["text"]))
         return {"owner": owner, "repo": repo, "ref": ref, **file}
+
+    # --- tryb budki ZK/AS (osobny profil, tylko wyszukiwanie) --------------
+    def verify_booth_hmac(request: Request, raw: bytes) -> None:
+        """HMAC-SHA256(timestamp + "." + body); opcjonalny, w produkcji wymagany."""
+        secret = settings.booth_hmac_secret
+        if not secret:
+            return
+        timestamp_raw = request.headers.get("x-versus-timestamp", "")
+        signature = request.headers.get("x-versus-signature", "").strip().lower()
+        if not timestamp_raw or not signature:
+            raise HTTPException(401, "Brak podpisu HMAC")
+        try:
+            timestamp = int(timestamp_raw)
+        except ValueError:
+            raise HTTPException(401, "Nieprawidłowy znacznik czasu HMAC") from None
+        if abs(time.time() - timestamp) > settings.booth_hmac_window_s:
+            raise HTTPException(401, "Podpis HMAC wygasł")
+        expected = hmac.new(
+            secret.encode("utf-8"), f"{timestamp}.".encode("utf-8") + raw, hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(expected, signature):
+            raise HTTPException(401, "Nieprawidłowy podpis HMAC")
+        now = time.time()
+        for seen_signature, seen_at in list(booth_seen.items()):
+            if now - seen_at > settings.booth_hmac_window_s * 2:
+                del booth_seen[seen_signature]
+        if signature in booth_seen:
+            raise HTTPException(401, "Powtórzony podpis HMAC")
+        booth_seen[signature] = now
+
+    def parse_booth_request(
+        request: Request, raw: bytes
+    ) -> tuple[str, str | None, bytes | None, str]:
+        if not raw:
+            raise HTTPException(400, "Puste zapytanie")
+        content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        if content_type == "application/json":
+            try:
+                body = json.loads(raw)
+            except ValueError:
+                raise HTTPException(400, "Nieprawidłowy JSON") from None
+            if not isinstance(body, dict):
+                raise HTTPException(400, "Nieprawidłowe zapytanie")
+            unknown = set(body) - BOOTH_JSON_FIELDS
+            if unknown:
+                raise HTTPException(400, f"Nieznane pola: {', '.join(sorted(unknown))}")
+            call_id = str(body.get("callId") or "")
+            language = body.get("language", "pl")
+            if language != "pl":
+                raise HTTPException(400, "Obsługiwany jest tylko język polski")
+            transcript = body.get("transcript")
+            audio_base64 = body.get("audioBase64")
+            if (transcript is None) == (audio_base64 is None):
+                raise HTTPException(400, "Wymagane dokładnie jedno z transcript/audioBase64")
+            if transcript is not None:
+                if not isinstance(transcript, str):
+                    raise HTTPException(400, "transcript musi być tekstem")
+                if len(transcript) > settings.booth_max_transcript_chars * 2:
+                    raise HTTPException(413, "Transkrypt jest za długi")
+                audio = None
+                filename = "audio.wav"
+            else:
+                if not isinstance(audio_base64, str):
+                    raise HTTPException(400, "audioBase64 musi być tekstem")
+                audio_format = str(body.get("audioFormat") or "wav").lower()
+                if audio_format not in BOOTH_AUDIO_FORMATS.values():
+                    raise HTTPException(400, "Nieobsługiwany format audio")
+                try:
+                    audio = base64.b64decode(audio_base64, validate=True)
+                except (binascii.Error, ValueError):
+                    raise HTTPException(400, "Nieprawidłowy base64 audio") from None
+                if not audio:
+                    raise HTTPException(400, "Puste audio")
+                if len(audio) > MAX_AUDIO_BYTES:
+                    raise HTTPException(413, "Nagranie jest za duże")
+                filename = f"audio.{audio_format}"
+        elif content_type.startswith("audio/"):
+            subtype = content_type.split("/", 1)[1]
+            audio_format = BOOTH_AUDIO_FORMATS.get(subtype)
+            if audio_format is None:
+                raise HTTPException(415, "Nieobsługiwany format audio")
+            call_id = request.headers.get("x-call-id", "")
+            transcript = None
+            audio = raw
+            if len(audio) > MAX_AUDIO_BYTES:
+                raise HTTPException(413, "Nagranie jest za duże")
+            filename = f"audio.{audio_format}"
+        else:
+            raise HTTPException(415, "Wymagany application/json albo audio/*")
+
+        if not BOOTH_CALL_ID_RE.fullmatch(call_id):
+            raise HTTPException(400, "Nieprawidłowy callId")
+        return call_id, transcript, audio, filename
+
+    @app.post("/v1/booth/lookup")
+    async def booth_lookup(
+        request: Request, device: DeviceToken = Depends(require_device)
+    ) -> JSONResponse:
+        """Audio albo transkrypt -> krótka odpowiedź z cytatami z korpusu ePapug."""
+        profile = profiles.get(device.app)
+        if profile is None or not profile.booth:
+            raise HTTPException(403, "Profil nie obsługuje trybu budki")
+        if booth_service is None:
+            raise HTTPException(503, "Tryb budki nie jest skonfigurowany")
+        raw = await request.body()
+        verify_booth_hmac(request, raw)
+        call_id, transcript, audio, filename = parse_booth_request(request, raw)
+        started = time.monotonic()
+        model = profile.models[0] if profile.models else "whisper"
+        try:
+            result = await booth_service.answer(
+                call_id=call_id,
+                transcript=transcript,
+                audio=audio,
+                filename=filename,
+                limit=profile.booth_limit,
+                min_score=profile.booth_min_score,
+                rerank_model=model,
+                answer_model=model,
+            )
+        except BoothError as exc:
+            ms = int((time.monotonic() - started) * 1000)
+            store.add_usage(profile.key, model, 0, 0, exc.code, ms)
+            log.warning("booth call=%s outcome=%s ms=%d", call_id, exc.code, ms)
+            return JSONResponse(
+                {"callId": call_id, "error": str(exc), "code": exc.code},
+                exc.status,
+                headers={**SECURITY_HEADERS, "X-Versus-Profile": profile.key},
+            )
+        ms = int((time.monotonic() - started) * 1000)
+        outcome = "ok" if result.get("outcome") == "ok" else str(result.get("reason") or "refused")
+        store.add_usage(profile.key, model, 0, 0, outcome, ms)
+        # Logi tylko metadane: callId, wynik, czas, długość i liczba cytatów. Bez treści.
+        log.info(
+            "booth call=%s outcome=%s ms=%d chars=%d citations=%d candidates=%d",
+            call_id,
+            outcome,
+            ms,
+            len(result.get("answer") or ""),
+            len(result.get("citations") or []),
+            len(result.get("candidates") or []),
+        )
+        return JSONResponse(
+            result, headers={**SECURITY_HEADERS, "X-Versus-Profile": profile.key}
+        )
 
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
     # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.

@@ -52,6 +52,44 @@ Wykonuje właściciel lub operator z dostępem; to nie jest część PR.
 3. Sprawdź `/ready` i jedno zapytanie starą aplikacją.
 4. Unieważnij nowe tokeny: `python -m app.security.tokens revoke <id>`.
 
+## Profil budki ZK/AS (`epapug-booth`)
+
+Osobny plik: `deploy/acer/app-profiles.booth.example.json`. Profil ma `booth: true`,
+zakres `["booth"]` i **musi** używać `provider: "ollama"` — walidacja odrzuci
+NVIDIA/Groq/OpenAI oraz nadpisania dostawców. Dzięki temu sprawy karne osadzonych
+(art. 10 RODO) nie trafiają do chmury.
+
+```json
+{
+  "epapug-booth": {
+    "name": "ePapug — budka ZK/AS",
+    "models": ["hf.co/speakleash/Bielik-4.5B-v3.0-Instruct-GGUF:Q8_0"],
+    "provider": "ollama",
+    "scopes": ["booth"],
+    "booth": true,
+    "booth_limit": 5,
+    "booth_min_score": 3.0,
+    "daily_calls": 2000,
+    "rate_per_min": 10,
+    "redact": true,
+    "locale": "pl"
+  }
+}
+```
+
+Token lokalnie:
+
+```bash
+export EDGE_TOKENS_FILE="$HOME/.versus/dev-tokens.json"
+python -m app.security.tokens add-service epapug-booth "ePapug budka" --scopes booth --out "$HOME/.versus/epapug-booth.token"
+```
+
+Konfiguracja serwera (tylko nazwy zmiennych; wartości w `/etc/versus.env`, 0600):
+`EDGE_BOOTH_CORPUS_DIR` (read-only `public/corpus`), `EDGE_BOOTH_HMAC_SECRET`,
+`EDGE_BOOTH_HMAC_WINDOW_S`, `EDGE_BOOTH_MAX_TRANSCRIPT_CHARS`,
+`EDGE_BOOTH_ANSWER_MODE` (`llm`/`extractive`), `EDGE_BOOTH_RERANK`,
+`EDGE_WHISPER_URL`, `EDGE_OLLAMA_URL`. Szczegóły: `docs/BOOTH.md`.
+
 ## Czego nie robić
 
 - Nie wpisywać tokenów do repo, PR, czatu ani logów.
