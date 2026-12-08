@@ -121,6 +121,7 @@ components:
       additionalProperties: false
       required: [outcome, stateDate, reason, message, candidates]
       properties:
+        callId: {type: string, description: 'Identyfikator wewnętrzny (opcjonalny w web).'}
         outcome: {type: string, enum: [refused]}
         stateDate:
           type: string

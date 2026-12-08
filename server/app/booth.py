@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from .security.redact import mask_all, sanitize_canaries
+from .nvidia import NvidiaTimeout
 from .stt import SttError, SttTimeout, Transcriber
 
 _TRANSLATE = str.maketrans("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ", "acelnoszzACELNOSZZ")
@@ -681,6 +682,8 @@ class LLMAnswerer:
             )
         except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
             raise AnswerError("Model lokalny przekroczył czas", "timeout") from exc
+        except NvidiaTimeout as exc:
+            raise AnswerError("Model nie odpowiedział w czasie", "timeout") from exc
         except Exception as exc:  # Ollama/HTTP: odmowa, nie zgadywanie
             raise AnswerError("Model lokalny jest niedostępny") from exc
         content = content.strip()

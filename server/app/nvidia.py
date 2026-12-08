@@ -35,6 +35,10 @@ class NvidiaError(RuntimeError):
         self.retryable = retryable
 
 
+class NvidiaTimeout(NvidiaError):
+    """Model nie odpowiedział w budżecie czasu (timeout transportu)."""
+
+
 def _retry_after(value: str | None) -> float | None:
     if not value:
         return None
@@ -152,6 +156,8 @@ class NvidiaClient:
                     break
                 await self._sleep_before_retry(attempt, None)
         log.warning("NIM request failed: %s", type(last_error).__name__ if last_error else "unknown")
+        if isinstance(last_error, httpx.TimeoutException):
+            raise NvidiaTimeout("Model nie odpowiedział w czasie", 504, True) from last_error
         raise NvidiaError("Model jest chwilowo niedostępny", 502, True) from last_error
 
     async def stream(

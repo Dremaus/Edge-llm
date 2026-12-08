@@ -7,7 +7,7 @@ import pytest
 
 from app.config import Settings
 from app.fallback import ModelFallback
-from app.nvidia import NvidiaClient, NvidiaError
+from app.nvidia import NvidiaClient, NvidiaError, NvidiaTimeout
 
 
 def client_with(handler, **kwargs):
@@ -184,3 +184,12 @@ async def test_fallback_does_not_retry_auth_error():
     with pytest.raises(NvidiaError):
         await llm.complete("code", [{"role": "user", "content": "x"}])
     assert primary.calls == ["code"]
+
+@pytest.mark.asyncio
+async def test_timeout_is_reported_as_nvidia_timeout():
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.TimeoutException("timeout", request=request)
+
+    llm = client_with(handler, max_retries=0)
+    with pytest.raises(NvidiaTimeout):
+        await llm.complete("main", [{"role": "user", "content": "Hej"}])
