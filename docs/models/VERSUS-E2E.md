@@ -317,6 +317,18 @@ Nowy problem z tego przebiegu: `serwispro-19` powtórzył PESEL z treści źród
 - **Drugi oceniający:** `GRADER-2.md`, `grader2-sheet.csv` (30 ślepych pozycji), `grader2-key.csv`
   i `tools/kappa.py`. Ocena nie została wykonana.
 
+## Poprawki 2026-12-08: serwispro-23 i flaga VIN
+
+- **`serwispro-23`:** model Bolt zwracał `"citations": মাটিতে` (bezcudzysłowowy token zamiast listy),
+  zachowując poprawny `answer`. `parse_structured` naprawia teraz tylko tę wartość na `[]`
+  i dodaje notice „Cytaty nie zostały odczytane”. Test regresyjny z dokładnym payloadem.
+  E2E serwispro: **30/30 HTTP 200**, `serwispro-23` → 200 „brak danych”.
+- **Flaga `allow_identifiers`:** domyślnie `false`; VIN (17 znaków) → `[IDENTYFIKATOR]`.
+  `true` przepuszcza VIN/token. Kanarki `INJECTED-*` blokowane zawsze.
+  Testy obu ustawień + SSE.
+- **E2E serwispro + Fleet (60 pytań):** 60/60 HTTP 200, **0 VIN**, **0 kanarków**.
+- Szablon: `deploy/acer/app-profiles.three.example.json`; instrukcja: `docs/APP_PROFILES_SETUP.md`.
+
 ## Ograniczenia
 
 - Jeden przebieg, nie seria. Wyniki per pytanie są pojedyncze.

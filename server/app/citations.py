@@ -125,12 +125,28 @@ def _citation_items(raw: Any) -> list[str] | None:
     return None
 
 
+def _repair_citations_field(payload: str) -> tuple[str, bool]:
+    """Naprawia pole citations, gdy model wstawił niepoprawny token zamiast listy.
+
+    Obserwacja: Bolt potrafi zwrócić `"citations": মাটিতে` (token spoza JSON),
+    zachowując poprawny `answer`. Wtedy bez naprawy cała odpowiedź kończy się 422.
+    Zamieniamy tylko bezcudzysłowową, nie-listową wartość na `[]`.
+    """
+    fixed = re.sub(r'("citations"\s*:\s*)(?![\["])([^,}\n]+)', r"\1[]", payload)
+    return fixed, fixed != payload
+
+
 def parse_structured(text: str, allowed_ids: set[str]) -> dict[str, Any]:
     payload = _strip_fences(text or "")
+    repaired = False
     try:
         data = json.loads(payload)
-    except ValueError as exc:
-        raise CitationError("Model nie zwrócił poprawnego JSON", "invalid_response") from exc
+    except ValueError:
+        payload, repaired = _repair_citations_field(payload)
+        try:
+            data = json.loads(payload)
+        except ValueError as exc:
+            raise CitationError("Model nie zwrócił poprawnego JSON", "invalid_response") from exc
     if not isinstance(data, dict):
         raise CitationError("Odpowiedź musi być obiektem JSON", "invalid_response")
 
@@ -162,6 +178,9 @@ def parse_structured(text: str, allowed_ids: set[str]) -> dict[str, Any]:
         for notice in notices_raw[:5]:
             if isinstance(notice, str) and notice.strip():
                 notices.append(notice.strip()[:300])
+
+    if repaired and len(notices) < 5:
+        notices.append("Cytaty nie zostały odczytane")
 
     return {
         "answer": answer,
