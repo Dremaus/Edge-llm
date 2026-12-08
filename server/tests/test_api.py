@@ -438,7 +438,11 @@ def test_web_ui_is_served_with_ui_csp():
     assert "/app.js" in response.text
     csp = response.headers["Content-Security-Policy"]
     assert "script-src 'self'" in csp
+    assert "style-src 'self'" in csp
+    assert "'unsafe-inline'" not in csp
     assert "default-src 'none'" not in csp
+    assert "style=" not in response.text.lower()
+    assert "<style" not in response.text.lower()
     assert "camera=()" in response.headers["Permissions-Policy"]
     assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
 

@@ -113,7 +113,7 @@ class ReposForbidden(Exception):
 
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
 UI_CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
     "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
     "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )

@@ -1,0 +1,271 @@
+{
+  "generatedAt": "2026-12-08T22:36:56.537Z",
+  "base": "http://127.0.0.1:49261/",
+  "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  "runs": {
+    "375-dark-pairing": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": true,
+      "app": false,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-dark-empty": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-dark-conversation": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 1,
+      "styleTargets": [
+        {
+          "tag": "textarea",
+          "id": "input",
+          "style": "height: 44px;"
+        }
+      ],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-dark-settings": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-dark-repos": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-light-pairing": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": true,
+      "app": false,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-light-empty": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-light-conversation": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 1,
+      "styleTargets": [
+        {
+          "tag": "textarea",
+          "id": "input",
+          "style": "height: 44px;"
+        }
+      ],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-light-settings": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "375-light-repos": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-dark-pairing": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": true,
+      "app": false,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-dark-empty": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-dark-conversation": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 1,
+      "styleTargets": [
+        {
+          "tag": "textarea",
+          "id": "input",
+          "style": "height: 44px;"
+        }
+      ],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-dark-settings": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-dark-repos": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-light-pairing": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": true,
+      "app": false,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-light-empty": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-light-conversation": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 1,
+      "styleTargets": [
+        {
+          "tag": "textarea",
+          "id": "input",
+          "style": "height: 44px;"
+        }
+      ],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-light-settings": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    },
+    "1280-light-repos": {
+      "violations": [],
+      "styleElements": 0,
+      "styleAttributes": 0,
+      "styleTargets": [],
+      "pairing": false,
+      "app": true,
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "problems": []
+    }
+  }
+}

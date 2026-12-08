@@ -138,7 +138,7 @@ Zrzuty: `dist/apk-versus-050.png`, `dist/apk-picked.png`, `dist/apk-vision.png`,
 - Brak kluczy w repo: `git grep -n "nvapi-\|AIza\|xai-"` bez trafień (klucze w plikach
   poza repo).
 - `.env`, `.data/`, `secrets/`, `*.jks` w `.gitignore`.
-- CSP: `script-src 'self'`, bez `unsafe-inline` dla skryptów.
+- CSP: `script-src 'self'` i `style-src 'self'`, bez `unsafe-inline`.
 - `/ready` nie zwraca klucza ani adresów wewnętrznych.
 - Token urządzenia: 256 bitów, na dysku tylko SHA-256.
 - Rate limit per device, lockout po nieudanych próbach; `X-Forwarded-For` izoluje
