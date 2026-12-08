@@ -172,7 +172,7 @@ def test_tokens_are_unique_and_long():
 
 # --- maskowanie PII (faza 0.4) ------------------------------------------
 PII_CASES = [
-    ("44051401359", "[PESEL]"),
+    ("44051401350", "[PESEL]"),
     ("5260250995", "[NIP]"),
     ("123456785", "[REGON]"),
     ("12345678500002", "[REGON]"),
@@ -191,7 +191,6 @@ def test_mask_pii_each_pattern(raw, label):
 @pytest.mark.parametrize(
     "raw",
     [
-        "44051401358",  # PESEL z błędną sumą
         "1234567890",  # NIP z błędną sumą
         "123456780",  # REGON z błędną sumą
         "PL00109010140000071219812874",  # IBAN z błędną sumą
@@ -203,11 +202,16 @@ def test_mask_pii_keeps_invalid_numbers(raw):
     assert mask_pii(text) == text
 
 
+def test_mask_pii_masks_invalid_pesel_by_pattern():
+    # PESEL maskujemy po wzorcu 11 cyfr, nie po sumie kontrolnej.
+    assert mask_pii("dane: 44051401358 koniec") == "dane: [PESEL] koniec"
+
+
 def test_mask_all_keeps_secrets_and_pii():
-    text = "klucz sk-proj-abcdefghijklmnopqrstuvwxyz012345, PESEL 44051401359"
+    text = "klucz sk-proj-abcdefghijklmnopqrstuvwxyz012345, PESEL 44051401350"
     masked = mask_all(text)
     assert "sk-proj" not in masked and "[SEKRET]" in masked
-    assert "44051401359" not in masked and "[PESEL]" in masked
+    assert "44051401350" not in masked and "[PESEL]" in masked
 
 
 # --- limity -------------------------------------------------------------

@@ -205,7 +205,7 @@ def test_daily_budget_returns_429_before_calling_model():
 
 
 PII_INPUT = (
-    "PESEL 44051401359, NIP 5260250995, REGON 123456785, "
+    "PESEL 44051401350, NIP 5260250995, REGON 123456785, "
     "IBAN PL61109010140000071219812874, telefon +48 501 234 567, e-mail jan.kowalski@example.com."
 )
 
@@ -215,7 +215,7 @@ def test_service_chat_masks_pii_before_model():
     assert chat(ctx, ctx["service"], messages=[{"role": "user", "content": PII_INPUT}]).status_code == 200
     _, messages, _ = ctx["llm"].seen[-1]
     text = json.dumps(messages, ensure_ascii=False)
-    for raw in ("44051401359", "5260250995", "123456785", "PL61109010140000071219812874", "501 234 567", "jan.kowalski@example.com"):
+    for raw in ("44051401350", "5260250995", "123456785", "PL61109010140000071219812874", "501 234 567", "jan.kowalski@example.com"):
         assert raw not in text
     for label in ("[PESEL]", "[NIP]", "[REGON]", "[IBAN]", "[TELEFON]", "[E-MAIL]"):
         assert label in text

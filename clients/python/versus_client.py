@@ -82,19 +82,6 @@ def _digits(value: str) -> str:
     return "".join(ch for ch in value if ch.isdigit())
 
 
-def _valid_pesel(value: str) -> bool:
-    digits = _digits(value)
-    weights = (1, 3, 7, 9, 1, 3, 7, 9, 1, 3)
-    total = sum(int(d) * w for d, w in zip(digits[:10], weights))
-    month, day = int(digits[2:4]), int(digits[4:6])
-    return (
-        len(digits) == 11
-        and (10 - total % 10) % 10 == int(digits[10])
-        and 1 <= month % 20 <= 12
-        and 1 <= day <= 31
-    )
-
-
 def _valid_nip(value: str) -> bool:
     digits = _digits(value)
     weights = (6, 5, 7, 2, 3, 4, 5, 6, 7)
@@ -136,9 +123,8 @@ def mask_pii(text: str) -> str:
         return PII_LABELS["iban"] if _valid_iban(match.group(0)) else match.group(0)
 
     text = _IBAN_RE.sub(replace_iban, text)
-    text = _PESEL_RE.sub(
-        lambda m: PII_LABELS["pesel"] if _valid_pesel(m.group(0)) else m.group(0), text
-    )
+    # PESEL po wzorcu 11 cyfr, nie po sumie kontrolnej (spójne z serwerem).
+    text = _PESEL_RE.sub(PII_LABELS["pesel"], text)
     text = _NIP_RE.sub(lambda m: PII_LABELS["nip"] if _valid_nip(m.group(0)) else m.group(0), text)
     text = _REGON_RE.sub(
         lambda m: PII_LABELS["regon"] if _valid_regon(m.group(0)) else m.group(0), text

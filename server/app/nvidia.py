@@ -55,7 +55,11 @@ class NvidiaClient:
         timeout_s: float = 300.0,
         max_retries: int = 2,
         transport: httpx.AsyncBaseTransport | None = None,
+        provider_label: str = "NVIDIA",
+        extra_headers: dict[str, str] | None = None,
     ) -> None:
+        self._provider = provider_label
+        self._extra_headers = dict(extra_headers or {})
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key.strip()
         self._timeout = httpx.Timeout(timeout_s, connect=15.0, write=30.0, read=timeout_s)
@@ -67,12 +71,15 @@ class NvidiaClient:
 
     def _headers(self, stream: bool = False) -> dict[str, str]:
         if not self._api_key:
-            raise NvidiaError("Brak klucza NVIDIA_API_KEY na serwerze", 503, False)
+            raise NvidiaError(
+                f"Brak klucza dla dostawcy {self._provider} na serwerze", 503, False
+            )
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
             "Accept": "text/event-stream" if stream else "application/json",
             "User-Agent": "versus/0.5",
+            **self._extra_headers,
         }
         return headers
 
@@ -132,7 +139,7 @@ class NvidiaClient:
                     await self._sleep_before_retry(attempt, response)
                     continue
                 if response.status_code >= 400:
-                    raise _error_from_response(response)
+                    raise _error_from_response(response, provider=self._provider)
                 try:
                     return response.json()
                 except ValueError as exc:
@@ -165,7 +172,7 @@ class NvidiaClient:
                     ) as response:
                         if response.status_code >= 400:
                             body = (await response.aread()).decode("utf-8", "replace")
-                            error = _error_from_response(response, body)
+                            error = _error_from_response(response, body, provider=self._provider)
                             if response.status_code in RETRYABLE and attempt < self._max_retries:
                                 await self._sleep_before_retry(attempt, response)
                                 continue
@@ -197,7 +204,7 @@ class NvidiaClient:
                     await self._sleep_before_retry(attempt, response)
                     continue
                 if response.status_code >= 400:
-                    raise _error_from_response(response)
+                    raise _error_from_response(response, provider=self._provider)
                 return [str(m["id"]) for m in response.json().get("data", []) if m.get("id")]
             except NvidiaError:
                 raise
@@ -212,7 +219,9 @@ class NvidiaClient:
         return []
 
 
-def _error_from_response(response: httpx.Response, body: str | None = None) -> NvidiaError:
+def _error_from_response(
+    response: httpx.Response, body: str | None = None, provider: str = "NVIDIA"
+) -> NvidiaError:
     status = response.status_code
     detail = ""
     raw = body
@@ -229,17 +238,17 @@ def _error_from_response(response: httpx.Response, body: str | None = None) -> N
             detail = raw
     detail = " ".join(detail.split())[:240]
     if status == 401:
-        message = "Klucz NVIDIA jest nieprawidłowy lub wygasł"
+        message = f"Klucz {provider} jest nieprawidłowy lub wygasł"
     elif status == 403:
-        message = "Ten klucz NVIDIA nie ma dostępu do wybranego modelu"
+        message = f"Ten klucz {provider} nie ma dostępu do wybranego modelu"
     elif status == 404:
-        message = "Wybrany model nie istnieje w katalogu NVIDIA"
+        message = f"Wybrany model nie istnieje w katalogu {provider}"
     elif status == 429:
-        message = "Limit zapytań NVIDIA został osiągnięty. Spróbuj za chwilę."
+        message = f"Limit zapytań {provider} został osiągnięty. Spróbuj za chwilę."
     elif status >= 500:
-        message = "NVIDIA NIM jest chwilowo niedostępny"
+        message = f"{provider} jest chwilowo niedostępny"
     else:
-        message = "NVIDIA odrzuciła zapytanie"
+        message = f"{provider} odrzucił zapytanie"
     if detail and status not in (401, 403):
         message = f"{message}: {detail}"
     return NvidiaError(message, status, status in RETRYABLE)

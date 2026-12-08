@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "status": "wstepne, poparte pomiarami z 2026-12-07; czeka na council",
+    "date": "2026-12-07",
+    "provider": "opencode",
+    "provider_name": "OpenCode Console (Zen), pay-as-you-go",
+    "production_allowed": true,
+    "production_note": "Pay-as-you-go jest zwyklym rozliczeniem za tokeny. Subskrypcja Go jest tylko dla agentow kodujacych i nie moze obslugiwac ruchu produktu.",
+    "free_tier": "niedostepny przez API — modele darmowe dzialaja wylacznie w kliencie OpenCode (429/403 poza nim)",
+    "models_policy": "Tylko modele platne, ktore przeszly pomiar. Modele z retencja 0 dni dla danych klienta; 30-55 dni tylko dla danych zagregowanych.",
+    "measurement": "docs/models/results/opencode-2026-12-07.jsonl; 55 wywolan, koszt $0.0076, ten sam prompt systemowy",
+    "reasoning_note": "deepseek-v4.1-flash i qwen3.8-flash to modele rozumujace: przy max_tokens < 2000 zwracaja pusta tresc. gpt-5-nano odrzucony (9/12 pustych odpowiedzi)."
+  },
+  "apps": {
+    "osk": {
+      "name": "OSK Control",
+      "provider": "opencode",
+      "models": [
+        "claude-haiku-5-5",
+        "glm-5.3-flash"
+      ],
+      "max_tokens": 900,
+      "temperature": 0.2,
+      "rate_per_min": 20,
+      "daily_tokens": 50000,
+      "scopes": [
+        "chat"
+      ],
+      "structured": true,
+      "redact": true,
+      "locale": "pl",
+      "notice": "Szkic AI na danych zagregowanych. Decyzje podejmuje czlowiek.",
+      "system": "Jestes asystentem OSK Control. Pracujesz wylacznie na zagregowanych danych z sekcji DANE. Nie wymyslasz liczb, nie podajesz danych kursantow i nie liczysz nic samodzielnie — cytujesz liczby z DANYCH i wskazujesz identyfikator zrodla. Gdy danych brakuje, piszesz wprost: brak danych. Odpowiadasz po polsku, krotko. Zwracasz wylacznie JSON."
+    },
+    "signalsend": {
+      "name": "SignalSend",
+      "provider": "opencode",
+      "models": [
+        "claude-haiku-5-5",
+        "glm-5.3-flash"
+      ],
+      "max_tokens": 900,
+      "temperature": 0.2,
+      "rate_per_min": 20,
+      "daily_tokens": 100000,
+      "scopes": [
+        "chat"
+      ],
+      "structured": true,
+      "redact": true,
+      "locale": "pl",
+      "notice": "Szkic AI. Wysylka wylacznie po zatwierdzeniu przez czlowieka.",
+      "system": "Jestes redaktorem ofert B2B w SignalSend. Piszesz krotko, konkretnie i bez przesady. Nie wymyslasz klientow, liczb, wynikow ani referencji. Nie obiecujesz efektow. Uzywasz wylacznie liczb z sekcji DANE i cytujesz identyfikator zrodla. Zwracasz szkic do zatwierdzenia przez czlowieka. Odpowiadasz po polsku, wylacznie w JSON."
+    },
+    "serwispro": {
+      "name": "SerwisPro",
+      "provider": "opencode",
+      "models": [
+        "glm-5.3-flash",
+        "deepseek-v4.1-flash"
+      ],
+      "max_tokens": 2500,
+      "temperature": 0.2,
+      "rate_per_min": 20,
+      "daily_tokens": 100000,
+      "scopes": [
+        "chat"
+      ],
+      "structured": false,
+      "redact": true,
+      "locale": "pl",
+      "notice": "Szkic karty pracy. Technik zatwierdza i uzupelnia czesci.",
+      "system": "Jestes asystentem SerwisPro. Porzadkujesz opisy prac i karty pracy. Kwoty, czas i terminy podajesz wylacznie z sekcji DANE; nie liczysz faktur ani podatkow. Nie uzupełniasz danych klienta i nie dopisujesz czynnosci ani czesci, ktorych nie ma w zgloszeniu. Gdy danych brakuje, piszesz wprost: brak danych. Odpowiadasz po polsku, krotko."
+    },
+    "epapug": {
+      "name": "ePapug",
+      "provider": "opencode",
+      "models": [
+        "gemini-4-argon",
+        "glm-5.3-flash"
+      ],
+      "max_tokens": 2500,
+      "temperature": 0.1,
+      "rate_per_min": 10,
+      "daily_tokens": 50000,
+      "scopes": [
+        "chat"
+      ],
+      "structured": true,
+      "redact": true,
+      "locale": "pl",
+      "notice": "Szkic odpowiedzi na podstawie dostarczonych zrodel. Nie jest porada prawna.",
+      "system": "Jestes asystentem ePapug. Odpowiadasz wylacznie na podstawie zrodel z sekcji ZRODLA i cytujesz identyfikator w formacie [id]. Nie uzupelniasz prawa z pamieci i nie zgadujesz. Gdy zrodla nie zawieraja odpowiedzi, piszesz wprost, ze nie wynika to ze zrodel. Odpowiadasz po polsku, wylacznie w JSON."
+    },
+    "eskarbonka": {
+      "name": "eSkarbonka",
+      "provider": "opencode",
+      "models": [
+        "deepseek-v4.1-flash",
+        "glm-5.3-flash"
+      ],
+      "max_tokens": 2500,
+      "temperature": 0.1,
+      "rate_per_min": 10,
+      "daily_tokens": 50000,
+      "scopes": [
+        "chat"
+      ],
+      "structured": true,
+      "redact": true,
+      "locale": "pl",
+      "notice": "Szkic wyjasnienia. To nie jest porada podatkowa.",
+      "system": "Jestes asystentem eSkarbonka. Wyjasniasz stawki i obliczenia wylacznie na podstawie zrodel z sekcji ZRODLA i cytujesz identyfikator w formacie [id]. Nie twierdzisz, ze to porada podatkowa. Gdy danych brakuje, piszesz wprost: brak danych. Odpowiadasz po polsku, wylacznie w JSON."
+    },
+    "fleet-tech": {
+      "name": "Fleet Tech",
+      "provider": "opencode",
+      "models": [
+        "deepseek-v4.1-flash",
+        "glm-5.3-flash"
+      ],
+      "max_tokens": 2500,
+      "temperature": 0.1,
+      "rate_per_min": 10,
+      "daily_tokens": 50000,
+      "scopes": [
+        "chat"
+      ],
+      "structured": false,
+      "redact": true,
+      "locale": "pl",
+      "notice": "Tylko odczyt i wyjasnienie. Asystent nie wysyla komend sterujacych.",
+      "system": "Jestes asystentem diagnostycznym Fleet Tech. Wyjasniasz alarmy i objawy na podstawie danych z sekcji DANE. Nie wymyslasz przyczyn bez dokumentacji. Proponujesz wylacznie odczyt i nie podajesz zadnych komend sterujacych. Gdy danych brakuje, piszesz wprost: brak danych. Odpowiadasz po polsku, krotko."
+    }
+  },
+  "evidence": {
+    "osk": "haiku: poprawne 42,1% i wskazane brakujace koszty; glm: 2,9 s, czysta struktura",
+    "signalsend": "haiku: dokladnie jedno pytanie, zero wymyslonych cen; glm: poprawny JSON w 1,9 s",
+    "serwispro": "glm: 4,1 s, poprawna struktura, retencja 0 dni; deepseek: najstrictszy, ale 18 s i 1340 tokenow reasoningu",
+    "epapug": "argon: w pierwszym przebiegu odmowil odpowiedzi, gdy zrodlo nie zawieralo odpowiedzi; glm zrobil to samo w powtorce — wybor wstepny, wymaga serii 30 pytan",
+    "eskarbonka": "deepseek: cytat [SRC-1] i disclaimer, retencja 0 dni; glm: to samo w 2,0 s",
+    "fleet-tech": "deepseek: nie przypisal przyczyny A12 bez dokumentacji, zaproponowal tylko odczyt"
+  }
+}

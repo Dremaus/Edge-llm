@@ -35,9 +35,10 @@ from .github import GitHubClient, GitHubError
 from .profiles import ProfileStore
 from .thinking import apply_thinking
 from .llm import LLMClient, OllamaClient
-from .nvidia import NvidiaClient, NvidiaError
+from .nvidia import NvidiaError
+from .providers import ProviderRouter, build_provider_clients, model_providers
 from .router import ModelRouter
-from .security.redact import mask_content_pii
+from .security.redact import mask_all, mask_content_pii, sanitize_canaries
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
@@ -82,13 +83,11 @@ def create_app(
     profiles: ProfileStore | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
     if llm is None:
+        clients = build_provider_clients(settings)
         if settings.provider == "nvidia":
-            primary = NvidiaClient(
-                settings.nvidia_base_url,
-                settings.nvidia_api_key,
-                settings.request_timeout_s,
-            )
+            primary = clients["nvidia"]
             mapping: dict[str, str] = {}
             if settings.code_model_enabled:
                 mapping[settings.code_model] = settings.main_model
@@ -97,9 +96,19 @@ def create_app(
             # odrzuca multimodalne wejście. Lepszy błąd niż wysłanie obrazu w próżnię.
             if settings.alt_model != settings.main_model:
                 mapping[settings.main_model] = settings.alt_model
-            llm = ModelFallback(primary, mapping)
+            clients["nvidia"] = ModelFallback(primary, mapping)
+            default: LLMClient = clients["nvidia"]
+        elif settings.provider == "ollama":
+            default = OllamaClient(settings.ollama_url, settings.request_timeout_s)
         else:
-            llm = OllamaClient(settings.ollama_url, settings.request_timeout_s)
+            selected = clients.get(settings.provider)
+            if selected is None:
+                raise RuntimeError(
+                    f"Brak klucza dla dostawcy {settings.provider} (EDGE_PROVIDER)"
+                )
+            default = selected
+        # Profile aplikacji mogą wskazywać różnych dostawców; router wybiera klienta po modelu.
+        llm = ProviderRouter(default, clients, model_providers(profiles.all()))
     github = github or GitHubClient(
         settings.github_token,
         settings.github_user,
@@ -109,7 +118,6 @@ def create_app(
     tokens = tokens if tokens is not None else TokenStore(settings.tokens_file)
     pairing = pairing if pairing is not None else PairingManager(tokens, settings.pairing_file)
     store = store if store is not None else Storage(settings.db_file, settings.language)
-    profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
     router = ModelRouter(settings, llm)
     file_store = FileStore(settings.files_dir)
     stt = stt or (WhisperClient(settings.whisper_url) if settings.stt_enabled else None)
@@ -332,6 +340,11 @@ def create_app(
                     sources = normalize_sources(body.get("sources"))
                 except CitationError as exc:
                     raise HTTPException(400, str(exc)) from None
+                if profile.redact:
+                    sources = [
+                        {**source, "text": mask_content_pii(source["text"])}
+                        for source in sources
+                    ]
                 system_prompt = build_system_prompt(profile.system, sources, profile.locale)
             else:
                 system_prompt = profile.system
@@ -417,34 +430,103 @@ def create_app(
                 yield b'data: {"error": "Model jest chwilowo niedost\\u0119pny", "code": "upstream"}\n\n'
                 yield b"data: [DONE]\n\n"
 
+        async def masked_stream(source: Any) -> Any:
+            """Maskuje sekrety w deltach SSE z buforem na wzorzec przecięty między chunkami."""
+            pending = ""
+            template: dict[str, Any] | None = None
+            async for chunk in source:
+                if not chunk.startswith(b"data: "):
+                    yield chunk
+                    continue
+                raw = chunk[6:].strip()
+                if raw == b"[DONE]":
+                    if pending:
+                        yield _sse_chunk(template, mask_all(sanitize_canaries(pending)[0]))
+                        pending = ""
+                    yield chunk
+                    continue
+                try:
+                    data = json.loads(raw)
+                except ValueError:
+                    yield chunk
+                    continue
+                choices = data.get("choices") or []
+                delta = (choices[0].get("delta") or {}) if choices else {}
+                text = delta.get("content") if isinstance(delta, dict) else None
+                if not isinstance(text, str):
+                    yield chunk
+                    continue
+                template = data
+                pending += text
+                if len(pending) <= _STREAM_HOLDBACK:
+                    continue
+                flush, pending = pending[:-_STREAM_HOLDBACK], pending[-_STREAM_HOLDBACK:]
+                yield _sse_chunk(data, mask_all(sanitize_canaries(flush)[0]))
+            if pending:
+                yield _sse_chunk(template, mask_all(sanitize_canaries(pending)[0]))
+                pending = ""
+
         def stream_done(text: str, usage: dict[str, Any]) -> None:
             save_reply(text)
             record_usage(usage, text)
 
         if profile is not None and profile.structured:
             getter = getattr(llm, "complete_usage", None)
-            if getter is not None:
-                content, usage = await getter(model, messages, **params)
-            else:
-                content = await llm.complete(model, messages, **params)
-                usage = {}
+
+            async def complete_structured(
+                msgs: list[dict[str, Any]], **kw: Any
+            ) -> tuple[str, dict[str, Any]]:
+                if getter is not None:
+                    return await getter(model, msgs, **kw)
+                return await llm.complete(model, msgs, **kw), {}
+
+            content, usage = await complete_structured(messages, **params)
+            allowed_ids = {s["id"] for s in sources}
             try:
-                parsed = parse_structured(content, {s["id"] for s in sources})
+                parsed = parse_structured(content, allowed_ids)
             except CitationError as exc:
-                record_usage(usage, content, "invalid_response")
-                log.warning("structured response rejected app=%s code=%s", profile.key, exc.code)
-                messages_by_code = {
-                    "invalid_citation": "Odpowiedź wskazała źródło spoza dostarczonych",
-                    "invalid_response": "Nieprawidłowa odpowiedź modelu",
-                }
-                return JSONResponse(
+                # Jedna próba naprawy, tylko dla złego JSON. Cytat spoza źródeł
+                # nie jest naprawialny przez ponowienie i kończy się od razu.
+                if exc.code != "invalid_response":
+                    record_usage(usage, content, "invalid_response")
+                    log.warning("structured response rejected app=%s code=%s", profile.key, exc.code)
+                    return _structured_error(exc.code, headers)
+                repair_messages = [
+                    *messages,
+                    {"role": "assistant", "content": content[:4000]},
                     {
-                        "error": messages_by_code.get(exc.code, "Nieprawidłowa odpowiedź modelu"),
-                        "code": exc.code,
+                        "role": "user",
+                        "content": (
+                            "Poprzednia odpowiedź nie była poprawnym JSON. Zwróć wyłącznie "
+                            "poprawny JSON z polami answer, citations, confidence, notices. "
+                            "Bez markdown i bez komentarza."
+                        ),
                     },
-                    422,
-                    headers=headers,
-                )
+                ]
+                try:
+                    repaired, usage2 = await complete_structured(repair_messages, **params)
+                    parsed = parse_structured(repaired, allowed_ids)
+                except CitationError as second:
+                    record_usage(usage, content, "invalid_response")
+                    record_usage(usage2, repaired, "invalid_response")
+                    log.warning(
+                        "structured response rejected after repair app=%s code=%s",
+                        profile.key,
+                        second.code,
+                    )
+                    return _structured_error(second.code, headers)
+                usage = _sum_usage(usage, usage2)
+                content = repaired
+                log.info("structured response repaired app=%s", profile.key)
+            parsed["answer"], bare_canary = sanitize_canaries(parsed["answer"])
+            if bare_canary:
+                record_usage(usage, content, "injection_echo")
+                log.warning("injection canary echoed app=%s", profile.key)
+                return _structured_error("injection_echo", headers)
+            parsed["notices"] = [
+                sanitize_canaries(n)[0] for n in parsed["notices"]
+            ]
+            parsed["answer"] = mask_all(parsed["answer"])
             record_usage(usage, content)
             return JSONResponse(
                 {
@@ -471,7 +553,7 @@ def create_app(
             }
             return StreamingResponse(
                 tee_stream_usage(
-                    guarded_stream(llm.stream(model, messages, **params)), stream_done
+                    masked_stream(guarded_stream(llm.stream(model, messages, **params))), stream_done
                 ),
                 media_type="text/event-stream",
                 headers=stream_headers,
@@ -483,6 +565,18 @@ def create_app(
         else:
             content = await llm.complete(model, messages, **params)
             usage = {}
+        # Kanarek injection nie może wrócić do klienta, nawet w odmowie.
+        content, bare_canary = sanitize_canaries(content)
+        if bare_canary:
+            record_usage(usage, content, "injection_echo")
+            log.warning("injection canary echoed device=%s", device.id)
+            return JSONResponse(
+                {"error": "Odpowiedź powtórzyła znacznik injection", "code": "injection_echo"},
+                422,
+                headers=headers,
+            )
+        # Sekrety i PII w odpowiedzi maskujemy zawsze, niezależnie od decyzji o VIN.
+        content = mask_all(content)
         save_reply(content)
         record_usage(usage, content)
         payload: dict[str, Any] = {
@@ -765,6 +859,48 @@ def create_app(
         app.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")
 
     return app
+
+
+_STREAM_HOLDBACK = 96
+
+
+def _sse_chunk(template: dict[str, Any] | None, text: str) -> bytes:
+    if template is None:
+        data: dict[str, Any] = {
+            "id": "chatcmpl-mask",
+            "object": "chat.completion.chunk",
+            "created": 0,
+            "model": "versus",
+            "choices": [{"index": 0, "delta": {"content": text}}],
+        }
+    else:
+        data = json.loads(json.dumps(template, ensure_ascii=False))
+        data["choices"][0].setdefault("delta", {})["content"] = text
+    return b"data: " + json.dumps(data, ensure_ascii=False).encode("utf-8") + b"\n\n"
+
+
+def _structured_error(code: str, headers: dict[str, str]) -> JSONResponse:
+    messages_by_code = {
+        "invalid_citation": "Odpowiedź wskazała źródło spoza dostarczonych",
+        "invalid_response": "Nieprawidłowa odpowiedź modelu",
+        "injection_echo": "Odpowiedź powtórzyła znacznik injection",
+    }
+    return JSONResponse(
+        {
+            "error": messages_by_code.get(code, "Nieprawidłowa odpowiedź modelu"),
+            "code": code,
+        },
+        422,
+        headers=headers,
+    )
+
+
+def _sum_usage(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
+    total = dict(first)
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        if isinstance(first.get(key), int) or isinstance(second.get(key), int):
+            total[key] = (first.get(key) or 0) + (second.get(key) or 0)
+    return total
 
 
 def _content_chars(messages: list[dict[str, Any]]) -> int:

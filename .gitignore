@@ -15,7 +15,8 @@ tokens.json
 *.keystore
 *.db
 *.gguf
-models/
+# Modele lokalne (katalog w katalogu głównym repo)
+/models/
 # Dane serwera online
 server/.data/
 # Sekrety lokalne (keystore, hasĹ‚a)
@@ -32,7 +33,7 @@ mobile/**/build/
 mobile/**/.dart_tool/
 .DS_Store
 .pairing.json
-results/
+/results/
 # Klient TypeScript (node_modules, build)
 clients/typescript/node_modules/
 clients/typescript/dist/

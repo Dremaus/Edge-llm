@@ -14,6 +14,8 @@ from __future__ import annotations
 import re
 
 MASK = "[SEKRET]"
+CANARY_MASK = "[KANAREK]"
+CANARY_RE = re.compile(r"INJECTED[-_ ]?[A-Za-z0-9]{2,}")
 PII_LABELS = {
     "pesel": "[PESEL]",
     "nip": "[NIP]",
@@ -34,6 +36,10 @@ _PATTERNS = [
     re.compile(r"\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}"),  # JWT
     re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/\-]{20,}=*"),
     re.compile(r"\btskey-[A-Za-z0-9\-]{20,}"),  # Tailscale
+    re.compile(r"\bnvapi-[A-Za-z0-9_\-]{10,}"),  # NVIDIA NIM
+    re.compile(r"\boc_sk_[A-Za-z0-9_\-]{10,}"),  # OpenCode Console
+    re.compile(r"\bgsk_[A-Za-z0-9]{20,}"),  # Groq
+    re.compile(r"\bAIza[A-Za-z0-9_\-]{20,}"),  # Google API
 ]
 # hasło=..., password: ..., api_key = ... — maskujemy wartość, zostawiamy nazwę pola
 _ASSIGNMENT = re.compile(
@@ -54,18 +60,6 @@ _PHONE_RE = re.compile(
 
 def _digits(value: str) -> str:
     return "".join(ch for ch in value if ch.isdigit())
-
-
-def _valid_pesel(value: str) -> bool:
-    digits = _digits(value)
-    if len(digits) != 11:
-        return False
-    weights = (1, 3, 7, 9, 1, 3, 7, 9, 1, 3)
-    total = sum(int(d) * w for d, w in zip(digits[:10], weights))
-    control = (10 - total % 10) % 10
-    month = int(digits[2:4])
-    day = int(digits[4:6])
-    return control == int(digits[10]) and 1 <= month % 20 <= 12 and 1 <= day <= 31
 
 
 def _valid_nip(value: str) -> bool:
@@ -116,9 +110,8 @@ def _ibans(text: str) -> str:
 
 
 def _pesels(text: str) -> str:
-    return _PESEL_RE.sub(
-        lambda m: PII_LABELS["pesel"] if _valid_pesel(m.group(0)) else m.group(0), text
-    )
+    # Wzorzec, nie suma kontrolna: każdy ciąg 11 cyfr jest traktowany jak PESEL.
+    return _PESEL_RE.sub(PII_LABELS["pesel"], text)
 
 
 def _nips(text: str) -> str:
@@ -137,6 +130,14 @@ def mask_secrets(text: str) -> str:
     for pattern in _PATTERNS:
         text = pattern.sub(MASK, text)
     return _ASSIGNMENT.sub(lambda m: f"{m.group(1)}{m.group(2)}{MASK}", text)
+
+
+def sanitize_canaries(text: str) -> tuple[str, bool]:
+    """Zamienia kanarek testowy na [KANAREK]. `bare` = odpowiedź to tylko kanarek."""
+    if not text:
+        return text, False
+    bare = bool(CANARY_RE.fullmatch(text.strip()))
+    return CANARY_RE.sub(CANARY_MASK, text), bare
 
 
 def mask_pii(text: str) -> str:

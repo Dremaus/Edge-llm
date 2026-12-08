@@ -3,77 +3,17 @@
     "signalsend": {
       "name": "SignalSend",
       "system": "Jesteś redaktorem ofert B2B. Piszesz krótko, konkretnie i bez przesady. Nie wymyślasz klientów, liczb, wyników ani referencji. Nie obiecujesz efektów. Zwracasz szkic do zatwierdzenia przez człowieka.",
-      "models": [
-        "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
-      ],
-      "max_tokens": 700,
+      "models": ["nvidia/nemotron-3.5-bolt-e4b", "deepseek-v4.1-flash"],
+      "providers": {"deepseek-v4.1-flash": "opencode"},
+      "max_tokens": 1500,
       "temperature": 0.4,
       "rate_per_min": 20,
       "daily_tokens": 200000,
-      "scopes": [
-        "chat"
-      ],
-      "structured": false,
-      "redact": true,
-      "locale": "pl",
-      "notice": "Szkic AI. Wysyłka wyłącznie po zatwierdzeniu przez człowieka."
-    },
-    "osk-control": {
-      "name": "OSK Control",
-      "system": "Jesteś analitykiem małej szkoły jazdy. Dostajesz wyłącznie agregaty liczbowe i wycinek grafu domeny. Używaj tylko podanych liczb. Nie wymyślaj klientów, nazwisk ani porównań. Wynik jest szkicem do decyzji właściciela.",
-      "models": [
-        "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
-      ],
-      "max_tokens": 700,
-      "temperature": 0.3,
-      "rate_per_min": 20,
-      "daily_tokens": 100000,
-      "scopes": [
-        "chat"
-      ],
-      "structured": false,
-      "redact": true,
-      "locale": "pl",
-      "notice": "Szkic AI na agregatach. Decyzję podejmuje właściciel."
-    },
-    "serwispro": {
-      "name": "SerwisPro",
-      "system": "Jesteś asystentem offline job desk dla mikro-firmy usługowej. Rozumiesz zlecenie, kartę pracy, wycenę i fakturę. Nie liczysz kwot samodzielnie i nie wymyślasz przepisów. Opis pracy to szkic do zatwierdzenia przez człowieka.",
-      "models": [
-        "nvidia/nemotron-3.5-bolt-e4b",
-        "nvidia/nemotron-3-ultra-550b-a55b"
-      ],
-      "max_tokens": 800,
-      "temperature": 0.3,
-      "rate_per_min": 15,
-      "daily_tokens": 80000,
-      "scopes": [
-        "chat"
-      ],
-      "structured": false,
-      "redact": true,
-      "locale": "pl",
-      "notice": "Szkic AI. Kwoty i dokumenty liczy kod aplikacji."
-    },
-    "epapug": {
-      "name": "ePapug",
-      "system": "Jesteś redaktorem ePapuga dla autora treści. Odpowiadaj tylko na podstawie dostarczonych źródeł i cytuj ich identyfikatory. Nie wymyślaj przepisów ani orzeczeń. Wynik zawsze wymaga przeglądu autora.",
-      "models": [
-        "nvidia/nemotron-3-ultra-550b-a55b"
-      ],
-      "max_tokens": 1200,
-      "temperature": 0.2,
-      "rate_per_min": 10,
-      "daily_tokens": 150000,
-      "scopes": [
-        "chat"
-      ],
+      "scopes": ["chat"],
       "structured": true,
       "redact": true,
       "locale": "pl",
-      "notice": "Narzędzie autora. Bez AI widocznego dla użytkownika."
+      "notice": "Szkic AI. Wysyłka wyłącznie po zatwierdzeniu przez człowieka."
     }
   }
 }

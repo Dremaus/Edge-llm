@@ -1,0 +1,137 @@
+"""Wybór dostawcy modelu na podstawie profilu aplikacji.
+
+Każdy profil deklaruje jednego dostawcę (`provider`). Router pilnuje, żeby model
+z profilu trafił do właściwego klienta, i odmawia startu, gdy ten sam identyfikator
+modelu jest przypisany do dwóch różnych dostawców.
+
+Dostawcy są zgodni z OpenAI, więc korzystają z tego samego klienta HTTP; różnią się
+adresem, kluczem i etykietą w komunikatach błędów. Klucze czytamy wyłącznie ze
+środowiska.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import AsyncIterator
+from typing import Any
+
+from .config import Settings
+from .llm import LLMClient
+from .nvidia import NvidiaClient, NvidiaError
+from .profiles import PROVIDERS, AppProfile, ProfileError
+
+__all__ = [
+    "PROVIDERS",
+    "ProviderRouter",
+    "build_provider_clients",
+    "model_providers",
+]
+
+
+def build_provider_clients(settings: Settings) -> dict[str, LLMClient]:
+    """Tworzy klientów tylko dla dostawców, którzy mają klucz w środowisku."""
+    clients: dict[str, LLMClient] = {}
+    # Klient NVIDIA powstaje zawsze (tak jak dotychczas); brak klucza daje czytelny 503.
+    clients["nvidia"] = NvidiaClient(
+        settings.nvidia_base_url,
+        settings.nvidia_api_key,
+        settings.request_timeout_s,
+        provider_label="NVIDIA",
+    )
+    if settings.groq_api_key:
+        clients["groq"] = NvidiaClient(
+            settings.groq_base_url,
+            settings.groq_api_key,
+            settings.request_timeout_s,
+            provider_label="Groq",
+        )
+    if settings.google_api_key:
+        clients["google"] = NvidiaClient(
+            settings.google_base_url,
+            settings.google_api_key,
+            settings.request_timeout_s,
+            provider_label="Google",
+        )
+    if settings.opencode_api_key:
+        clients["opencode"] = NvidiaClient(
+            settings.opencode_endpoint,
+            settings.opencode_api_key,
+            settings.request_timeout_s,
+            provider_label="OpenCode",
+            # Go wymaga stabilnego identyfikatora sesji; dla płatnych modeli jest opcjonalny.
+            extra_headers={"x-opencode-session": f"ses_versus_{uuid.uuid4().hex[:12]}"},
+        )
+    return clients
+
+
+def model_providers(profiles: dict[str, AppProfile]) -> dict[str, str]:
+    """Mapa model → dostawca. Konflikt oznacza błąd konfiguracji, nie ciche nadpisanie."""
+    mapping: dict[str, str] = {}
+    for profile in profiles.values():
+        for model in profile.models:
+            provider = profile.providers.get(model, profile.provider)
+            previous = mapping.get(model)
+            if previous is not None and previous != provider:
+                raise ProfileError(
+                    f"Model {model!r} jest przypisany do dwóch dostawców: "
+                    f"{previous} i {provider} (profil {profile.key})"
+                )
+            mapping[model] = provider
+    return mapping
+
+
+class ProviderRouter:
+    """Klient LLM, który kieruje model do dostawcy zadeklarowanego w profilu."""
+
+    def __init__(
+        self,
+        default: LLMClient,
+        clients: dict[str, LLMClient],
+        providers: dict[str, str],
+    ) -> None:
+        self._default = default
+        self._clients = clients
+        self._providers = providers
+
+    def provider_for(self, model: str) -> str:
+        return self._providers.get(model, "")
+
+    def _pick(self, model: str) -> LLMClient:
+        provider = self._providers.get(model)
+        if provider is None:
+            return self._default
+        client = self._clients.get(provider)
+        if client is None:
+            raise NvidiaError(
+                f"Dostawca {provider} nie ma klucza na serwerze", 503, False
+            )
+        return client
+
+    async def complete(self, model: str, messages: list[dict[str, Any]], **params: Any) -> str:
+        return await self._pick(model).complete(model, messages, **params)
+
+    async def complete_usage(
+        self, model: str, messages: list[dict[str, Any]], **params: Any
+    ) -> tuple[str, dict[str, Any]]:
+        client = self._pick(model)
+        usage_method = getattr(client, "complete_usage", None)
+        if usage_method is None:
+            return await client.complete(model, messages, **params), {}
+        return await usage_method(model, messages, **params)
+
+    async def complete_message(
+        self, model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        client = self._pick(model)
+        message_method = getattr(client, "complete_message", None)
+        if message_method is None:
+            raise NvidiaError("Wybrany dostawca nie obsługuje narzędzi", 400, False)
+        return await message_method(model, messages, tools)
+
+    def stream(
+        self, model: str, messages: list[dict[str, Any]], **params: Any
+    ) -> AsyncIterator[bytes]:
+        return self._pick(model).stream(model, messages, **params)
+
+    async def list_models(self) -> list[str]:
+        return await self._default.list_models()

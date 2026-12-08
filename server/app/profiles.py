@@ -33,12 +33,13 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 PROFILE_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
 SCOPES = frozenset({"chat", "extract", "stt"})
+PROVIDERS = ("nvidia", "groq", "google", "opencode")
 
 MAX_SYSTEM_CHARS = 8000
 MAX_MODEL_ID_CHARS = 120
@@ -58,6 +59,10 @@ class AppProfile:
     name: str
     system: str
     models: tuple[str, ...]
+    provider: str = "nvidia"
+    # Nadpisania dostawcy dla pojedynczych modeli: {"deepseek-v4.1-flash": "opencode"}.
+    # Pozwalają łączyć model NVIDIA z modelem z innego dostawcy w jednym profilu.
+    providers: dict[str, str] = field(default_factory=dict)
     max_tokens: int = DEFAULT_MAX_TOKENS
     temperature: float = DEFAULT_TEMPERATURE
     rate_per_min: float = DEFAULT_RATE_PER_MIN
@@ -122,6 +127,8 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         "name",
         "system",
         "models",
+        "provider",
+        "providers",
         "max_tokens",
         "temperature",
         "rate_per_min",
@@ -156,11 +163,36 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
     if locale not in ("pl", "en"):
         raise ProfileError(f"Profil {key}: locale musi być 'pl' albo 'en'")
 
+    provider = raw.get("provider", "nvidia")
+    if provider not in PROVIDERS:
+        raise ProfileError(
+            f"Profil {key}: provider musi być jednym z {', '.join(PROVIDERS)}"
+        )
+
+    overrides_raw = raw.get("providers", {})
+    if overrides_raw is None:
+        overrides_raw = {}
+    if not isinstance(overrides_raw, dict):
+        raise ProfileError(f"Profil {key}: providers musi być obiektem model→dostawca")
+    overrides: dict[str, str] = {}
+    for model_id, provider_id in overrides_raw.items():
+        if model_id not in clean_models:
+            raise ProfileError(
+                f"Profil {key}: providers wskazuje model spoza listy models: {model_id}"
+            )
+        if provider_id not in PROVIDERS:
+            raise ProfileError(
+                f"Profil {key}: providers[{model_id}] musi być jednym z {', '.join(PROVIDERS)}"
+            )
+        overrides[model_id] = provider_id
+
     return AppProfile(
         key=key,
         name=_text(raw.get("name"), "name", limit=80),
         system=_text(raw.get("system"), "system"),
         models=tuple(clean_models),
+        provider=provider,
+        providers=overrides,
         max_tokens=_int(raw.get("max_tokens"), "max_tokens", DEFAULT_MAX_TOKENS, 16, 4096),
         temperature=_float(raw.get("temperature"), "temperature", DEFAULT_TEMPERATURE, 0.0, 2.0),
         rate_per_min=_float(

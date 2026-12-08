@@ -13,7 +13,7 @@ def _env(name: str, default: str) -> str:
 def _default_provider() -> str:
     """Tryb online wybieramy automatycznie, gdy jest klucz NVIDIA."""
     explicit = os.environ.get("EDGE_PROVIDER", "").strip().lower()
-    if explicit in ("nvidia", "ollama"):
+    if explicit in ("nvidia", "ollama", "groq", "google", "opencode"):
         return explicit
     return "nvidia" if os.environ.get("NVIDIA_API_KEY") else "ollama"
 
@@ -57,6 +57,36 @@ class Settings:
         default_factory=lambda: os.environ.get("EDGE_NVIDIA_API_KEY")
         or os.environ.get("NVIDIA_API_KEY", "")
     )
+    # Dodatkowi dostawcy zgodni z OpenAI. Klucze tylko z env, nigdy do repo/logów.
+    groq_api_key: str = field(default_factory=lambda: os.environ.get("GROQ_API_KEY", ""))
+    groq_base_url: str = field(
+        default_factory=lambda: _env("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+    )
+    google_api_key: str = field(
+        default_factory=lambda: os.environ.get("GOOGLE_API_KEY", "")
+        or os.environ.get("GEMINI_API_KEY", "")
+    )
+    google_base_url: str = field(
+        default_factory=lambda: _env(
+            "GOOGLE_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"
+        )
+    )
+    # OpenCode Console/Zen: gateway OpenAI-compatible. Płatne modele idą z salda,
+    # modele Go wymagają subskrypcji i nagłówka sesji (patrz docs/models/OPENCODE.md).
+    opencode_api_key: str = field(default_factory=lambda: os.environ.get("OPENCODE_API_KEY", ""))
+    opencode_go: bool = field(default_factory=lambda: _env("OPENCODE_GO", "0") == "1")
+    opencode_base_url: str = field(
+        default_factory=lambda: _env("OPENCODE_BASE_URL", "https://opencode.ai/inference/openai/v1")
+    )
+
+    @property
+    def opencode_endpoint(self) -> str:
+        """Płatne modele i Go mają różne bazy; jawny OPENCODE_BASE_URL ma pierwszeństwo."""
+        if os.environ.get("OPENCODE_BASE_URL"):
+            return self.opencode_base_url
+        if self.opencode_go:
+            return "https://opencode.ai/inference/go/openai/v1"
+        return self.opencode_base_url
     # GitHub read-only browser (token opcjonalny; bez tokena czyta publiczne repo).
     github_token: str = field(default_factory=lambda: os.environ.get("GITHUB_TOKEN", ""))
     github_user: str = field(default_factory=lambda: _env("GITHUB_USER", "Dremaus"))
