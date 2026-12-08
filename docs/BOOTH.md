@@ -115,14 +115,17 @@ Odpowiedź `outcome: ok`:
   "citations": [
     {"actSlug": "kk", "article": "278", "stateDate": "2026-09-27", "quote": "..."}
   ],
-  "candidates": [{"actSlug": "kk", "article": "278", "segmentId": "kk-art-278"}]
+  "candidates": [{"actSlug": "kk", "article": "278", "segmentId": "kk-art-278", "label": "art. 278 Kodeks karny"}]
 }
 ```
 
-Odmowa `outcome: refused` ma `reason`, `message` i `candidates` (propozycje
-odczytu), bez `answer`. Kody: `empty_transcript`, `out_of_scope`, `no_source`,
-`below_threshold`, `invalid_citation`, `invalid_answer`, `unsafe_advice`,
-`answer_unavailable`, `invalid_ranking`.
+Odmowa `outcome: refused` ma `stateDate` (najnowszy stan źródeł albo pusty),
+`reason`, `message` i `candidates` (propozycje odczytu), bez `answer`. Kody:
+`empty_transcript`, `out_of_scope`, `no_source`, `below_threshold`,
+`invalid_citation`, `invalid_answer`, `unsafe_advice`, `answer_unavailable`,
+`timeout`, `invalid_ranking`. `GET /v1/booth/health` działa bez tokenu i nie
+ujawnia konfiguracji. `answer` ma limit 1500 znaków; marker `[n]` wskazuje
+`citations[n-1]` (1-based).
 
 ## Walidator i filtr wyjścia
 

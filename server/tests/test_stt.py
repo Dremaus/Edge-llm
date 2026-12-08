@@ -5,7 +5,7 @@ import asyncio
 import httpx
 import pytest
 
-from app.stt import SttError, WhisperClient
+from app.stt import SttError, SttTimeout, WhisperClient
 
 
 def client_with(handler):
@@ -36,6 +36,18 @@ def test_errors_become_stt_error(handler):
     c, restore = client_with(handler)
     try:
         with pytest.raises(SttError):
+            asyncio.run(c.transcribe(b"x", "a.wav", "pl"))
+    finally:
+        restore()
+
+
+def test_timeout_becomes_stt_timeout():
+    def handler(request):
+        raise httpx.TimeoutException("timeout")
+
+    c, restore = client_with(handler)
+    try:
+        with pytest.raises(SttTimeout):
             asyncio.run(c.transcribe(b"x", "a.wav", "pl"))
     finally:
         restore()

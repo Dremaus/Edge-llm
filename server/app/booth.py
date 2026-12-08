@@ -16,17 +16,21 @@ Zasady twarde:
 
 from __future__ import annotations
 
+import asyncio
 import bisect
 import json
 import math
 import re
 import unicodedata
+
+import httpx
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
 from .security.redact import mask_all, sanitize_canaries
-from .stt import SttError, Transcriber
+from .nvidia import NvidiaTimeout
+from .stt import SttError, SttTimeout, Transcriber
 
 _TRANSLATE = str.maketrans("ąćęłńóśźżĄĆĘŁŃÓŚŹŻ", "acelnoszzACELNOSZZ")
 _WORD_RE = re.compile(r"[a-z0-9]+")
@@ -186,8 +190,8 @@ MAX_RANKING_IDS = 20
 MIN_QUOTE_CHARS = 15
 MAX_QUOTE_CHARS = 500
 MIN_ANSWER_BODY_CHARS = 120
-MAX_ANSWER_BODY_CHARS = 1800
-MAX_ANSWER_CHARS = 2200
+MAX_ANSWER_BODY_CHARS = 1400
+MAX_ANSWER_CHARS = 1500
 MAX_CONTEXT_ARTICLES = 3
 
 
@@ -201,7 +205,11 @@ class BoothError(RuntimeError):
 
 
 class AnswerError(RuntimeError):
-    """Model nie zwrócił poprawnego JSON-a albo był niedostępny."""
+    """Model nie zwrócił poprawnego JSON-a, był niedostępny albo przekroczył czas."""
+
+    def __init__(self, message: str, reason: str = "answer_unavailable") -> None:
+        super().__init__(message)
+        self.reason = reason
 
 
 class AnswerValidationError(RuntimeError):
@@ -672,6 +680,10 @@ class LLMAnswerer:
                 temperature=0.1,
                 max_tokens=700,
             )
+        except (asyncio.TimeoutError, httpx.TimeoutException) as exc:
+            raise AnswerError("Model lokalny przekroczył czas", "timeout") from exc
+        except NvidiaTimeout as exc:
+            raise AnswerError("Model nie odpowiedział w czasie", "timeout") from exc
         except Exception as exc:  # Ollama/HTTP: odmowa, nie zgadywanie
             raise AnswerError("Model lokalny jest niedostępny") from exc
         content = content.strip()
@@ -782,6 +794,8 @@ class BoothService:
                 )
             try:
                 transcript = await self._transcriber.transcribe(audio, filename, "pl")
+            except SttTimeout:
+                return _refused(call_id, "timeout")
             except SttError as exc:
                 raise BoothError("stt_failed", str(exc), 502) from exc
 
@@ -811,9 +825,13 @@ class BoothService:
             query, limit=max(limit * 2, MAX_CONTEXT_ARTICLES), min_score=min_score
         )
         article_candidates = [c for c in candidates if c.article is not None]
+        state_date_hint = _latest_state_date(article_candidates, self._corpus)
         if not matched or not article_candidates:
             return _refused(
-                call_id, "no_source", candidates=_proposals(article_candidates, self._corpus)
+                call_id,
+                "no_source",
+                candidates=_proposals(article_candidates, self._corpus),
+                state_date=state_date_hint,
             )
 
         if self._reranker is not None:
@@ -826,6 +844,7 @@ class BoothService:
                     call_id,
                     "invalid_ranking",
                     candidates=_proposals(article_candidates, self._corpus),
+                    state_date=state_date_hint,
                 )
             if ids:
                 ordered = [known[segment_id] for segment_id in ids]
@@ -853,18 +872,28 @@ class BoothService:
             )
         if not context or self._answerer is None:
             return _refused(
-                call_id, "answer_unavailable", candidates=_proposals(article_candidates, self._corpus)
+                call_id,
+                "answer_unavailable",
+                candidates=_proposals(article_candidates, self._corpus),
+                state_date=state_date_hint,
             )
 
         try:
             payload = await self._answerer.answer(query, context, answer_model)
-        except AnswerError:
+        except AnswerError as exc:
+            reason = "timeout" if exc.reason == "timeout" else "answer_unavailable"
             return _refused(
-                call_id, "answer_unavailable", candidates=_proposals(article_candidates, self._corpus)
+                call_id,
+                reason,
+                candidates=_proposals(article_candidates, self._corpus),
+                state_date=state_date_hint,
             )
         if not isinstance(payload, dict):
             return _refused(
-                call_id, "invalid_answer", candidates=_proposals(article_candidates, self._corpus)
+                call_id,
+                "invalid_answer",
+                candidates=_proposals(article_candidates, self._corpus),
+                state_date=state_date_hint,
             )
 
         try:
@@ -873,7 +902,10 @@ class BoothService:
             )
         except AnswerValidationError as exc:
             return _refused(
-                call_id, exc.reason, candidates=_proposals(article_candidates, self._corpus)
+                call_id,
+                exc.reason,
+                candidates=_proposals(article_candidates, self._corpus),
+                state_date=state_date_hint,
             )
 
         bad = None
@@ -883,7 +915,10 @@ class BoothService:
             bad = forbidden_advice(body)
         if bad:
             return _refused(
-                call_id, "unsafe_advice", candidates=_proposals(article_candidates, self._corpus)
+                call_id,
+                "unsafe_advice",
+                candidates=_proposals(article_candidates, self._corpus),
+                state_date=state_date_hint,
             )
 
         state_date = max(
@@ -898,7 +933,10 @@ class BoothService:
         final = mask_all(cleaned)
         if len(final) > MAX_ANSWER_CHARS:
             return _refused(
-                call_id, "invalid_answer", candidates=_proposals(article_candidates, self._corpus)
+                call_id,
+                "invalid_answer",
+                candidates=_proposals(article_candidates, self._corpus),
+                state_date=state_date_hint,
             )
 
         return {
@@ -907,12 +945,24 @@ class BoothService:
             "stateDate": state_date,
             "answer": final,
             "citations": citations,
-            "candidates": [candidate.as_dict(score=False) for candidate in article_candidates[:limit]],
+            "candidates": _proposals(
+                article_candidates[:limit], self._corpus, limit=limit
+            ),
         }
 
 
+def _latest_state_date(candidates: list[Candidate], corpus: BoothCorpus) -> str:
+    dates = [
+        segment.state_date
+        for candidate in candidates
+        if (segment := corpus.get(candidate.segment_id)) is not None
+        and segment.state_date
+    ]
+    return max(dates) if dates else ""
+
+
 def _proposals(
-    candidates: list[Candidate], corpus: BoothCorpus
+    candidates: list[Candidate], corpus: BoothCorpus, limit: int = 3
 ) -> list[dict[str, Any]]:
     proposals: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -931,13 +981,17 @@ def _proposals(
                 "label": f"art. {segment.article} {segment.short_title}".strip(),
             }
         )
-        if len(proposals) >= 3:
+        if len(proposals) >= limit:
             break
     return proposals
 
 
 def _refused(
-    call_id: str, reason: str, *, candidates: list[dict[str, Any]] | None = None
+    call_id: str,
+    reason: str,
+    *,
+    candidates: list[dict[str, Any]] | None = None,
+    state_date: str = "",
 ) -> dict[str, Any]:
     message = "Nie mam wystarczającego źródła, żeby odpowiedzieć."
     proposals = candidates or []
@@ -948,6 +1002,7 @@ def _refused(
     return {
         "callId": call_id,
         "outcome": "refused",
+        "stateDate": state_date,
         "reason": reason,
         "message": message,
         "candidates": proposals,

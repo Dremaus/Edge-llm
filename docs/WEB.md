@@ -43,11 +43,14 @@ Odpowiedź JSON `outcome: ok`:
   "citations": [
     {"actSlug": "kk", "article": "278", "stateDate": "2026-09-27", "fragment": "..."}
   ],
-  "candidates": [{"actSlug": "kk", "article": "278", "segmentId": "kk-art-278"}]
+  "candidates": [{"actSlug": "kk", "article": "278", "segmentId": "kk-art-278", "label": "art. 278 Kodeks karny"}]
 }
 ```
 
-Odmowa `200` z `outcome: refused`, `reason`, `message`, `candidates`; bez `answer`.
+Odmowa `200` z `outcome: refused`, `stateDate` (albo pusty), `reason`, `message`,
+`candidates` (z `label`); bez `answer`. `reason: timeout` oznacza przekroczenie
+czasu modelu/STT. `GET /v1/web/health` działa bez tokenu i bez konfiguracji.
+`answer` ma limit 1500 znaków; marker `[n]` wskazuje `citations[n-1]` (1-based).
 
 SSE (`stream: true`):
 

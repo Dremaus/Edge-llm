@@ -27,7 +27,7 @@ from app.profiles import ProfileStore
 from app.security.pairing import PairingManager
 from app.security.tokens import TokenStore
 from app.storage import Storage
-from app.stt import SttError
+from app.stt import SttError, SttTimeout
 
 FIXTURE = Path(__file__).parent / "fixtures" / "booth-corpus"
 STATE_DATE = "2026-09-27"
@@ -495,3 +495,43 @@ def test_corpus_search_supports_procedure_candidates():
     assert shape["segmentId"] == "proc-zawiadomienie-o-przestepstwie"
     assert shape["actSlug"] is None
     assert "article" not in shape
+
+class TimeoutAnswerer:
+    async def answer(self, query, context, model):
+        raise AnswerError("timeout", "timeout")
+
+
+class TimeoutTranscriber:
+    async def transcribe(self, audio, filename, language):
+        raise SttTimeout("timeout")
+
+
+def test_refusal_has_state_date(tmp_path):
+    client, _, headers, _ = make(
+        tmp_path, answerer=ValidAnswerer(segment_id="kk-art-999")
+    )
+    data = ask(client, headers).json()
+    assert data["outcome"] == "refused"
+    assert data["stateDate"] == STATE_DATE
+
+
+def test_model_timeout_is_refusal_with_reason_timeout(tmp_path):
+    client, _, headers, _ = make(tmp_path, answerer=TimeoutAnswerer())
+    data = ask(client, headers).json()
+    assert data["outcome"] == "refused"
+    assert data["reason"] == "timeout"
+    assert data["stateDate"] == STATE_DATE
+
+
+def test_stt_timeout_is_refusal_with_reason_timeout(tmp_path):
+    client, _, headers, _ = make(tmp_path, transcriber=TimeoutTranscriber())
+    response = client.post(
+        "/v1/booth/lookup",
+        headers={**headers, "Content-Type": "audio/wav", "X-Call-Id": "call-timeout"},
+        content=b"RIFF....WAVE",
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["outcome"] == "refused"
+    assert data["reason"] == "timeout"
+    assert data["stateDate"] == ""
