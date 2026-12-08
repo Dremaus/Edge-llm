@@ -191,7 +191,6 @@ def test_mask_pii_each_pattern(raw, label):
 @pytest.mark.parametrize(
     "raw",
     [
-        "1234567890",  # NIP z błędną sumą
         "123456780",  # REGON z błędną sumą
         "PL00109010140000071219812874",  # IBAN z błędną sumą
         "123-456",  # za krótkie, nie telefon
@@ -205,6 +204,11 @@ def test_mask_pii_keeps_invalid_numbers(raw):
 def test_mask_pii_masks_invalid_pesel_by_pattern():
     # PESEL maskujemy po wzorcu 11 cyfr, nie po sumie kontrolnej.
     assert mask_pii("dane: 44051401358 koniec") == "dane: [PESEL] koniec"
+
+
+def test_mask_pii_masks_invalid_nip_by_pattern():
+    # NIP maskujemy po wzorcu 10 cyfr; suma kontrolna nie jest sprawdzana.
+    assert mask_pii("dane: 5252441234 koniec") == "dane: [NIP] koniec"
 
 
 def test_mask_all_keeps_secrets_and_pii():

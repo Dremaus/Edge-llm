@@ -67,8 +67,8 @@ PII_LABELS = {
 }
 
 _IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}[ ]?[A-Z0-9]{1,4}\b")
-_PESEL_RE = re.compile(r"(?<!\d)\d{11}(?!\d)")
-_NIP_RE = re.compile(r"(?<!\d)\d{3}[- ]?\d{3}[- ]?\d{2}[- ]?\d{2}(?!\d)")
+_PESEL_RE = re.compile(r"(?<![A-Za-z0-9])\d{11}(?![A-Za-z0-9])")
+_NIP_RE = re.compile(r"(?<![A-Za-z0-9])\d{3}[- ]?\d{3}[- ]?\d{2}[- ]?\d{2}(?![A-Za-z0-9])")
 _REGON_RE = re.compile(r"(?<!\d)(?:\d{9}|\d{14})(?!\d)")
 _EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")
 _PHONE_RE = re.compile(
@@ -80,13 +80,6 @@ _PHONE_RE = re.compile(
 
 def _digits(value: str) -> str:
     return "".join(ch for ch in value if ch.isdigit())
-
-
-def _valid_nip(value: str) -> bool:
-    digits = _digits(value)
-    weights = (6, 5, 7, 2, 3, 4, 5, 6, 7)
-    total = sum(int(d) * w for d, w in zip(digits[:9], weights))
-    return len(digits) == 10 and total % 11 != 10 and total % 11 == int(digits[9])
 
 
 def _valid_regon(value: str) -> bool:
@@ -125,7 +118,8 @@ def mask_pii(text: str) -> str:
     text = _IBAN_RE.sub(replace_iban, text)
     # PESEL po wzorcu 11 cyfr, nie po sumie kontrolnej (spójne z serwerem).
     text = _PESEL_RE.sub(PII_LABELS["pesel"], text)
-    text = _NIP_RE.sub(lambda m: PII_LABELS["nip"] if _valid_nip(m.group(0)) else m.group(0), text)
+    # NIP po wzorcu 10 cyfr, nie po sumie kontrolnej.
+    text = _NIP_RE.sub(PII_LABELS["nip"], text)
     text = _REGON_RE.sub(
         lambda m: PII_LABELS["regon"] if _valid_regon(m.group(0)) else m.group(0), text
     )
