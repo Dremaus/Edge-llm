@@ -146,6 +146,14 @@ jest wybierany przez token (`app`), nie przez klienta. Profil ustawia prompt sys
 dozwolone modele, `max_tokens`, `temperature`, limity i wymusza `save: false`.
 Odpowiedź ma nagłówek `X-Versus-Profile`. Brak profilu = 403.
 
+Jeśli profil ma opcjonalne pole `notice`, odpowiedź czatu dla tokenu usługowego
+zawiera dodatkowo top-level `notice`, obiekt `profile: {"key", "notice"}` oraz
+nagłówek `X-Versus-Notice`. Nagłówek jest ASCII: tekst jest kodowany procentowo
+jako UTF-8 (np. `Szkic%20AI%20%E2%80%94%20sprawd%C5%BA`), więc klient powinien
+go zdekodować (`decodeURIComponent`). Kolejność odczytu po stronie klienta:
+`notice` → `profile.notice` → `X-Versus-Notice`. Urządzenia sparowane (kind=device)
+nie dostają notice ani profilu.
+
 ```http
 POST /v1/chat/completions
 Authorization: Bearer vs_...

@@ -12,7 +12,7 @@ import {
   maskPii,
 } from "./index.js";
 
-type Mode = "ok" | "401" | "403" | "429" | "503" | "stream" | "stream_error";
+type Mode = "ok" | "header_only" | "401" | "403" | "429" | "503" | "stream" | "stream_error";
 
 async function withServer(mode: Mode, fn: (baseUrl: string) => Promise<void>): Promise<void> {
   const server = createServer((request: IncomingMessage, response: ServerResponse) => {
@@ -41,12 +41,24 @@ async function withServer(mode: Mode, fn: (baseUrl: string) => Promise<void>): P
         response.end("data: [DONE]\n\n");
         return;
       }
-      response.writeHead(200, { "Content-Type": "application/json" });
+      response.writeHead(200, {
+        "Content-Type": "application/json",
+        "X-Versus-Notice": "Szkic%20AI%20%E2%80%94%20sprawd%C5%BA",
+      });
       response.end(
-        JSON.stringify({
-          model: "main",
-          choices: [{ message: { role: "assistant", content: "OK" } }],
-        }),
+        JSON.stringify(
+          mode === "header_only"
+            ? {
+                model: "main",
+                choices: [{ message: { role: "assistant", content: "OK" } }],
+              }
+            : {
+                model: "main",
+                notice: "Szkic AI — sprawdź",
+                profile: { key: "signalsend", notice: "Szkic AI — sprawdź" },
+                choices: [{ message: { role: "assistant", content: "OK" } }],
+              },
+        ),
       );
     });
   });
@@ -67,6 +79,23 @@ test("chat zwraca tekst", async () => {
   await withServer("ok", async (baseUrl) => {
     const result = await client(baseUrl).chat([{ role: "user", content: "hej" }]);
     assert.equal(result.text, "OK");
+  });
+});
+
+test("chat zwraca notice z JSON i profilu", async () => {
+  await withServer("ok", async (baseUrl) => {
+    const result = await client(baseUrl).chat([{ role: "user", content: "hej" }]);
+    assert.equal(result.notice, "Szkic AI — sprawdź");
+    assert.equal(result.profile?.key, "signalsend");
+    assert.equal(result.profile?.notice, "Szkic AI — sprawdź");
+  });
+});
+
+test("chat czyta notice z nagłówka, gdy JSON go nie ma", async () => {
+  await withServer("header_only", async (baseUrl) => {
+    const result = await client(baseUrl).chat([{ role: "user", content: "hej" }]);
+    assert.equal(result.notice, "Szkic AI — sprawdź");
+    assert.equal(result.profile, undefined);
   });
 });
 

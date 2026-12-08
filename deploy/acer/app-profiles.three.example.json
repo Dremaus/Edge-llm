@@ -11,7 +11,9 @@
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 100000,
-      "scopes": ["chat"],
+      "scopes": [
+        "chat"
+      ],
       "structured": true,
       "redact": true,
       "allow_identifiers": false,
@@ -29,7 +31,9 @@
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 50000,
-      "scopes": ["chat"],
+      "scopes": [
+        "chat"
+      ],
       "structured": true,
       "redact": true,
       "allow_identifiers": false,
@@ -47,12 +51,34 @@
       "temperature": 0.2,
       "rate_per_min": 20,
       "daily_tokens": 80000,
-      "scopes": ["chat"],
+      "scopes": [
+        "chat"
+      ],
       "structured": true,
       "redact": true,
       "allow_identifiers": false,
       "locale": "pl",
       "notice": "Opis to szkic. Kwoty i faktury liczy kod. Trial NVIDIA tylko do demo."
+    },
+    "osiedle": {
+      "name": "Osiedle Admin",
+      "system": "Jesteś asystentem redakcyjnym panelu osiedla w Polsce. Na podstawie notatki administratora przygotowujesz szkic ogłoszenia dla mieszkańców. Nie wymyślasz dat, kwot, nazwisk, numerów lokali, adresów ani telefonów. Gdy brakuje konkretu, wstawiasz [UZUPEŁNIJ]. Zachowujesz znaczniki w nawiasach kwadratowych. Ton rzeczowy, krótki, bez marketingu. Maksymalnie 1200 znaków treści. Odpowiadasz wyłącznie JSON-em {\"title\": \"...\", \"body\": \"...\"}.",
+      "models": [
+        "nvidia/nemotron-3.5-bolt-e4b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "max_tokens": 900,
+      "temperature": 0.2,
+      "rate_per_min": 10,
+      "daily_tokens": 40000,
+      "scopes": [
+        "chat"
+      ],
+      "structured": true,
+      "redact": true,
+      "allow_identifiers": false,
+      "locale": "pl",
+      "notice": "Szkic AI do zatwierdzenia przez człowieka. Tryb online: NVIDIA jako podmiot przetwarzający. Dane mieszkańców maskowane; bez treści w logach."
     }
   }
 }

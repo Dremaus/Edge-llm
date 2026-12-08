@@ -23,6 +23,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -566,8 +567,15 @@ def create_app(
         label = f"app={profile.key}" if profile else f"device={device.id}"
         log.info("chat %s route=%s", label, route_info.get("route"))
         headers = {**SECURITY_HEADERS, "X-Versus-Model": model}
+        notice = profile.notice if profile is not None else ""
+        notice_payload = (
+            {"key": profile.key, "notice": notice} if profile is not None else None
+        )
         if profile is not None:
             headers["X-Versus-Profile"] = profile.key
+        if notice:
+            # Nagłówek musi być ASCII: procentowo kodujemy UTF-8 (RFC 3986).
+            headers["X-Versus-Notice"] = quote(notice, safe="")
         if route_info:
             headers["X-Versus-Route"] = str(route_info["route"])
         if conv_id:
@@ -711,22 +719,24 @@ def create_app(
                 parsed["notices"] = [mask_identifiers(n) for n in parsed["notices"]]
             parsed["answer"] = mask_all(parsed["answer"])
             record_usage(usage, content)
-            return JSONResponse(
-                {
-                    "object": "chat.completion",
-                    "model": model,
-                    "choices": [
-                        {
-                            "index": 0,
-                            "message": {"role": "assistant", "content": parsed["answer"]},
-                            "finish_reason": "stop",
-                        }
-                    ],
-                    "structured": parsed,
-                    "versus": {"profile": profile.key},
-                },
-                headers=headers,
-            )
+            structured_payload: dict[str, Any] = {
+                "object": "chat.completion",
+                "model": model,
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": parsed["answer"]},
+                        "finish_reason": "stop",
+                    }
+                ],
+                "structured": parsed,
+                "versus": {"profile": profile.key},
+            }
+            if notice_payload is not None:
+                structured_payload["profile"] = notice_payload
+            if notice:
+                structured_payload["notice"] = notice
+            return JSONResponse(structured_payload, headers=headers)
 
         if body.get("stream") is True:
             stream_headers = {
@@ -778,6 +788,10 @@ def create_app(
         }
         if profile is not None:
             payload["versus"] = {"profile": profile.key}
+            if notice_payload is not None:
+                payload["profile"] = notice_payload
+            if notice:
+                payload["notice"] = notice
         return JSONResponse(payload, headers=headers)
 
     # --- agent z narzędziami --------------------------------------------
