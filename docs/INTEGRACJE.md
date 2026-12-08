@@ -176,3 +176,21 @@ z prawdziwymi danymi ani PR w repozytorium produktu.
    200 000 tokenów dziennie i 20 zapytań/min, pozostałe aplikacje bez profilu
    do czasu decyzji?
 
+### Grafy domeny (decyzja 2026-12-07)
+
+Każda integracja asystenta musi dostarczyć graf domeny aplikacji i nawigator.
+Asystent nie odpowiada z luźnego promptu: aplikacja wybiera zadanie, przechodzi
+graf deterministycznie (BFS, limit węzłów) i wysyła do Versus tylko wycinek grafu
+oraz minimalne dane. Kontrakt i zasady: docs/DOMAIN_GRAPHS.md.
+
+Stan grafów:
+
+| Aplikacja | Graf | Stan |
+| --- | --- | --- |
+| OSK Control | `assistant/graph.json` | [PR #34](https://github.com/Dremaus/osk-control/pull/34), draft |
+| SignalSend | `assistant/graph.json` | [PR #7](https://github.com/Dremaus/signalsend/pull/7), draft |
+| SerwisPro | `assistant/graph.json` | [PR #11](https://github.com/Dremaus/serwispro/pull/11), draft |
+| ePapug | `assistant/graph.json` | [PR #6](https://github.com/Dremaus/epapug/pull/6), draft |
+| eSkarbonka | `assistant/graph.json` | [PR #2](https://github.com/Dremaus/eskarbonka/pull/2), draft |
+| Fleet Tech | `assistant/graph.json` | [PR #779](https://github.com/Dremaus/fleet-tech/pull/779), draft; tylko odczyt |
+
