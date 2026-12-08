@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0b0f0e" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f5f8f5" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Versus — prywatny interfejs do modeli NVIDIA NIM. Router, strumieniowanie i historia rozmów.">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="description" content="Versus — prywatny interfejs do modeli językowych. Rozmowy, pliki i repozytoria w jednym miejscu.">
   <title>Versus</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -14,15 +13,14 @@
 <body>
   <a class="skip" href="#input">Przejdź do pola wiadomości</a>
 
-  <div id="pairing" class="pairing" hidden>
+  <main id="pairing" class="pairing" hidden>
     <div class="pairing-panel">
-      <div class="brand brand-large">
+      <div class="brand">
         <span class="brand-mark" aria-hidden="true">V</span>
-        <span>Ver<em>sus</em></span>
+        <span>Versus</span>
       </div>
-      <p class="eyebrow">Połączenie</p>
-      <h1>Wejdź do swojego asystenta.</h1>
-      <p class="lede">Wpisz jednorazowy kod z serwera albo wklej token urządzenia. Token zostaje tylko na tym telefonie.</p>
+      <h1>Połącz urządzenie</h1>
+      <p class="lede">Wpisz jednorazowy kod z serwera albo wklej token. Token zostaje tylko na tym urządzeniu.</p>
 
       <form id="pair-form" class="pair-form">
         <label for="pair-code">Kod parowania</label>
@@ -38,49 +36,39 @@
         <form id="token-form" class="pair-form">
           <label for="token-value">Token urządzenia</label>
           <input id="token-value" name="token" autocomplete="off" placeholder="vs_..." spellcheck="false">
-          <button class="btn btn-ghost" type="submit">Użyj tokenu</button>
+          <button class="btn btn-secondary" type="submit">Użyj tokenu</button>
         </form>
       </details>
     </div>
-    <div class="pairing-art" aria-hidden="true">
-      <div class="orbit orbit-a"></div>
-      <div class="orbit orbit-b"></div>
-      <div class="orbit orbit-c"></div>
-      <p>router<br>ultra<br>vision<br>code</p>
-    </div>
-  </div>
+  </main>
 
   <div id="app" class="shell" hidden>
     <aside id="sidebar" class="sidebar" aria-label="Rozmowy">
       <div class="sidebar-head">
-        <div class="brand">
+        <div class="brand brand-small">
           <span class="brand-mark" aria-hidden="true">V</span>
-          <span>Ver<em>sus</em></span>
+          <span>Versus</span>
         </div>
         <button id="close-sidebar" class="icon-btn only-mobile" type="button" aria-label="Zamknij menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
 
-      <button id="new-chat" class="btn btn-primary btn-block" type="button">
+      <button id="new-chat" class="btn btn-secondary btn-block" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Nowa rozmowa
       </button>
-      <button id="open-github" class="btn btn-ghost btn-block github-btn" type="button">
+      <button id="open-github" class="btn btn-quiet btn-block github-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.3 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 00-6.4 0C6.3 2.8 5.2 3.1 5.2 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 003.8 9.5c0 4.6 2.7 5.6 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
         Repozytoria
       </button>
 
-      <p class="sidebar-label">Ostatnie</p>
+      <p class="sidebar-label">Rozmowy</p>
       <label class="sr-only" for="conv-search">Szukaj rozmów</label>
-      <input id="conv-search" class="conv-search" type="search" placeholder="Szukaj rozmów…" autocomplete="off">
+      <input id="conv-search" class="conv-search" type="search" placeholder="Szukaj…" autocomplete="off">
       <nav id="conversations" class="conversations" aria-label="Historia rozmów"></nav>
 
       <div class="sidebar-foot">
-        <div class="status-line">
-          <span id="status-text" class="status-text" data-state="loading">Łączenie…</span>
-        </div>
-        <p id="provider-label" class="provider-label">NVIDIA NIM</p>
         <div class="sidebar-actions">
           <button id="export-chat" class="text-btn" type="button">Eksport</button>
           <button id="open-settings" class="text-btn" type="button">Ustawienia</button>
@@ -97,56 +85,30 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
         </button>
         <div class="topbar-title">
-          <span class="topbar-kicker">Rozmowa</span>
-          <h2 id="chat-title">Nowa rozmowa</h2>
+          <h1 id="chat-title">Nowa rozmowa</h1>
         </div>
-        <label class="model-picker">
-          <span class="sr-only">Model</span>
-          <select id="model-select" aria-label="Model"></select>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
-        </label>
+        <div class="status-chip" role="status" aria-live="polite">
+          <span id="status-text" class="status-text" data-state="loading">Łączenie…</span>
+        </div>
       </header>
 
       <section id="messages" class="messages" aria-live="polite" aria-label="Wiadomości">
         <div id="welcome" class="welcome">
-          <div class="welcome-mark" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-          <p class="eyebrow">Versus</p>
-          <h1>Jedno okno.<br>Cztery modele.</h1>
-          <p class="lede">Router sam wybiera model do zadania. Możesz też wskazać Ultra, Super VL, Bolt albo model kodu ręcznie.</p>
-          <div class="welcome-meta" aria-label="Aktywny dostawca i model">
-            <span class="chip"><span>Dostawca</span> <strong id="welcome-provider">—</strong></span>
-            <span class="chip"><span>Model</span> <strong id="welcome-model">Auto</strong></span>
-          </div>
-          <div class="prompt-grid">
-            <button class="prompt-card" type="button" data-prompt="Wyjaśnij w pięciu punktach, czym jest edge computing i kiedy ma sens.">
-              <span class="prompt-num">01</span>
-              <strong>Wyjaśnij temat</strong>
-              <span>edge computing w pięciu punktach</span>
-            </button>
-            <button class="prompt-card" type="button" data-prompt="Napisz w Pythonie funkcję, która dzieli listę na paczki po n elementów. Dodaj testy.">
-              <span class="prompt-num">02</span>
-              <strong>Napisz kod</strong>
-              <span>Python z testami</span>
-            </button>
-            <button class="prompt-card" type="button" data-prompt="Porównaj Tailscale Funnel i Cloudflare Tunnel do wystawienia lokalnego API. Podaj trzy różnice i rekomendację.">
-              <span class="prompt-num">03</span>
-              <strong>Porównaj opcje</strong>
-              <span>Tailscale vs Cloudflare</span>
-            </button>
-            <button class="prompt-card" type="button" data-prompt="Streść poniższy pomysł w trzech zdaniach i wskaż największe ryzyko: lokalny asystent AI dla małej firmy.">
-              <span class="prompt-num">04</span>
-              <strong>Streść i oceń</strong>
-              <span>pomysł w trzech zdaniach</span>
-            </button>
-          </div>
+          <h2>O co chcesz zapytać?</h2>
+          <p class="lede">Wybierz model w polu poniżej. Odpowiedź możesz skopiować albo doprecyzować pytanie.</p>
         </div>
       </section>
 
       <div id="composer" class="composer">
         <form id="chat-form" class="composer-box">
-          <label class="sr-only" for="input">Wiadomość</label>
+          <div class="composer-top">
+            <label class="model-picker">
+              <span class="sr-only">Model lub asystent</span>
+              <select id="model-select" aria-label="Model lub asystent"></select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+            </label>
+            <span id="composer-hint" class="composer-hint">Enter wysyła · Shift+Enter nowa linia</span>
+          </div>
           <div id="attachment" class="attachment" hidden aria-live="polite">
             <img id="attachment-preview" src="" alt="Podgląd załączonego obrazu" width="64" height="64">
             <div class="attachment-meta">
@@ -157,13 +119,13 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
           </div>
+          <label class="sr-only" for="input">Wiadomość</label>
           <textarea id="input" rows="1" placeholder="Napisz wiadomość…" autocomplete="off" enterkeyhint="send"></textarea>
           <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           <div class="composer-actions">
             <button id="attach" class="icon-btn attach-btn" type="button" aria-label="Dodaj obraz lub dokument">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.3 8.3a5 5 0 01-7.1-7.1L14 4a3.5 3.5 0 015 5l-8.2 8.2a2 2 0 01-2.8-2.8l7.7-7.7"/></svg>
             </button>
-            <span id="composer-hint" class="composer-hint">Enter wysyła · Shift+Enter nowa linia</span>
             <button id="send" class="send-btn" type="submit" aria-label="Wyślij">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 8 6 8-16-8z"/></svg>
             </button>
@@ -172,6 +134,12 @@
             </button>
           </div>
         </form>
+        <div id="suggestions" class="suggestions" aria-label="Podpowiedzi">
+          <button type="button" data-prompt="Wyjaśnij w pięciu punktach, czym jest edge computing i kiedy ma sens.">Wyjaśnij pojęcie</button>
+          <button type="button" data-prompt="Napisz w Pythonie funkcję, która dzieli listę na paczki po n elementów. Dodaj testy.">Napisz kod</button>
+          <button type="button" data-prompt="Porównaj Tailscale Funnel i Cloudflare Tunnel do wystawienia lokalnego API. Podaj trzy różnice i rekomendację.">Porównaj opcje</button>
+          <button type="button" data-prompt="Streść poniższy pomysł w trzech zdaniach i wskaż największe ryzyko: lokalny asystent AI dla małej firmy.">Streść tekst</button>
+        </div>
         <p class="composer-note">Odpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.</p>
       </div>
     </main>
@@ -180,14 +148,20 @@
   <dialog id="settings" class="settings">
     <form method="dialog" class="settings-panel">
       <div class="settings-head">
-        <div>
-          <p class="eyebrow">Konfiguracja</p>
-          <h2>Ustawienia</h2>
-        </div>
+        <h2>Ustawienia</h2>
         <button class="icon-btn" value="close" aria-label="Zamknij ustawienia">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
+
+      <label class="field">
+        <span>Motyw</span>
+        <select id="setting-theme">
+          <option value="system">Systemowy</option>
+          <option value="light">Jasny</option>
+          <option value="dark">Ciemny</option>
+        </select>
+      </label>
 
       <label class="field">
         <span>Język odpowiedzi</span>
@@ -204,12 +178,12 @@
           <option value="short">Krótkie</option>
           <option value="full">Pełne</option>
         </select>
-        <small id="thinking-note" class="field-note" hidden>Wybrane modele NIM nie przyjmują parametru rozumowania.</small>
+        <small id="thinking-note" class="field-note" hidden>Wybrane modele nie przyjmują parametru rozumowania.</small>
       </label>
 
       <label class="check">
         <input id="setting-prefer-alt" type="checkbox">
-        <span>W trybie Auto preferuj Super VL do rozmów</span>
+        <span>W trybie automatycznym preferuj model do rozmów</span>
       </label>
 
       <div class="settings-meta">
@@ -221,8 +195,8 @@
       </div>
 
       <div class="settings-foot">
+        <button class="btn btn-secondary" value="close">Anuluj</button>
         <button class="btn btn-primary" value="save" id="save-settings">Zapisz</button>
-        <button class="btn btn-ghost" value="close">Anuluj</button>
       </div>
     </form>
   </dialog>
@@ -230,10 +204,7 @@
   <dialog id="github-dialog" class="github">
     <form method="dialog" class="github-panel">
       <div class="settings-head">
-        <div>
-          <p class="eyebrow">GitHub</p>
-          <h2>Repozytoria</h2>
-        </div>
+        <h2>Repozytoria</h2>
         <button class="icon-btn" value="close" aria-label="Zamknij repozytoria">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -255,7 +226,7 @@
       <div id="github-preview" class="github-preview" hidden>
         <div class="github-preview-head">
           <strong id="github-preview-name"></strong>
-          <button id="github-insert" class="btn btn-primary" type="button">Wstaw do czatu</button>
+          <button id="github-insert" class="btn btn-secondary" type="button">Wstaw do czatu</button>
         </div>
         <pre id="github-preview-text"></pre>
       </div>
