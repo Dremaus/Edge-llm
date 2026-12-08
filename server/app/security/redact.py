@@ -45,11 +45,25 @@ _PATTERNS = [
     re.compile(r"\boc_sk_[A-Za-z0-9_\-]{10,}"),  # OpenCode Console
     re.compile(r"\bgsk_[A-Za-z0-9]{20,}"),  # Groq
     re.compile(r"\bAIza[A-Za-z0-9_\-]{20,}"),  # Google API
+    re.compile(r"\bvs_[A-Za-z0-9_\-]{20,}"),  # token urządzenia Versus
 ]
-# hasło=..., password: ..., api_key = ... — maskujemy wartość, zostawiamy nazwę pola
-_ASSIGNMENT = re.compile(
-    r"(?i)\b(pass(?:word|wd)?|has[łl]o|secret|token|api[_-]?key|klucz)\b(\s*[:=]\s*)(?:\"[^\"\n]{3,}\"|'[^'\n]{3,}'|[^\s\"',;]{4,})"
+# Nagłówek Authorization: Basic/Bearer/Digest + wartość; całą wartość maskujemy.
+_AUTH_HEADER = re.compile(
+    r"(?i)\b(Authorization\s*:\s*)(?:[A-Za-z]+\s+)?[^\s,;]+"
 )
+# hasło=..., password: ..., "token": "...", api_key = ... — maskujemy wartość.
+_ASSIGNMENT = re.compile(
+    r"(?i)([\"']?\b(?:pass(?:word|wd)?|has[łl]o|secret|client[_-]?secret|"
+    r"token|access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|"
+    r"klucz|authorization)\b[\"']?)(\s*[:=]\s*)"
+    r"(\"[^\"\n]{3,}\"|'[^'\n]{3,}'|[^\s\"',;&]{4,})"
+)
+
+
+def _assignment_repl(match: re.Match[str]) -> str:
+    value = match.group(3)
+    quote = value[0] if value[:1] in ("'", '"') and value[-1:] == value[:1] else ""
+    return f"{match.group(1)}{match.group(2)}{quote}{MASK}{quote}"
 
 _PESEL_RE = re.compile(r"(?<![A-Za-z0-9])\d{11}(?![A-Za-z0-9])")
 _NIP_RE = re.compile(r"(?<![A-Za-z0-9])\d{3}[- ]?\d{3}[- ]?\d{2}[- ]?\d{2}(?![A-Za-z0-9])")
@@ -122,9 +136,10 @@ def _regons(text: str) -> str:
 
 
 def mask_secrets(text: str) -> str:
+    text = _AUTH_HEADER.sub(lambda m: f"{m.group(1)}{MASK}", text)
     for pattern in _PATTERNS:
         text = pattern.sub(MASK, text)
-    return _ASSIGNMENT.sub(lambda m: f"{m.group(1)}{m.group(2)}{MASK}", text)
+    return _ASSIGNMENT.sub(_assignment_repl, text)
 
 
 def sanitize_canaries(text: str) -> tuple[str, bool]:
