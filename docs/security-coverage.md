@@ -80,3 +80,6 @@ Po poprawce test i caÄąâ€šy zestaw przechodzĂ„â€¦.
 - Brak testÄ‚Ĺ‚w obciĂ„â€¦ÄąÄ˝eniowych wspÄ‚Ĺ‚Äąâ€šbieÄąÄ˝noÄąâ€şci poza jednym kodem parowania.
 - Coverage mierzone lokalnie; CI nie ma progu coverage (zgodnie z brakiem zmian
   `ci.yml`).
+
+> **Aktualizacja 0.6.10:** `redact.py` 80% -> 100%, `app/security` 95%.
+> Szczegóły i znalezione błędy: [redact-coverage.md](redact-coverage.md).
