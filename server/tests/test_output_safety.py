@@ -172,3 +172,40 @@ def test_pii_in_sources_is_masked_before_model(tmp_path):
     assert "500 100 200" not in system
     assert "[PESEL]" in system
     assert "[TELEFON]" in system
+
+
+def test_pesel_in_answer_is_masked(tmp_path):
+    client, _, headers = make(
+        ["Klient ma PESEL 44051401359 i NIP 123-456-32-18."], structured=False, tmp_path=tmp_path
+    )
+    response = chat(client, headers)
+    content = response.json()["choices"][0]["message"]["content"]
+    assert "44051401359" not in content
+    assert "123-456-32-18" not in content
+    assert "[PESEL]" in content
+    assert "[NIP]" in content
+
+
+def test_pesel_split_across_stream_chunks_is_masked(tmp_path):
+    chunks = [
+        b'data: {"choices":[{"delta":{"content":"PESEL 440514"}}]}\n\n',
+        b'data: {"choices":[{"delta":{"content":"01359 koniec"}}]}\n\n',
+        b"data: [DONE]\n\n",
+    ]
+    client, _, headers = make([], structured=False, tmp_path=tmp_path, stream_chunks=chunks)
+    response = client.post(
+        "/v1/chat/completions",
+        headers=headers,
+        json={"messages": [{"role": "user", "content": "Streść"}], "stream": True},
+    )
+    text = response.text
+    assert "44051401359" not in text
+    assert "[PESEL]" in text
+    assert "koniec" in text
+
+
+def test_mask_all_is_idempotent():
+    from app.security.redact import mask_all
+
+    once = mask_all("PESEL 44051401359, nvapi-ABCDEF1234567890")
+    assert mask_all(once) == once

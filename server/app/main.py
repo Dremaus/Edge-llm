@@ -38,7 +38,7 @@ from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
 from .providers import ProviderRouter, build_provider_clients, model_providers
 from .router import ModelRouter
-from .security.redact import mask_content_pii, mask_secrets
+from .security.redact import mask_all, mask_content_pii
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
@@ -441,7 +441,7 @@ def create_app(
                 raw = chunk[6:].strip()
                 if raw == b"[DONE]":
                     if pending:
-                        yield _sse_chunk(template, mask_secrets(pending))
+                        yield _sse_chunk(template, mask_all(pending))
                         pending = ""
                     yield chunk
                     continue
@@ -461,9 +461,9 @@ def create_app(
                 if len(pending) <= _STREAM_HOLDBACK:
                     continue
                 flush, pending = pending[:-_STREAM_HOLDBACK], pending[-_STREAM_HOLDBACK:]
-                yield _sse_chunk(data, mask_secrets(flush))
+                yield _sse_chunk(data, mask_all(flush))
             if pending:
-                yield _sse_chunk(template, mask_secrets(pending))
+                yield _sse_chunk(template, mask_all(pending))
                 pending = ""
 
         def stream_done(text: str, usage: dict[str, Any]) -> None:
@@ -518,8 +518,8 @@ def create_app(
                 usage = _sum_usage(usage, usage2)
                 content = repaired
                 log.info("structured response repaired app=%s", profile.key)
-            parsed["answer"] = mask_secrets(parsed["answer"])
-            parsed["notices"] = [mask_secrets(n) for n in parsed["notices"]]
+            parsed["answer"] = mask_all(parsed["answer"])
+            parsed["notices"] = [mask_all(n) for n in parsed["notices"]]
             record_usage(usage, content)
             return JSONResponse(
                 {
@@ -558,8 +558,8 @@ def create_app(
         else:
             content = await llm.complete(model, messages, **params)
             usage = {}
-        # Sekrety w odpowiedzi maskujemy zawsze, niezależnie od decyzji o VIN.
-        content = mask_secrets(content)
+        # Sekrety i PII w odpowiedzi maskujemy zawsze, niezależnie od decyzji o VIN.
+        content = mask_all(content)
         save_reply(content)
         record_usage(usage, content)
         payload: dict[str, Any] = {
