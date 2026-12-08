@@ -13,6 +13,10 @@ class SttError(RuntimeError):
     pass
 
 
+class SttTimeout(SttError):
+    """Usługa mowy nie odpowiedziała w budżecie czasu."""
+
+
 class Transcriber(Protocol):
     async def transcribe(self, audio: bytes, filename: str, language: str) -> str: ...
 
@@ -27,6 +31,8 @@ class WhisperClient:
         try:
             async with httpx.AsyncClient(timeout=self._timeout) as client:
                 res = await client.post(self._url, files={"file": (filename, audio)}, data=data)
+        except httpx.TimeoutException as exc:
+            raise SttTimeout("Usługa rozpoznawania mowy przekroczyła czas") from exc
         except httpx.HTTPError as exc:
             raise SttError("Usługa rozpoznawania mowy jest niedostępna") from exc
         if res.status_code != 200:
@@ -68,6 +74,8 @@ class OpenAITranscriber:
                     files={"file": (filename, audio)},
                     data=data,
                 )
+        except httpx.TimeoutException as exc:
+            raise SttTimeout("Usługa rozpoznawania mowy przekroczyła czas") from exc
         except httpx.HTTPError as exc:
             raise SttError("Usługa rozpoznawania mowy jest niedostępna") from exc
         if res.status_code != 200:

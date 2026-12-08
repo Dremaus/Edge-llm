@@ -389,3 +389,26 @@ async def test_web_gate_slot_timeout():
             pass
     assert error.value.reason == "queue_timeout"
     await holder
+
+def test_web_candidates_have_label(tmp_path):
+    client, _ = make_web(tmp_path)
+    data = ask_web(client).json()
+    assert data["outcome"] == "ok"
+    assert data["candidates"][0]["label"].startswith("art. 278")
+
+
+def test_web_refusal_has_state_date(tmp_path):
+    client, _ = make_web(tmp_path, answerer=AdviceAnswerer())
+    data = ask_web(client).json()
+    assert data["outcome"] == "refused"
+    assert data["stateDate"] == STATE_DATE
+
+
+def test_health_endpoints_are_public_and_minimal(tmp_path):
+    client, _ = make_web(tmp_path)
+    for path, service in (("/v1/booth/health", "booth"), ("/v1/web/health", "web")):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok", "service": service}
+        assert "provider" not in response.text
+        assert "model" not in response.text

@@ -372,6 +372,16 @@ def create_app(
     async def health() -> dict[str, Any]:
         return {"status": "ok"}
 
+    @app.get("/v1/booth/health")
+    async def booth_health() -> dict[str, str]:
+        """Publiczny health budki: bez tokenu i bez konfiguracji."""
+        return {"status": "ok", "service": "booth"}
+
+    @app.get("/v1/web/health")
+    async def web_health() -> dict[str, str]:
+        """Publiczny health strony: bez tokenu i bez konfiguracji."""
+        return {"status": "ok", "service": "web"}
+
     @app.get("/ready")
     async def ready() -> dict[str, Any]:
         """Diagnostyka bez sekretów: tryb, skonfigurowanie klucza i role modeli."""
