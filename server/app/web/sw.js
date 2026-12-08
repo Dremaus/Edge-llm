@@ -1,10 +1,11 @@
 /* Versus PWA: świeży interfejs online, cache tylko jako fallback offline. */
-const CACHE = "versus-v3";
+const CACHE = "versus-v4";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./github-access.js",
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",

@@ -10,6 +10,8 @@ Użycie (na urządzeniu):
     python -m app.security.tokens add "Telefon Witka" [--out plik]
     python -m app.security.tokens add-service signalsend "SignalSend prod" --scopes chat [--out plik]
     python -m app.security.tokens list
+    python -m app.security.tokens grant <id> repos
+    python -m app.security.tokens revoke-scope <id> repos
     python -m app.security.tokens revoke <id>
 
 Token nie jest wypisywany na standardowe wyjście. CLI zapisuje go do nowego
@@ -39,6 +41,7 @@ from pathlib import Path
 TOKEN_PREFIX = "vs_"
 DEFAULT_PATH = "/var/lib/versus/tokens.json"
 SERVICE_SCOPES = frozenset({"chat", "extract", "stt", "booth", "web"})
+DEVICE_SCOPES = frozenset({"repos"})
 APP_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
 
 
@@ -76,7 +79,20 @@ class TokenStore:
                 f"{self._path} ma zbyt szerokie uprawnienia ({oct(mode)}); wymagane 0600"
             )
         data = json.loads(self._path.read_text("utf-8"))
-        self._tokens = {t["id"]: DeviceToken(**t) for t in data.get("tokens", [])}
+        # Wsteczna zgodność: stare wpisy nie mają pól scopes/kind/app.
+        self._tokens = {
+            t["id"]: DeviceToken(
+                id=t["id"],
+                name=t.get("name", ""),
+                sha256=t.get("sha256", ""),
+                created=int(t.get("created", 0)),
+                revoked=bool(t.get("revoked", False)),
+                kind=t.get("kind", "device"),
+                scopes=list(t.get("scopes") or []),
+                app=t.get("app", ""),
+            )
+            for t in data.get("tokens", [])
+        }
         self._mtime = self._path.stat().st_mtime
 
     def _reload_if_changed(self) -> None:
@@ -103,12 +119,22 @@ class TokenStore:
         self._mtime = self._path.stat().st_mtime
 
     # --- API ------------------------------------------------------------
-    def create(self, name: str) -> tuple[DeviceToken, str]:
+    def create(
+        self, name: str, scopes: list[str] | tuple[str, ...] = ()
+    ) -> tuple[DeviceToken, str]:
         """Zwraca rekord i jawny token (do pokazania użytkownikowi tylko raz)."""
         name = name.strip()[:64] or "urządzenie"
+        clean_scopes = sorted({str(s).strip() for s in scopes if str(s).strip()})
+        unknown = set(clean_scopes) - DEVICE_SCOPES
+        if unknown:
+            raise ValueError(f"Nieznane zakresy urządzenia: {', '.join(sorted(unknown))}")
         secret = TOKEN_PREFIX + secrets.token_urlsafe(32)
         record = DeviceToken(
-            id=secrets.token_hex(4), name=name, sha256=_hash(secret), created=int(time.time())
+            id=secrets.token_hex(4),
+            name=name,
+            sha256=_hash(secret),
+            created=int(time.time()),
+            scopes=clean_scopes,
         )
         with self._lock:
             self._reload_if_changed()
@@ -144,6 +170,32 @@ class TokenStore:
             self._tokens[record.id] = record
             self._save()
         return record, secret
+
+    def grant(self, token_id: str, scope: str) -> bool:
+        """Nadaje zakres urządzeniu (tylko kind=device)."""
+        if scope not in DEVICE_SCOPES:
+            raise ValueError(f"Nieznany zakres urządzenia: {scope}")
+        with self._lock:
+            self._reload_if_changed()
+            record = self._tokens.get(token_id)
+            if not record or record.kind != "device":
+                return False
+            if scope not in record.scopes:
+                record.scopes = sorted({*record.scopes, scope})
+                self._save()
+            return True
+
+    def revoke_scope(self, token_id: str, scope: str) -> bool:
+        """Odbiera zakres; zmiana działa od razu (mtime przeładowania)."""
+        with self._lock:
+            self._reload_if_changed()
+            record = self._tokens.get(token_id)
+            if not record:
+                return False
+            if scope in record.scopes:
+                record.scopes = [item for item in record.scopes if item != scope]
+                self._save()
+            return True
 
     def revoke(self, token_id: str) -> bool:
         with self._lock:
@@ -279,13 +331,27 @@ def _cli(argv: list[str]) -> int:
         )
     if argv[:1] == ["list"]:
         for t in store.list():
-            state = "UNIEWAŻNIONY" if t.revoked else "aktywny"
-            extra = f"  [{t.kind}:{t.app}:{','.join(t.scopes)}]" if t.kind == "service" else ""
+            state = "uniewazniony" if t.revoked else "aktywny"
+            app = f"  app={t.app}" if t.kind == "service" and t.app else ""
+            scopes = ",".join(t.scopes) if t.scopes else "-"
             print(
-                f"{t.id}  {state:12}  {time.strftime('%Y-%m-%d', time.localtime(t.created))}  "
-                f"{t.name}{extra}"
+                f"{t.id}  {state:11}  {t.kind:7}  scopes={scopes:12}  "
+                f"{time.strftime('%Y-%m-%d', time.localtime(t.created))}  {t.name}{app}"
             )
         return 0
+    if len(argv) == 3 and argv[0] == "grant":
+        token_id, scope = argv[1], argv[2]
+        try:
+            ok = store.grant(token_id, scope)
+        except ValueError as exc:
+            print(f"Błąd: {exc}")
+            return 2
+        print("nadano" if ok else "nie znaleziono urządzenia")
+        return 0 if ok else 1
+    if len(argv) == 3 and argv[0] == "revoke-scope":
+        ok = store.revoke_scope(argv[1], argv[2])
+        print("odebrano" if ok else "nie znaleziono urządzenia")
+        return 0 if ok else 1
     if len(argv) == 2 and argv[0] == "revoke":
         ok = store.revoke(argv[1])
         print("unieważniono" if ok else "nie znaleziono")

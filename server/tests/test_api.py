@@ -502,7 +502,7 @@ class FakeGitHub:
 
 def test_github_endpoints_read_only():
     tokens = TokenStore()
-    _, t = tokens.create("gh")
+    _, t = tokens.create("gh", scopes=("repos",))
     client = TestClient(
         create_app(
             Settings(main_model="main"),

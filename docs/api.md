@@ -110,10 +110,10 @@ interfejs webowy:
 | GET | `/ready` | nie | `provider`, `configured`, role modeli; bez klucza |
 | GET | `/v1/meta` | tak | role modeli i `thinking_models` dla UI |
 | POST | `/v1/extract?name=plik.pdf` | tak | tekst z dokumentu (TXT/MD/CSV/JSON/PDF/XLSX), bez zapisu |
-| GET | `/v1/github/status` | tak | tryb public/token i login |
-| GET | `/v1/github/repos` | tak | repozytoria użytkownika (read-only) |
-| GET | `/v1/github/repos/{owner}/{repo}/tree` | tak | katalog repo |
-| GET | `/v1/github/repos/{owner}/{repo}/file` | tak | treść pliku (max 100k znaków) |
+| GET | `/v1/github/status` | tak + `repos` | tryb public/token i login; tylko właściciel |
+| GET | `/v1/github/repos` | tak + `repos` | repozytoria użytkownika (read-only) |
+| GET | `/v1/github/repos/{owner}/{repo}/tree` | tak + `repos` | katalog repo |
+| GET | `/v1/github/repos/{owner}/{repo}/file` | tak + `repos` | treść pliku (max 100k znaków) |
 | GET | `/` | nie | PWA: parowanie, czat, historia, wybór modelu |
 | GET | `/manifest.webmanifest` | nie | manifest PWA |
 

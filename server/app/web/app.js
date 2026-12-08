@@ -1,3 +1,5 @@
+import { setGithubButtonVisible } from "./github-access.js";
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -88,6 +90,7 @@ const els = {
   attachmentName: $("#attachment-name"),
   attachmentSize: $("#attachment-size"),
   removeAttachment: $("#remove-attachment"),
+  githubButton: $("#open-github"),
   githubDialog: $("#github-dialog"),
   githubRepo: $("#github-repo"),
   githubRefresh: $("#github-refresh"),
@@ -601,6 +604,7 @@ async function bootstrap() {
     buildModelOptions();
     await loadConversations();
     await openConversation(null);
+    await refreshGithubAccess();
     if (!state.token) showPairing();
   } catch (error) {
     setConnection("error", error.status === 429 ? "Limit zapytań" : "Brak połączenia");
@@ -1433,12 +1437,27 @@ $$("[data-prompt]").forEach((button) => {
 
 /* ---------- GitHub browser ---------- */
 
+async function refreshGithubAccess() {
+  // Bez tokenu nie ma po co pytać; przy 403 po prostu chowamy wejście.
+  if (!state.token) {
+    setGithubButtonVisible(els.githubButton, null);
+    return;
+  }
+  try {
+    const response = await api("v1/github/status");
+    setGithubButtonVisible(els.githubButton, await response.json());
+  } catch {
+    setGithubButtonVisible(els.githubButton, null);
+  }
+}
+
 function githubRepoParts() {
   const [owner, repo] = (state.github.repo || "").split("/");
   return owner && repo ? { owner, repo } : null;
 }
 
 async function openGithub() {
+  if (!els.githubButton || els.githubButton.hidden) return;
   els.githubDialog.showModal();
   if (!state.github.repos.length) {
     await loadGithubRepos();
@@ -1479,6 +1498,11 @@ async function loadGithubRepos() {
     state.github.path = "";
     await loadGithubTree("");
   } catch (error) {
+    if (error.status === 403) {
+      setGithubButtonVisible(els.githubButton, null);
+      els.githubDialog.close();
+      return;
+    }
     els.githubList.innerHTML = `<p class="github-empty">${escapeHtml(error.message)}</p>`;
     els.githubNote.textContent = "Nie udało się pobrać listy repozytoriów.";
   }
