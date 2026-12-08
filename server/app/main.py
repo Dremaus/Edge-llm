@@ -38,7 +38,13 @@ from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
 from .providers import ProviderRouter, build_provider_clients, model_providers
 from .router import ModelRouter
-from .security.redact import mask_all, mask_content_pii, mask_identifiers, sanitize_canaries
+from .security.redact import (
+    asks_for_identifier,
+    mask_all,
+    mask_content_pii,
+    mask_identifiers,
+    sanitize_canaries,
+)
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
@@ -362,6 +368,14 @@ def create_app(
                 raise HTTPException(404, "Nie znaleziono rozmowy")
 
         model = body.get("model") or AUTO_MODEL
+        last_user = next(
+            (m.get("content") for m in reversed(messages) if m.get("role") == "user"), ""
+        )
+        allow_identifier = bool(
+            profile is not None
+            and profile.allow_identifiers
+            and asks_for_identifier(str(last_user))
+        )
         route_info: dict[str, Any] = {}
         if profile is not None:
             if model == AUTO_MODEL:
@@ -432,7 +446,7 @@ def create_app(
 
         def guard_text(text: str) -> str:
             text, _ = sanitize_canaries(text)
-            if profile is not None and not profile.allow_identifiers:
+            if profile is not None and not allow_identifier:
                 text = mask_identifiers(text)
             return mask_all(text)
 
@@ -532,7 +546,7 @@ def create_app(
             parsed["notices"] = [
                 sanitize_canaries(n)[0] for n in parsed["notices"]
             ]
-            if not profile.allow_identifiers:
+            if not allow_identifier:
                 parsed["answer"] = mask_identifiers(parsed["answer"])
                 parsed["notices"] = [mask_identifiers(n) for n in parsed["notices"]]
             parsed["answer"] = mask_all(parsed["answer"])
@@ -584,7 +598,7 @@ def create_app(
                 422,
                 headers=headers,
             )
-        if profile is not None and not profile.allow_identifiers:
+        if profile is not None and not allow_identifier:
             content = mask_identifiers(content)
         # Sekrety i PII w odpowiedzi maskujemy zawsze, niezależnie od decyzji o VIN.
         content = mask_all(content)

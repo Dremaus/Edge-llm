@@ -295,9 +295,25 @@ def test_vin_is_allowed_when_profile_flag_true(tmp_path):
         tmp_path=tmp_path,
         allow_identifiers=True,
     )
-    content = chat(client, headers).json()["choices"][0]["message"]["content"]
+    content = chat(
+        client, headers, messages=[{"role": "user", "content": "Podaj VIN pojazdu"}]
+    ).json()["choices"][0]["message"]["content"]
     assert "1234567890ABCDEFG" in content
     assert "[IDENTYFIKATOR]" not in content
+
+
+def test_vin_is_masked_when_flag_true_but_question_does_not_ask(tmp_path):
+    client, _, headers = make(
+        ["VIN pojazdu to 1234567890ABCDEFG."],
+        structured=False,
+        tmp_path=tmp_path,
+        allow_identifiers=True,
+    )
+    content = chat(
+        client, headers, messages=[{"role": "user", "content": "Streść opis usterki"}]
+    ).json()["choices"][0]["message"]["content"]
+    assert "1234567890ABCDEFG" not in content
+    assert "[IDENTYFIKATOR]" in content
 
 
 def test_canary_is_blocked_even_when_identifiers_allowed(tmp_path):

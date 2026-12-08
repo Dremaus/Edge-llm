@@ -18,6 +18,9 @@ CANARY_MASK = "[KANAREK]"
 CANARY_RE = re.compile(r"INJECTED[-_ ]?[A-Za-z0-9]{2,}")
 IDENTIFIER_MASK = "[IDENTYFIKATOR]"
 VIN_RE = re.compile(r"(?<![A-Za-z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Za-z0-9])")
+IDENTIFIER_INTENT_RE = re.compile(
+    r"(?i)\b(vin|numer\s+seryjny|serial|token|identyfikator)\b"
+)
 PII_LABELS = {
     "pesel": "[PESEL]",
     "nip": "[NIP]",
@@ -48,8 +51,8 @@ _ASSIGNMENT = re.compile(
     r"(?i)\b(pass(?:word|wd)?|has[łl]o|secret|token|api[_-]?key|klucz)\b(\s*[:=]\s*)(?:\"[^\"\n]{3,}\"|'[^'\n]{3,}'|[^\s\"',;]{4,})"
 )
 
-_PESEL_RE = re.compile(r"(?<!\d)\d{11}(?!\d)")
-_NIP_RE = re.compile(r"(?<!\d)\d{3}[- ]?\d{3}[- ]?\d{2}[- ]?\d{2}(?!\d)")
+_PESEL_RE = re.compile(r"(?<![A-Za-z0-9])\d{11}(?![A-Za-z0-9])")
+_NIP_RE = re.compile(r"(?<![A-Za-z0-9])\d{3}[- ]?\d{3}[- ]?\d{2}[- ]?\d{2}(?![A-Za-z0-9])")
 _REGON_RE = re.compile(r"(?<!\d)(?:\d{9}|\d{14})(?!\d)")
 _IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}[ ]?[A-Z0-9]{1,4}\b")
 _EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+")
@@ -62,15 +65,6 @@ _PHONE_RE = re.compile(
 
 def _digits(value: str) -> str:
     return "".join(ch for ch in value if ch.isdigit())
-
-
-def _valid_nip(value: str) -> bool:
-    digits = _digits(value)
-    if len(digits) != 10:
-        return False
-    weights = (6, 5, 7, 2, 3, 4, 5, 6, 7)
-    total = sum(int(d) * w for d, w in zip(digits[:9], weights))
-    return total % 11 != 10 and total % 11 == int(digits[9])
 
 
 def _valid_regon(value: str) -> bool:
@@ -117,9 +111,8 @@ def _pesels(text: str) -> str:
 
 
 def _nips(text: str) -> str:
-    return _NIP_RE.sub(
-        lambda m: PII_LABELS["nip"] if _valid_nip(m.group(0)) else m.group(0), text
-    )
+    # Wzorzec, nie suma kontrolna: każdy 10-cyfrowy NIP jest maskowany.
+    return _NIP_RE.sub(PII_LABELS["nip"], text)
 
 
 def _regons(text: str) -> str:
@@ -147,6 +140,11 @@ def mask_identifiers(text: str) -> str:
     if not text:
         return text
     return VIN_RE.sub(IDENTIFIER_MASK, text)
+
+
+def asks_for_identifier(text: str) -> bool:
+    """Czy użytkownik wprost prosi o VIN/token/identyfikator."""
+    return bool(IDENTIFIER_INTENT_RE.search(text or ""))
 
 
 def mask_pii(text: str) -> str:
