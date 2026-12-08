@@ -124,8 +124,9 @@ Odmowa `outcome: refused` ma `stateDate` (najnowszy stan źródeł albo pusty),
 `empty_transcript`, `out_of_scope`, `no_source`, `below_threshold`,
 `invalid_citation`, `invalid_answer`, `unsafe_advice`, `answer_unavailable`,
 `timeout`, `invalid_ranking`. `GET /v1/booth/health` działa bez tokenu i nie
-ujawnia konfiguracji. `answer` ma limit 1500 znaków; marker `[n]` wskazuje
-`citations[n-1]` (1-based).
+ujawnia konfiguracji ani ścieżek. Gdy `EDGE_BOOTH_CORPUS_DIR` jest ustawiony,
+dodaje pole `corpus`: `loading`, `ready` albo `error`. `answer` ma limit 1500
+znaków; marker `[n]` wskazuje `citations[n-1]` (1-based).
 
 ## Walidator i filtr wyjścia
 

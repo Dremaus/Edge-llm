@@ -33,8 +33,8 @@ from .agent import sandbox
 from .agent.builtin import SPECS, build_registry
 from .agent.policy import PolicyConfig, ToolPolicy
 from .agent.runner import AgentRunner
-from .answer_service import build_answer_service
-from .booth import BoothCorpus, BoothError, BoothService
+from .booth import BoothError, BoothService
+from .booth_lazy import LazyBoothCorpus, LazyBoothService
 from .citations import CitationError, build_system_prompt, normalize_sources, parse_structured
 from .files import FileError, FileStore, clean_name
 from .config import SYSTEM_PROMPTS, Settings, get_settings
@@ -140,8 +140,8 @@ def create_app(
     stt: Transcriber | None = None,
     github: GitHubClient | None = None,
     profiles: ProfileStore | None = None,
-    booth_service: BoothService | None = None,
-    web_service: BoothService | None = None,
+    booth_service: BoothService | LazyBoothService | None = None,
+    web_service: BoothService | LazyBoothService | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
@@ -184,22 +184,28 @@ def create_app(
     stt = stt or (WhisperClient(settings.whisper_url) if settings.stt_enabled else None)
     # Tryb budki i strony ePapug: wspólny rdzeń, osobne profile i endpointy.
     # Dostawcę (NIM albo lokalny mini PC) wybiera profil; korpus jest read-only.
+    # Ładowanie korpusu jest leniwe: /ready nie czeka na indeks, a stan widać
+    # w /v1/booth/health. Pierwsze zapytanie (lub wątek w tle) ładuje go raz.
+    lazy_corpus: LazyBoothCorpus | None = None
     if settings.booth_corpus_dir and (booth_service is None or web_service is None):
-        try:
-            answer_corpus = BoothCorpus.load(settings.booth_corpus_dir)
-            booth_profile = profiles.get("epapug-booth")
-            if booth_service is None and booth_profile is not None and booth_profile.booth:
-                booth_service = build_answer_service(booth_profile, answer_corpus, settings)
-            web_profile = profiles.get("epapug-web")
-            if web_service is None and web_profile is not None and web_profile.web:
-                web_service = build_answer_service(web_profile, answer_corpus, settings)
-            log.info("answer core enabled segments=%d", len(answer_corpus))
-            if not settings.booth_hmac_secret:
-                log.warning("booth HMAC disabled: ustaw EDGE_BOOTH_HMAC_SECRET")
-        except BoothError as exc:
-            log.error("answer core disabled: %s", exc)
-            booth_service = None
-            web_service = None
+        booth_profile = profiles.get("epapug-booth") if booth_service is None else None
+        web_profile = profiles.get("epapug-web") if web_service is None else None
+        if (booth_profile is not None and booth_profile.booth) or (
+            web_profile is not None and web_profile.web
+        ):
+            lazy_corpus = LazyBoothCorpus(
+                settings.booth_corpus_dir,
+                settings,
+                booth_profile if booth_profile is not None and booth_profile.booth else None,
+                web_profile if web_profile is not None and web_profile.web else None,
+            )
+            if lazy_corpus.has_booth:
+                booth_service = LazyBoothService(lazy_corpus, "booth")
+            if lazy_corpus.has_web:
+                web_service = LazyBoothService(lazy_corpus, "web")
+            log.info("answer core lazy corpus enabled")
+        if not settings.booth_hmac_secret:
+            log.warning("booth HMAC disabled: ustaw EDGE_BOOTH_HMAC_SECRET")
     if web_service is None:
         # Testy i wdrożenia z jednym rdzeniem: web korzysta z tego samego serwisu.
         web_service = booth_service
@@ -239,6 +245,9 @@ def create_app(
         redoc_url=None,
         openapi_url="/openapi.json" if settings.debug else None,
     )
+    if lazy_corpus is not None:
+        # /ready jest już dostępne; indeks dogrywa się w tle.
+        lazy_corpus.start()
 
     def cors_headers(origin: str) -> dict[str, str]:
         # Bez credentials: strona ePapug nie używa ciasteczek ani sesji.
@@ -401,8 +410,11 @@ def create_app(
 
     @app.get("/v1/booth/health")
     async def booth_health() -> dict[str, str]:
-        """Publiczny health budki: bez tokenu i bez konfiguracji."""
-        return {"status": "ok", "service": "booth"}
+        """Publiczny health budki: bez tokenu, bez ścieżek i bez konfiguracji."""
+        payload = {"status": "ok", "service": "booth"}
+        if lazy_corpus is not None:
+            payload["corpus"] = lazy_corpus.state
+        return payload
 
     @app.get("/v1/web/health")
     async def web_health() -> dict[str, str]:
