@@ -1,0 +1,218 @@
+{
+  "generatedAt": "2026-12-08T21:57:45.618Z",
+  "screenshots": [
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-dark-empty.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-dark-repos.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-dark-conversation.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-dark-limit.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-dark-settings.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-dark-repos-none.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-light-empty.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-light-repos.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-light-conversation.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-light-limit.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-light-settings.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\375-light-repos-none.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-dark-empty.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-dark-repos.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-dark-conversation.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-dark-limit.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-dark-settings.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-dark-repos-none.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-light-empty.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-light-repos.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-light-conversation.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-light-limit.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-light-settings.jpg",
+    "C:\\Users\\witek\\versus-a11y\\docs\\ui\\logged-in-a11y\\1280-light-repos-none.jpg"
+  ],
+  "errors": [],
+  "axe": {
+    "375-dark-empty": [],
+    "375-dark-repos": [],
+    "375-dark-conversation": [],
+    "375-dark-limit": [],
+    "375-dark-settings": [],
+    "375-dark-repos-none": [],
+    "375-light-empty": [],
+    "375-light-repos": [],
+    "375-light-conversation": [],
+    "375-light-limit": [],
+    "375-light-settings": [],
+    "375-light-repos-none": [],
+    "1280-dark-empty": [],
+    "1280-dark-repos": [],
+    "1280-dark-conversation": [],
+    "1280-dark-limit": [],
+    "1280-dark-settings": [],
+    "1280-dark-repos-none": [],
+    "1280-light-empty": [],
+    "1280-light-repos": [],
+    "1280-light-conversation": [],
+    "1280-light-limit": [],
+    "1280-light-settings": [],
+    "1280-light-repos-none": []
+  },
+  "layout": {
+    "375-dark-empty": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-dark-repos": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-dark-conversation": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-dark-limit": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-dark-settings": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-dark-repos-none": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-light-empty": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-light-repos": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-light-conversation": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-light-limit": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-light-settings": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "375-light-repos-none": {
+      "overflow": false,
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "smallTargets": []
+    },
+    "1280-dark-empty": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-dark-repos": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-dark-conversation": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-dark-limit": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-dark-settings": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-dark-repos-none": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-light-empty": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-light-repos": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-light-conversation": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-light-limit": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-light-settings": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    },
+    "1280-light-repos-none": {
+      "overflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "smallTargets": []
+    }
+  },
+  "a11y": {
+    "conversation": {
+      "focusAfterSend": "stop",
+      "focusAfterDone": "input",
+      "liveMutations": 3,
+      "liveChars": 338,
+      "copyLabel": "Kopiuj odpowiedź"
+    },
+    "escape": {
+      "stopHidden": true,
+      "sendDisabled": false,
+      "live": "Zatrzymano generowanie."
+    },
+    "retryFocus": "stop",
+    "codeCopyLabel": "Kopiuj kod (python)"
+  }
+}
