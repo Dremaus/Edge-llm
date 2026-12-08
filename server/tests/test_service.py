@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import unquote
 
 import pytest
 from fastapi.testclient import TestClient
@@ -331,3 +332,50 @@ def test_extract_scope_is_separate_from_chat():
     extract = client.post("/v1/extract", headers=headers, params={"name": "notatka.txt"}, content=b"tekst")
     assert extract.status_code == 200
     assert extract.json()["text"] == "tekst"
+
+def test_service_profile_notice_in_json_and_header():
+    profile = json.loads(json.dumps(PROFILE))
+    notice = "Szkic AI — sprawdź przed wysłaniem."
+    profile["apps"]["signalsend"]["notice"] = notice
+    ctx = make(profile)
+    response = chat(ctx, ctx["service"])
+    assert response.status_code == 200
+    data = response.json()
+    assert data["notice"] == notice
+    assert data["profile"] == {"key": "signalsend", "notice": notice}
+    header = response.headers["X-Versus-Notice"]
+    header.encode("ascii")  # nagłówek nie może zawierać polskich znaków
+    assert unquote(header) == notice
+
+
+def test_device_response_has_no_profile_notice():
+    ctx = make(PROFILE)
+    response = chat(ctx, ctx["device"])
+    assert response.status_code == 200
+    data = response.json()
+    assert "notice" not in data
+    assert "profile" not in data
+    assert "X-Versus-Notice" not in response.headers
+
+
+def test_structured_service_profile_has_notice():
+    profile = json.loads(json.dumps(PROFILE))
+    notice = "Szkic AI. Sprawdź przed wysłaniem."
+    profile["apps"]["signalsend"]["notice"] = notice
+    profile["apps"]["signalsend"]["structured"] = True
+    ctx = make(profile)
+    ctx["llm"].reply = json.dumps(
+        {"answer": "OK", "citations": ["A"], "confidence": "high", "notices": []}
+    )
+    response = ctx["client"].post(
+        "/v1/chat/completions",
+        headers=ctx["service"],
+        json={
+            "messages": [{"role": "user", "content": "Napisz krótko"}],
+            "sources": [{"id": "A", "text": "Źródło"}],
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["notice"] == notice
+    assert response.json()["profile"] == {"key": "signalsend", "notice": notice}
+    assert unquote(response.headers["X-Versus-Notice"]) == notice

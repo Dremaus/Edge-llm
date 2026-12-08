@@ -22,6 +22,8 @@ export interface ChatOptions {
 export interface ChatResult {
   text: string;
   model: string;
+  notice?: string;
+  profile?: { key: string; notice: string };
   structured?: {
     answer: string;
     citations: string[];
@@ -261,9 +263,31 @@ export class VersusClient {
       model?: string;
       choices?: Array<{ message?: { content?: string } }>;
       structured?: ChatResult["structured"];
+      notice?: string;
+      profile?: { key?: string; notice?: string };
     };
+    const headerNotice = response.headers.get("X-Versus-Notice");
+    let notice = raw.notice ?? raw.profile?.notice ?? "";
+    if (!notice && headerNotice) {
+      try {
+        notice = decodeURIComponent(headerNotice);
+      } catch {
+        notice = headerNotice;
+      }
+    }
+    const profile =
+      raw.profile && raw.profile.key
+        ? { key: raw.profile.key, notice: raw.profile.notice ?? "" }
+        : undefined;
     const text = raw.choices?.[0]?.message?.content ?? "";
-    return { text, model: raw.model ?? options.model ?? "auto", structured: raw.structured, raw };
+    return {
+      text,
+      model: raw.model ?? options.model ?? "auto",
+      ...(notice ? { notice } : {}),
+      ...(profile ? { profile } : {}),
+      structured: raw.structured,
+      raw,
+    };
   }
 
   async *stream(messages: ChatMessage[], options: ChatOptions = {}): AsyncGenerator<string> {
