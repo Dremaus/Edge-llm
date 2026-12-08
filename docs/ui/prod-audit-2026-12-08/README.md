@@ -49,6 +49,9 @@ Nagłówki UI: CSP `default-src 'self'; script-src 'self'; style-src 'self'
 `style-src 'unsafe-inline'` zostaje: arkusz nie ma inline styles w HTML, ale JS
 ustawia wysokość composera przez CSSOM; zmiana wymagałaby osobnego testu CSP.
 
+> **Później:** `style-src 'unsafe-inline'` usunięty w `fix/versus-csp-style`.
+> Inwentaryzacja i 20 przebiegów Playwright: [../csp-style/README.md](../csp-style/README.md).
+
 ## Repozytoria bez zakresu `repos`
 
 - Bez tokenu: `GET /v1/github/status` = **401**, `GET /v1/github/repos` = **401**,

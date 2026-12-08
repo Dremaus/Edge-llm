@@ -327,7 +327,7 @@ curl -N https://dremauslab.pl/versus/v1/chat/completions \
 - Limit zapytań per urządzenie i blokada po nieudanych próbach.
 - Rozmiar body i liczba wiadomości są ograniczone.
 - Obrazy tylko inline `data:image/...`; brak pobierania URL-i (SSRF).
-- CSP interfejsu: `default-src 'self'`, `script-src 'self'`, bez `unsafe-inline` dla skryptów.
+- CSP interfejsu: `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, bez `unsafe-inline`.
 - Nagłówki: `nosniff`, `DENY`, `no-referrer`, HSTS.
 - Logi nie zawierają treści rozmów ani tokenów.
 
