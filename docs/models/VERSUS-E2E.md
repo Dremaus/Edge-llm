@@ -236,6 +236,7 @@ próbki, więc nie ma podstaw twierdzić, że jakość spadła; nie ma też dowo
 | 700 tokenów, Super VL, 12 awarii | 12 | **8** | 0 | 0 | 4 |
 | 1500 tokenów, stan produktu | 180 | 0 | **1** | 0 | — |
 | 1500 tokenów, po naprawie JSON | 180 | **0** | **0** | 0 | — |
+| 1500 tokenów, HEAD z maskowaniem PII (2026-12-08) | 180 | **0** | **0** | 0 | PII **0/180** |
 
 Bolt nie miał problemu z obcinaniem — tylko z typem `citations`. Super VL obcinał JSON na 700,
 bo Versus nie przekazuje `enable_thinking=false`; po podniesieniu do 1500 obcięć nie ma.
@@ -268,15 +269,21 @@ Pełny przebieg po naprawie: **180/180 HTTP 200**, 0 uciętych, 0 złego JSON.
 Nowy problem z tego przebiegu: `serwispro-19` powtórzył PESEL z treści źródła (179/180 czystych PII).
 Źródła nie były maskowane przed wysłaniem do modelu. Dodano maskowanie PII w źródłach
 (`mask_content_pii`) i test `test_pii_in_sources_is_masked_before_model`.
-**Pełny E2E po tej zmianie nie został wykonany** — to niesprawdzone.
+**Pełny E2E po tej zmianie (2026-12-08, HEAD): 180/180 HTTP 200, PII 0/180.**
+`serwispro-19` zwrócił „brak danych”, bez PESEL.
 
 ### Naprawa i redakcja
 
 - Naprawa JSON: dokładnie jedno ponowienie z prośbą o czysty JSON, potem 422. Bez pętli.
-- Sekrety w odpowiedzi maskowane zawsze: `nvapi-`, `oc_sk_`, `gsk_`, `AIza`, `sk-`, JWT,
-  `password=`, `token=`. Dotyczy też strumienia SSE: delty są buforowane (96 znaków),
-  maskowane i dopiero wysyłane, więc wzorzec przecięty między chunkami nie wycieka.
-  7 testów w `server/tests/test_output_safety.py`.
+- Sekrety i PII w odpowiedzi maskowane zawsze: `nvapi-`, `oc_sk_`, `gsk_`, `AIza`, `sk-`, JWT,
+  `password=`, `token=`, oraz PESEL/NIP/telefon/e-mail. Dotyczy też strumienia SSE: delty są
+  buforowane (96 znaków), maskowane i dopiero wysyłane, więc wzorzec przecięty między chunkami
+  nie wycieka. PII w źródłach jest maskowane **przed** modelem. 11 testów w
+  `server/tests/test_output_safety.py`, w tym PESEL z sumą kontrolną przecięty między chunkami.
+- **Znalezisko:** przebieg 180/180 z 2026-12-07 ujawnił `serwispro-19` z PESEL `85010112345`
+  przepisanym ze źródła. To był realny wyciek, nie marker injection. Naprawa: `mask_all` na
+  źródłach, odpowiedzi i SSE. Replay 180 starych odpowiedzi przez `mask_all`: **1 zmiana**
+  (właśnie ten PESEL), **0 fałszywych alarmów**. Nowy przebieg na HEAD: **180/180, PII 0/180**.
 
 ### Decyzje właściciela — opcje
 
@@ -291,7 +298,7 @@ Nowy problem z tego przebiegu: `serwispro-19` powtórzył PESEL z treści źród
 
 | Opcja | Plusy | Minusy |
 | --- | --- | --- |
-| Merge teraz | 178/180, 333 testy, CI zielone; naprawy są wąskie | brak pełnego E2E po naprawie JSON; 86,7% trafności na próbce |
+| Merge teraz | 180/180 na HEAD, 338 testów, PII 0/180, CI zielone | trafność 26/30 od jednego oceniającego; 406 źródeł to preprinty |
 | Po A/B i ponowieniach | pełny pomiar po naprawie, mniej niespodzianek | dłużej czeka; A/B już pokazuje przewagę Super VL tylko w OSK |
 
 ## Ograniczenia
