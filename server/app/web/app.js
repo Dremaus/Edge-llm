@@ -50,9 +50,10 @@ const els = {
   welcome: $("#welcome"),
   chatTitle: $("#chat-title"),
   model: $("#model-select"),
-  statusDot: $("#status-dot"),
   statusText: $("#status-text"),
   provider: $("#provider-label"),
+  welcomeProvider: $("#welcome-provider"),
+  welcomeModel: $("#welcome-model"),
   conversations: $("#conversations"),
   convSearch: $("#conv-search"),
   input: $("#input"),
@@ -135,6 +136,20 @@ function safeUrl(value) {
 function modelLabel(id) {
   if (!id || id === "auto") return "Auto";
   return MODEL_LABELS[id] || id.split("/").pop().replaceAll("-", " ");
+}
+
+function updateWelcomeModel() {
+  if (!els.welcomeModel) return;
+  const selected = els.model.value;
+  els.welcomeModel.textContent =
+    selected === "auto" ? "Auto — router" : modelLabel(selected);
+}
+
+function formatDuration(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return "";
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  if (ms < 10000) return `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
+  return `${Math.round(ms / 1000)} s`;
 }
 
 function shortModel(id) {
@@ -339,8 +354,14 @@ function renderMarkdown(text) {
   const inline = [];
 
   source = source.replace(/```([\w+#.-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
-    const cls = lang ? ` class="language-${escapeHtml(lang)}"` : "";
-    blocks.push(`<pre><code${cls}>${code.replace(/\n$/, "")}</code></pre>`);
+    const label = lang ? lang.slice(0, 24) : "kod";
+    const cls = lang ? ` class="language-${lang}"` : "";
+    blocks.push(
+      `<div class="code-block"><div class="code-head">` +
+        `<span class="code-lang">${label}</span>` +
+        `<button type="button" class="code-copy" data-copy-code aria-label="Kopiuj kod (${label})">Kopiuj</button>` +
+        `</div><pre tabindex="0" role="group" aria-label="Kod: ${label}"><code${cls}>${code.replace(/\n$/, "")}</code></pre></div>`,
+    );
     return `\u0000B${blocks.length - 1}\u0000`;
   });
 
@@ -363,7 +384,11 @@ function renderMarkdown(text) {
 
   const flushParagraph = () => {
     if (!paragraph.length) return;
-    html += `<p>${paragraph.join("<br>")}</p>`;
+    if (paragraph.length === 1 && /^\u0000B\d+\u0000$/.test(paragraph[0])) {
+      html += paragraph[0];
+    } else {
+      html += `<p>${paragraph.join("<br>")}</p>`;
+    }
     paragraph = [];
   };
   const flushList = () => {
@@ -372,8 +397,13 @@ function renderMarkdown(text) {
     list = null;
   };
 
-  for (const line of lines) {
-    const trimmed = line.trim();
+  const isTableRow = (value) => value.startsWith("|") && value.endsWith("|") && value.split("|").length >= 3;
+  const isTableRule = (value) => /^\|(\s*:?-{2,}:?\s*\|)+$/.test(value);
+  const tableCells = (value) => value.slice(1, -1).split("|").map((cell) => cell.trim());
+
+  let index = 0;
+  while (index < lines.length) {
+    const trimmed = lines[index].trim();
     const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
     const bullet = trimmed.match(/^[-*]\s+(.+)$/);
     const numbered = trimmed.match(/^\d+[.)]\s+(.+)$/);
@@ -381,13 +411,38 @@ function renderMarkdown(text) {
     if (!trimmed) {
       flushParagraph();
       flushList();
+      index += 1;
       continue;
     }
+
+    if (
+      isTableRow(trimmed) &&
+      index + 1 < lines.length &&
+      isTableRule(lines[index + 1].trim())
+    ) {
+      flushParagraph();
+      flushList();
+      const head = tableCells(trimmed);
+      index += 2;
+      const rows = [];
+      while (index < lines.length && isTableRow(lines[index].trim())) {
+        rows.push(tableCells(lines[index].trim()));
+        index += 1;
+      }
+      const headHtml = head.map((cell) => `<th>${cell}</th>`).join("");
+      const bodyHtml = rows
+        .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
+        .join("");
+      html += `<div class="table-wrap"><table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
+      continue;
+    }
+
     if (heading) {
       flushParagraph();
       flushList();
       const level = Math.min(3, heading[1].length);
       html += `<h${level}>${heading[2]}</h${level}>`;
+      index += 1;
       continue;
     }
     if (bullet || numbered) {
@@ -399,14 +454,17 @@ function renderMarkdown(text) {
         html += `<${kind}>`;
       }
       html += `<li>${(bullet || numbered)[1]}</li>`;
+      index += 1;
       continue;
     }
     if (list) {
       // dalsza linia tego samego punktu
       html = html.replace(/<\/li>$/, `<br>${trimmed}</li>`);
+      index += 1;
       continue;
     }
     paragraph.push(trimmed);
+    index += 1;
   }
   flushParagraph();
   flushList();
@@ -446,13 +504,19 @@ async function api(path, options = {}) {
   }
   if (!response.ok) {
     let message = `Błąd ${response.status}`;
+    let code = "";
     try {
       const data = await response.json();
       message = data.error || data.detail || message;
+      code = data.code || "";
     } catch {
       // odpowiedź nie jest JSON-em
     }
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    error.code = code;
+    error.retryAfter = response.headers.get("Retry-After");
+    throw error;
   }
   return response;
 }
@@ -518,13 +582,17 @@ async function bootstrap() {
     await openConversation(null);
     if (!state.token) showPairing();
   } catch (error) {
-    setConnection("error", "Brak połączenia");
-    if (state.token) {
+    setConnection("error", error.status === 429 ? "Limit zapytań" : "Brak połączenia");
+    if (!state.token || error.status === 401) {
       showPairing();
       const box = $("#pair-error");
       box.hidden = false;
       box.textContent = error.message;
+      return;
     }
+    // Token jest ważny, ale odświeżenie danych nie wyszło. Nie wyrzucaj z aplikacji.
+    showApp();
+    toast(error.message || "Nie udało się odświeżyć danych.", "error");
   }
 }
 
@@ -535,11 +603,13 @@ function applyReady(ready) {
     setConnection("error", "Klucz API nieaktywny");
   }
   const names = { nvidia: "NVIDIA NIM", ollama: "Ollama (lokalnie)" };
-  els.provider.textContent = `${names[ready.provider] || ready.provider} · ${shortModel(ready.models?.main || state.meta?.models?.main)}`;
+  const providerName = names[ready.provider] || ready.provider;
+  els.provider.textContent = `${providerName} · ${shortModel(ready.models?.main || state.meta?.models?.main)}`;
+  els.welcomeProvider.textContent = providerName;
 }
 
 function setConnection(kind, text) {
-  els.statusDot.dataset.state = kind;
+  els.statusText.dataset.state = kind;
   els.statusText.textContent = text;
 }
 
@@ -571,7 +641,11 @@ function buildModelOptions() {
   }
   const saved = localStorage.getItem(MODEL_KEY);
   els.model.value = options.some((o) => o.value === saved) ? saved : "auto";
-  els.model.onchange = () => localStorage.setItem(MODEL_KEY, els.model.value);
+  els.model.onchange = () => {
+    localStorage.setItem(MODEL_KEY, els.model.value);
+    updateWelcomeModel();
+  };
+  updateWelcomeModel();
 
   const supportsThinking = (state.meta?.thinking_models || []).length > 0;
   $("#setting-thinking").disabled = !supportsThinking;
@@ -779,6 +853,47 @@ function renderThread() {
   scrollToBottom();
 }
 
+function metaChip(className, text, title) {
+  const chip = document.createElement("span");
+  chip.className = className;
+  chip.textContent = text;
+  if (title) chip.title = title;
+  return chip;
+}
+
+function errorBox(message) {
+  const box = document.createElement("div");
+  box.className = "msg-error-box";
+  box.setAttribute("role", "alert");
+
+  const title = document.createElement("strong");
+  title.textContent = message.errorTitle || "Brak odpowiedzi";
+  const detail = document.createElement("p");
+  detail.textContent = message.content || "Nie udało się uzyskać odpowiedzi.";
+  box.append(title, detail);
+
+  if (message.errorHint) {
+    const hint = document.createElement("p");
+    hint.className = "msg-error-hint";
+    hint.textContent = message.errorHint;
+    box.append(hint);
+  }
+
+  if (message.retryable) {
+    const actions = document.createElement("div");
+    actions.className = "msg-error-actions";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "msg-retry";
+    retry.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg> Ponów';
+    retry.addEventListener("click", () => retryLastResponse());
+    actions.append(retry);
+    box.append(actions);
+  }
+  return box;
+}
+
 function messageElement(message) {
   const article = document.createElement("article");
   article.className = `msg ${message.role}`;
@@ -798,23 +913,26 @@ function messageElement(message) {
   author.textContent = message.role === "user" ? "Ty" : "Versus";
   meta.append(author);
   if (message.model) {
-    const badge = document.createElement("span");
-    badge.className = "msg-model";
-    badge.textContent = modelLabel(message.model);
-    meta.append(badge);
+    meta.append(metaChip("msg-model", modelLabel(message.model), message.model));
+  }
+  if (message.route) {
+    meta.append(metaChip("msg-route", `router: ${message.route}`, "Trasa wybrana przez router"));
   }
   if (message.usage?.total_tokens) {
-    const badge = document.createElement("span");
-    badge.className = "msg-model";
-    badge.textContent = `${message.usage.total_tokens.toLocaleString("pl")} tok.`;
-    badge.title = `Prompt: ${message.usage.prompt_tokens || 0}, odpowiedź: ${message.usage.completion_tokens || 0}`;
-    meta.append(badge);
+    const usage = message.usage;
+    meta.append(
+      metaChip(
+        "msg-stat",
+        `${usage.total_tokens.toLocaleString("pl")} tok.`,
+        `Prompt: ${usage.prompt_tokens || 0}, odpowiedź: ${usage.completion_tokens || 0}`,
+      ),
+    );
+  }
+  if (message.durationMs) {
+    meta.append(metaChip("msg-stat", formatDuration(message.durationMs), "Czas odpowiedzi"));
   }
   if (message.pending) {
-    const badge = document.createElement("span");
-    badge.className = "msg-model";
-    badge.textContent = "strumień";
-    meta.append(badge);
+    meta.append(metaChip("msg-stat", "strumień", "Odpowiedź jest generowana"));
   }
 
   const gallery = document.createElement("div");
@@ -832,33 +950,30 @@ function messageElement(message) {
   const text = document.createElement("div");
   text.className = "msg-text";
   if (message.error) {
-    text.innerHTML = `<p class="msg-error">${escapeHtml(message.content)}</p>`;
+    text.append(errorBox(message));
   } else if (message.content) {
     text.innerHTML = renderMarkdown(displayText(message));
   } else if (message.pending) {
-    text.innerHTML = '<span class="typing" aria-label="Model pisze"><i></i><i></i><i></i></span>';
+    text.innerHTML = '<span class="typing" role="status" aria-label="Model pisze">Pisze…</span>';
   } else if (!gallery.childElementCount) {
-    text.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    text.innerHTML = '<span class="typing" role="status">Pisze…</span>';
   }
 
   body.append(meta);
   if (gallery.childElementCount) body.append(gallery);
   body.append(text);
 
-  if (message.role === "assistant" && message.content && !message.pending) {
+  if (message.role === "assistant" && message.content && !message.pending && !message.error) {
     const actions = document.createElement("div");
     actions.className = "msg-actions";
     const copy = document.createElement("button");
     copy.type = "button";
     copy.className = "msg-action";
-    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg> Kopiuj';
+    copy.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg> Kopiuj';
     copy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(message.content);
-        toast("Skopiowane.");
-      } catch {
-        toast("Nie udało się skopiować.", "error");
-      }
+      const ok = await copyText(message.content);
+      toast(ok ? "Skopiowane." : "Nie udało się skopiować.", ok ? "" : "error");
     });
     actions.append(copy);
     body.append(actions);
@@ -885,44 +1000,18 @@ function appendMessage(message) {
 }
 
 function scrollToBottom(force = false) {
+  if (!state.messages.length) return;
   const distance = els.messages.scrollHeight - els.messages.scrollTop - els.messages.clientHeight;
   if (force || distance < 220) els.messages.scrollTop = els.messages.scrollHeight;
 }
 
 function updateStreamingNode(ref, content, pending = true) {
   if (!ref?.text) return;
-  const current = state.messages[state.messages.length - 1];
-  ref.text.innerHTML = current?.error
-    ? `<p class="msg-error">${escapeHtml(content)}</p>`
-    : renderMarkdown(content || "");
+  ref.text.innerHTML = renderMarkdown(content || "");
   if (pending) {
     const cursor = document.createElement("span");
     cursor.className = "cursor";
     ref.text.append(cursor);
-  } else {
-    const message = ref.node && state.messages[state.messages.length - 1];
-    if (message) {
-      const article = ref.node;
-      if (!article.querySelector(".msg-actions") && content) {
-        const body = article.querySelector(".msg-body");
-        const actions = document.createElement("div");
-        actions.className = "msg-actions";
-        const copy = document.createElement("button");
-        copy.type = "button";
-        copy.className = "msg-action";
-        copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg> Kopiuj';
-        copy.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(content);
-            toast("Skopiowane.");
-          } catch {
-            toast("Nie udało się skopiować.", "error");
-          }
-        });
-        actions.append(copy);
-        body.append(actions);
-      }
-    }
   }
   scrollToBottom();
 }
@@ -947,7 +1036,13 @@ function stopStreaming() {
   const last = state.messages[state.messages.length - 1];
   if (last?.pending) {
     last.pending = false;
-    if (!last.content) last.error = true;
+    if (!last.content) {
+      last.error = true;
+      last.errorTitle = "Zatrzymano";
+      last.errorHint = "Możesz wysłać pytanie ponownie.";
+      last.retryable = true;
+      last.content = "Generowanie przerwane przed pierwszą treścią.";
+    }
   }
   setStreaming(false);
 }
@@ -993,28 +1088,71 @@ async function sendMessage(text) {
     content,
     displayContent,
     images: attachment?.kind === "image" ? [attachment.dataUrl] : [],
+    retryText: prompt,
   };
-  const titleSeed = titleFromPrompt(prompt, attachment?.name || "Nowa rozmowa");
   state.messages.push(user);
   appendMessage(user);
   setAttachment(null);
   scrollToBottom(true);
+  await streamReply();
+}
 
-  const assistant = {
-    role: "assistant",
-    content: "",
-    model: els.model.value === "auto" ? state.meta?.models?.main : els.model.value,
-    pending: true,
-  };
+function currentModel() {
+  return els.model.value === "auto" ? state.meta?.models?.main : els.model.value;
+}
+
+function errorCopy(error) {
+  const status = error.status;
+  if (status === 429) {
+    const retry = Number(error.retryAfter);
+    return {
+      title: "Limit zapytań",
+      hint:
+        Number.isFinite(retry) && retry > 0
+          ? `Serwer prosi o ponowienie za ${retry} s. Treść wiadomości została w polu.`
+          : "Odczekaj chwilę i ponów. Treść wiadomości została w polu.",
+      retryable: true,
+    };
+  }
+  if (status === 401) {
+    return { title: "Sesja wygasła", hint: "Połącz urządzenie ponownie.", retryable: false };
+  }
+  if (!status) {
+    return {
+      title: "Brak połączenia",
+      hint: "Sprawdź sieć i adres serwera. Treść wiadomości została w polu.",
+      retryable: true,
+    };
+  }
+  if (status >= 500) {
+    return { title: "Model jest chwilowo niedostępny", hint: "Ponów za chwilę.", retryable: true };
+  }
+  return { title: "Nie udało się uzyskać odpowiedzi", hint: "", retryable: true };
+}
+
+function restorePrompt() {
+  if (els.input.value.trim()) return;
+  const lastUser = [...state.messages].reverse().find((message) => message.role === "user");
+  if (!lastUser?.retryText) return;
+  els.input.value = lastUser.retryText;
+  resizeInput();
+}
+
+async function streamReply() {
+  if (state.streaming) return;
+  const lastUser = [...state.messages].reverse().find((message) => message.role === "user");
+  const titleSeed = titleFromPrompt(lastUser?.retryText || lastUser?.displayContent || "", "Nowa rozmowa");
+  const assistant = { role: "assistant", content: "", model: currentModel(), pending: true };
   state.messages.push(assistant);
   const ref = appendMessage(assistant);
 
   state.controller = new AbortController();
   setStreaming(true);
+  const started = performance.now();
   let streamed = "";
   let usage = null;
   let pendingRender = false;
-  let finished = false;
+  let route = "";
 
   const schedule = () => {
     if (pendingRender) return;
@@ -1053,6 +1191,12 @@ async function sendMessage(text) {
       const badge = ref.node.querySelector(".msg-model");
       if (badge) badge.textContent = modelLabel(usedModel);
     }
+    route = response.headers.get("X-Versus-Route") || "";
+    if (route) {
+      assistant.route = route;
+      const chip = metaChip("msg-route", `router: ${route}`, "Trasa wybrana przez router");
+      ref.node.querySelector(".msg-meta")?.append(chip);
+    }
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -1069,7 +1213,6 @@ async function sendMessage(text) {
         const data = parseSseBlock(block);
         if (!data) continue;
         if (data === "[DONE]") {
-          finished = true;
           continue;
         }
         let event;
@@ -1091,9 +1234,13 @@ async function sendMessage(text) {
     if (!streamed) {
       assistant.pending = false;
       assistant.error = true;
-      assistant.content = "Model nie zwrócił treści. Spróbuj ponownie.";
-      updateStreamingNode(ref, assistant.content, false);
-      ref.text.querySelector(".msg-error")?.classList.add("msg-error");
+      assistant.errorTitle = "Model nie zwrócił treści";
+      assistant.errorHint = "Ponów pytanie albo wybierz inny model.";
+      assistant.retryable = true;
+      assistant.content = "Odpowiedź była pusta.";
+      assistant.durationMs = performance.now() - started;
+      ref.node.replaceWith(messageElement(assistant));
+      restorePrompt();
       setStreaming(false);
       state.controller = null;
       return;
@@ -1101,6 +1248,7 @@ async function sendMessage(text) {
 
     assistant.content = streamed;
     assistant.pending = false;
+    assistant.durationMs = performance.now() - started;
     if (usage) assistant.usage = usage;
     updateStreamingNode(ref, streamed, false);
     // Ostatnia aktualizacja z markdownem i akcjami.
@@ -1114,29 +1262,53 @@ async function sendMessage(text) {
       state.currentTitle = titleSeed.slice(0, 70);
       els.chatTitle.textContent = state.currentTitle;
     }
-    if (!finished) {
-      // Serwer mógł zakończyć strumień bez [DONE]; to nie jest błąd.
-    }
   } catch (error) {
+    assistant.pending = false;
+    assistant.durationMs = performance.now() - started;
     if (error.name === "AbortError") {
-      assistant.pending = false;
       if (!streamed) {
         assistant.error = true;
-        assistant.content = "Zatrzymano.";
+        assistant.errorTitle = "Zatrzymano";
+        assistant.errorHint = "Możesz wysłać pytanie ponownie.";
+        assistant.retryable = true;
+        assistant.content = "Generowanie przerwane przed pierwszą treścią.";
       } else {
         assistant.content = streamed;
       }
-      updateStreamingNode(ref, assistant.content, false);
     } else {
-      assistant.pending = false;
+      const copy = errorCopy(error);
       assistant.error = true;
+      assistant.errorTitle = copy.title;
+      assistant.errorHint = copy.hint;
+      assistant.retryable = copy.retryable;
       assistant.content = error.message || "Nie udało się połączyć z modelem.";
-      updateStreamingNode(ref, assistant.content, false);
-      toast(assistant.content, "error");
+      toast(assistant.errorTitle, "error");
+      restorePrompt();
     }
+    ref.node.replaceWith(messageElement(assistant));
     setStreaming(false);
     state.controller = null;
   }
+}
+
+function retryLastResponse() {
+  if (state.streaming) return;
+  let index = -1;
+  for (let i = state.messages.length - 1; i >= 0; i -= 1) {
+    if (state.messages[i].error) {
+      index = i;
+      break;
+    }
+  }
+  if (index < 0) return;
+  const lastUser = [...state.messages].reverse().find((message) => message.role === "user");
+  if (lastUser?.retryText && els.input.value.trim() === lastUser.retryText.trim()) {
+    els.input.value = "";
+    resizeInput();
+  }
+  state.messages.splice(index, 1);
+  renderThread();
+  streamReply();
 }
 
 /* ---------- composer ---------- */
@@ -1178,6 +1350,50 @@ els.form.addEventListener("submit", (event) => {
 });
 
 els.stop.addEventListener("click", stopStreaming);
+
+els.messages.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-copy-code]");
+  if (!button) return;
+  const block = button.closest(".code-block");
+  const code = block?.querySelector("code");
+  if (!code) return;
+  const ok = await copyText(code.textContent || "");
+  if (!ok) {
+    toast("Nie udało się skopiować.", "error");
+    return;
+  }
+  button.dataset.copied = "true";
+  button.textContent = "Skopiowano";
+  clearTimeout(button.copyTimer);
+  button.copyTimer = setTimeout(() => {
+    button.dataset.copied = "false";
+    button.textContent = "Kopiuj";
+  }, 1800);
+});
+
+// Klawiatura ekranowa: trzymaj composer nad nią i nie przewijaj w bok.
+function syncViewport() {
+  const viewport = window.visualViewport;
+  if (!viewport || window.innerWidth > 760) {
+    document.documentElement.style.removeProperty("--vvh");
+    return;
+  }
+  const hidden = window.innerHeight - viewport.height;
+  if (hidden > 120) {
+    document.documentElement.style.setProperty("--vvh", `${Math.round(viewport.height)}px`);
+  } else {
+    document.documentElement.style.removeProperty("--vvh");
+  }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncViewport);
+  window.visualViewport.addEventListener("scroll", syncViewport);
+  syncViewport();
+}
+els.input.addEventListener("focus", () => {
+  if (!state.messages.length) return;
+  setTimeout(() => scrollToBottom(true), 260);
+});
 
 $$("[data-prompt]").forEach((button) => {
   button.addEventListener("click", () => {
