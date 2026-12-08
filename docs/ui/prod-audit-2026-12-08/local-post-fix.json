@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-08T22:18:32.586Z",
+  "base": "http://127.0.0.1:8782/",
+  "runs": {
+    "375-dark-pairing": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": true,
+        "app": false,
+        "skipHidden": true,
+        "skipVisible": false,
+        "active": "pair-code"
+      }
+    },
+    "375-dark-app": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": false,
+        "app": true,
+        "skipHidden": false,
+        "skipVisible": true,
+        "active": "input"
+      }
+    },
+    "375-light-pairing": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": true,
+        "app": false,
+        "skipHidden": true,
+        "skipVisible": false,
+        "active": "pair-code"
+      }
+    },
+    "375-light-app": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": false,
+        "app": true,
+        "skipHidden": false,
+        "skipVisible": true,
+        "active": "input"
+      }
+    },
+    "1280-dark-pairing": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": true,
+        "app": false,
+        "skipHidden": true,
+        "skipVisible": false,
+        "active": "pair-code"
+      }
+    },
+    "1280-dark-app": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": false,
+        "app": true,
+        "skipHidden": false,
+        "skipVisible": true,
+        "active": "input"
+      }
+    },
+    "1280-light-pairing": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": true,
+        "app": false,
+        "skipHidden": true,
+        "skipVisible": false,
+        "active": "pair-code"
+      }
+    },
+    "1280-light-app": {
+      "violations": [],
+      "errors": [],
+      "state": {
+        "pairing": false,
+        "app": true,
+        "skipHidden": false,
+        "skipVisible": true,
+        "active": "input"
+      }
+    }
+  }
+}
