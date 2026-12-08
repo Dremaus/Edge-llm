@@ -90,6 +90,8 @@ BOOTH_ERROR_DEFAULT = "Nie udało się przetworzyć zapytania"
 
 def booth_error_text(code: str) -> str:
     return BOOTH_ERROR_MESSAGES.get(code, BOOTH_ERROR_DEFAULT)
+
+
 BOOTH_AUDIO_FORMATS = {
     "wav": "wav",
     "wave": "wav",
@@ -101,6 +103,13 @@ BOOTH_AUDIO_FORMATS = {
     "ogg": "ogg",
     "webm": "webm",
 }
+REPOS_FORBIDDEN_MESSAGE = "Repozytoria są dostępne tylko dla właściciela"
+
+
+class ReposForbidden(Exception):
+    """Urządzenie nie ma zakresu `repos`; odpowiedź 403 bez nazwy użytkownika."""
+
+
 API_CSP = "default-src 'none'; frame-ancestors 'none'"
 UI_CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -353,6 +362,23 @@ def create_app(
         elif not limiter.allow(device.id):
             raise HTTPException(429, "Zbyt wiele zapytań. Zwolnij.")
         return device
+
+    def require_repos_owner(
+        device: DeviceToken = Depends(require_device),
+    ) -> DeviceToken:
+        """Repozytoria tylko dla urządzenia właściciela z zakresem `repos`."""
+        if device.kind != "device" or "repos" not in (device.scopes or []):
+            log.warning("repos forbidden device=%s kind=%s", device.id, device.kind)
+            raise ReposForbidden()
+        return device
+
+    @app.exception_handler(ReposForbidden)
+    async def repos_forbidden(request: Request, exc: ReposForbidden):
+        return JSONResponse(
+            {"error": REPOS_FORBIDDEN_MESSAGE, "code": "repos_forbidden"},
+            403,
+            headers=SECURITY_HEADERS,
+        )
 
     @app.exception_handler(NvidiaError)
     async def nvidia_failure(request: Request, exc: NvidiaError):
@@ -956,8 +982,11 @@ def create_app(
         return exc.status_code if exc.status_code in (400, 401, 403, 404, 429) else 502
 
     @app.get("/v1/github/status")
-    async def github_status_endpoint(device: DeviceToken = Depends(require_device)) -> dict[str, Any]:
+    async def github_status_endpoint(
+        device: DeviceToken = Depends(require_repos_owner),
+    ) -> dict[str, Any]:
         return {
+            "allowed": True,
             "authenticated": bool(settings.github_token),
             "user": settings.github_user,
             "mode": "token" if settings.github_token else "public",
@@ -965,7 +994,7 @@ def create_app(
 
     @app.get("/v1/github/repos")
     async def github_repos(
-        limit: int = 30, device: DeviceToken = Depends(require_device)
+        limit: int = 30, device: DeviceToken = Depends(require_repos_owner)
     ) -> dict[str, Any]:
         try:
             return {"data": await github.repos(limit)}
@@ -978,7 +1007,7 @@ def create_app(
         repo: str,
         path: str = "",
         ref: str = "",
-        device: DeviceToken = Depends(require_device),
+        device: DeviceToken = Depends(require_repos_owner),
     ) -> dict[str, Any]:
         try:
             entries = await github.tree(owner, repo, path, ref)
@@ -992,7 +1021,7 @@ def create_app(
         repo: str,
         path: str,
         ref: str = "",
-        device: DeviceToken = Depends(require_device),
+        device: DeviceToken = Depends(require_repos_owner),
     ) -> dict[str, Any]:
         try:
             file = await github.file(owner, repo, path, ref)

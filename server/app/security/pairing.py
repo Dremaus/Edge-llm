@@ -6,6 +6,8 @@ Przebieg:
    wyświetlany jako QR z adresem urządzenia. `new N` tworzy N kodów (1-50).
 2. Aplikacja skanuje QR i wysyła kod na `POST /v1/pair`.
 3. Serwer wymienia kod na token urządzenia (pokazywany tylko raz) i spala kod.
+   `new --repos` tworzy kod, którego urządzenie od razu dostaje zakres
+   `repos` (dostęp do repozytoriów GitHub tylko dla właściciela).
 
 Zabezpieczenia:
 - kod ma 50 bitów losowości, żyje 10 minut i działa tylko raz,
@@ -110,13 +112,21 @@ class PairingManager:
         return data
 
     # --- API ------------------------------------------------------------
-    def new_code(self) -> tuple[str, float]:
+    def new_code(
+        self, scopes: list[str] | tuple[str, ...] = ()
+    ) -> tuple[str, float]:
         """Zwraca kod (np. 'K7Q2-M9XA-3F') i czas wygaśnięcia."""
         raw = base64.b32encode(secrets.token_bytes(7)).decode()[:10]  # 50 bitów
         expires = self._clock() + self._ttl_s
         with self._lock:
             data = self._prune(self._read())
-            data["codes"].append({"sha256": _hash(raw), "expires": expires})
+            data["codes"].append(
+                {
+                    "sha256": _hash(raw),
+                    "expires": expires,
+                    "scopes": [str(scope) for scope in scopes],
+                }
+            )
             data["bad_attempts"] = 0
             self._write(data)
         return f"{raw[:4]}-{raw[4:8]}-{raw[8:]}", expires
@@ -142,7 +152,9 @@ class PairingManager:
                 raise PairingError("Nieprawidłowy lub wygasły kod")
             data["codes"].remove(match)  # kod jednorazowy
             self._write(data)
-        record, token = self._tokens.create(device_name or "Telefon")
+        record, token = self._tokens.create(
+            device_name or "Telefon", scopes=entry.get("scopes") or []
+        )
         return record.id, token
 
 
@@ -157,8 +169,13 @@ def _cli(argv: list[str]) -> int:
     if not argv or argv[0] != "new":
         print(__doc__)
         return 2
+    rest = argv[1:]
+    scopes: list[str] = []
+    if "--repos" in rest:
+        rest = [item for item in rest if item != "--repos"]
+        scopes = ["repos"]
     try:
-        count = int(argv[1]) if len(argv) > 1 else 1
+        count = int(rest[0]) if rest else 1
     except ValueError:
         print(f"Liczba kodów musi być liczbą 1-{MAX_BATCH}")
         return 2
@@ -169,7 +186,7 @@ def _cli(argv: list[str]) -> int:
     tokens = TokenStore(os.environ.get("EDGE_TOKENS_FILE", "/var/lib/versus/tokens.json"))
     manager = PairingManager(tokens, os.environ.get("EDGE_PAIRING_FILE", DEFAULT_PATH))
     url = os.environ.get("EDGE_PUBLIC_URL", "")
-    codes = [manager.new_code() for _ in range(count)]
+    codes = [manager.new_code(scopes=scopes) for _ in range(count)]
 
     if count == 1:
         code, _ = codes[0]

@@ -98,6 +98,27 @@ Revoke:
 .\.venv\Scripts\python -m app.security.tokens revoke <id>
 ```
 
+### 3a. Repozytoria GitHub tylko dla właściciela
+
+Domyślnie żadne urządzenie nie ma zakresu `repos`. Na Acerze:
+
+```bash
+docker exec -it versus python -m app.security.tokens list
+docker exec -it versus python -m app.security.tokens grant <device-id> repos
+docker exec -it versus python -m app.security.tokens revoke-scope <device-id> repos
+```
+
+Nowy telefon właściciela można sparować od razu z dostępem:
+
+```bash
+docker exec -it versus python -m app.security.pairing new --repos
+```
+
+`list` pokazuje id, nazwę, rodzaj, zakresy i datę; nigdy hash ani token.
+Bez zakresu `/v1/github/*` zwraca 403 `repos_forbidden`, a UI ukrywa
+„Repozytoria”. Tokeny usługowe pozostają bez dostępu. Rollback: `git revert`
+commita; stare `tokens.json` bez `scopes` działa dalej (pusta lista).
+
 ### 4. Install autostart (current user)
 
 ```powershell

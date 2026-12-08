@@ -100,6 +100,30 @@ Model `auto` włącza router: serwer sam wybiera model do zadania. Można też p
 
 Testy: `cd server && pytest`.
 
+## Repozytoria GitHub tylko dla właściciela
+
+Domyślnie **żadne** urządzenie nie ma dostępu do repozytoriów. Zakres `repos`
+nadaje się wyłącznie z CLI na serwerze (na Acerze kontener nazywa się `versus`):
+
+```bash
+docker exec -it versus python -m app.security.tokens list
+docker exec -it versus python -m app.security.tokens grant <device-id> repos
+docker exec -it versus python -m app.security.tokens revoke-scope <device-id> repos
+```
+
+`list` pokazuje id, nazwę, rodzaj, zakresy i datę — nigdy hash ani token.
+Nowy telefon właściciela można sparować od razu z dostępem:
+
+```bash
+docker exec -it versus python -m app.security.pairing new --repos
+```
+
+Bez zakresu każde `/v1/github/*` zwraca `403` z kodem `repos_forbidden`,
+a UI nie pokazuje przycisku „Repozytoria” (status nie ujawnia nazwy użytkownika
+GitHub). Tokeny usługowe nadal nie mają dostępu. Stary `tokens.json` bez pola
+`scopes` wczytuje się jako pusta lista — rollback to `git revert` commita;
+istniejące urządzenia działają dalej bez repozytoriów.
+
 ## Instalacja na urządzeniu
 
 ```bash
