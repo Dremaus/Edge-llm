@@ -1,5 +1,5 @@
 /* Versus PWA: świeży interfejs online, cache tylko jako fallback offline. */
-const CACHE = "versus-v2";
+const CACHE = "versus-v3";
 const ASSETS = [
   "./",
   "./index.html",

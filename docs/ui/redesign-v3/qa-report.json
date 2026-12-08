@@ -1,0 +1,2293 @@
+{
+  "generatedAt": "2026-12-08T20:55:15.335Z",
+  "versions": {
+    "before": {
+      "screenshots": [
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-375-light-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-768-light-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1280-light-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\before-1920-light-pairing.jpg"
+      ],
+      "errors": []
+    },
+    "after": {
+      "screenshots": [
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-375-light-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-768-light-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1280-light-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-dark-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-dark-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-dark-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-dark-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-dark-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-dark-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-dark-pairing.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-light-empty.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-light-conversation.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-light-streaming.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-light-code.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-light-limit.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-light-settings.jpg",
+        "C:\\Users\\witek\\versus-ui3\\docs\\ui\\redesign-v3\\after-1920-light-pairing.jpg"
+      ],
+      "errors": []
+    }
+  },
+  "axe": {
+    "after-375-dark-empty": [],
+    "after-375-dark-conversation": [],
+    "after-375-dark-settings": [],
+    "after-375-dark-pairing": [],
+    "after-375-light-empty": [],
+    "after-375-light-conversation": [],
+    "after-375-light-settings": [],
+    "after-375-light-pairing": [],
+    "after-1280-dark-empty": [],
+    "after-1280-dark-conversation": [],
+    "after-1280-dark-settings": [],
+    "after-1280-dark-pairing": [],
+    "after-1280-light-empty": [],
+    "after-1280-light-conversation": [],
+    "after-1280-light-settings": [],
+    "after-1280-light-pairing": []
+  },
+  "layout": {
+    "before-375-dark-empty": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 23
+    },
+    "before-375-dark-conversation": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "before-375-dark-limit": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "before-375-dark-settings": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 29
+    },
+    "before-375-dark-pairing": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "before-375-light-empty": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 23
+    },
+    "before-375-light-conversation": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "before-375-light-limit": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "before-375-light-settings": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 29
+    },
+    "before-375-light-pairing": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "before-768-dark-empty": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 21
+    },
+    "before-768-dark-conversation": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Kopiuj",
+          "w": 67,
+          "h": 29
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-768-dark-limit": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Ponów",
+          "w": 89,
+          "h": 38
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-768-dark-settings": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 27
+    },
+    "before-768-dark-pairing": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "before-768-light-empty": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 21
+    },
+    "before-768-light-conversation": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Kopiuj",
+          "w": 67,
+          "h": 29
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-768-light-limit": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Ponów",
+          "w": 89,
+          "h": 38
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-768-light-settings": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 220,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 27
+    },
+    "before-768-light-pairing": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "before-1280-dark-empty": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 21
+    },
+    "before-1280-dark-conversation": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Kopiuj",
+          "w": 67,
+          "h": 29
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1280-dark-limit": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Ponów",
+          "w": 89,
+          "h": 38
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1280-dark-settings": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 27
+    },
+    "before-1280-dark-pairing": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "before-1280-light-empty": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 21
+    },
+    "before-1280-light-conversation": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Kopiuj",
+          "w": 67,
+          "h": 29
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1280-light-limit": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Ponów",
+          "w": 89,
+          "h": 38
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1280-light-settings": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 27
+    },
+    "before-1280-light-pairing": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "before-1920-dark-empty": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 21
+    },
+    "before-1920-dark-conversation": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Kopiuj",
+          "w": 67,
+          "h": 29
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1920-dark-limit": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Ponów",
+          "w": 89,
+          "h": 38
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1920-dark-settings": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 27
+    },
+    "before-1920-dark-pairing": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "before-1920-light-empty": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 21
+    },
+    "before-1920-light-conversation": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Kopiuj",
+          "w": 67,
+          "h": 29
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1920-light-limit": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Ponów",
+          "w": 89,
+          "h": 38
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "interactive": 18
+    },
+    "before-1920-light-settings": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [
+        {
+          "tag": "input",
+          "text": "",
+          "w": 256,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Edge computing w pięciu punkt",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Edge computing w pięciu punktach",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Zmień nazwę rozmowy: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Usuń rozmowę: Testy funkcji dzielącej listę",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "text": "Eksport",
+          "w": 42,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ustawienia",
+          "w": 61,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Wyloguj",
+          "w": 47,
+          "h": 32
+        },
+        {
+          "tag": "select",
+          "text": "Model",
+          "w": 229,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "text": "Dodaj obraz lub dokument",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "tag": "input",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "interactive": 27
+    },
+    "before-1920-light-pairing": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-375-dark-empty": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 23
+    },
+    "after-375-dark-conversation": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-375-dark-limit": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-375-dark-settings": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 30
+    },
+    "after-375-dark-pairing": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-375-light-empty": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 23
+    },
+    "after-375-light-conversation": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-375-light-limit": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-375-light-settings": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 30
+    },
+    "after-375-light-pairing": {
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-768-dark-empty": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 23
+    },
+    "after-768-dark-conversation": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-768-dark-limit": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-768-dark-settings": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 30
+    },
+    "after-768-dark-pairing": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-768-light-empty": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 23
+    },
+    "after-768-light-conversation": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-768-light-limit": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 20
+    },
+    "after-768-light-settings": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 30
+    },
+    "after-768-light-pairing": {
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-1280-dark-empty": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 21
+    },
+    "after-1280-dark-conversation": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1280-dark-limit": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1280-dark-settings": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 28
+    },
+    "after-1280-dark-pairing": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-1280-light-empty": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 21
+    },
+    "after-1280-light-conversation": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1280-light-limit": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1280-light-settings": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 28
+    },
+    "after-1280-light-pairing": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-1920-dark-empty": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 21
+    },
+    "after-1920-dark-conversation": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1920-dark-limit": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1920-dark-settings": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 28
+    },
+    "after-1920-dark-pairing": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    },
+    "after-1920-light-empty": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 21
+    },
+    "after-1920-light-conversation": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1920-light-limit": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 18
+    },
+    "after-1920-light-settings": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 28
+    },
+    "after-1920-light-pairing": {
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflow": false,
+      "smallTargets": [],
+      "interactive": 7
+    }
+  }
+}

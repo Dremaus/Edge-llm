@@ -4,6 +4,26 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const TOKEN_KEY = "versus.token";
 const DEVICE_KEY = "versus.device";
 const MODEL_KEY = "versus.model";
+const THEME_KEY = "versus.theme";
+const THEMES = new Set(["system", "light", "dark"]);
+
+function resolveTheme(value) {
+  if (value === "light" || value === "dark") return value;
+  return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function applyTheme(value) {
+  const theme = THEMES.has(value) ? value : "system";
+  if (theme === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = resolveTheme(theme) === "light" ? "#f6f7f9" : "#0f1115";
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) || "system");
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+  if (!document.documentElement.dataset.theme) applyTheme("system");
+});
 
 function baseUrl() {
   const path = location.pathname;
@@ -47,6 +67,7 @@ const els = {
   sidebar: $("#sidebar"),
   scrim: $("#scrim"),
   messages: $("#messages"),
+  main: $(".main"),
   welcome: $("#welcome"),
   chatTitle: $("#chat-title"),
   model: $("#model-select"),
@@ -604,12 +625,15 @@ function applyReady(ready) {
   }
   const names = { nvidia: "NVIDIA NIM", ollama: "Ollama (lokalnie)" };
   const providerName = names[ready.provider] || ready.provider;
-  els.provider.textContent = `${providerName} · ${shortModel(ready.models?.main || state.meta?.models?.main)}`;
-  els.welcomeProvider.textContent = providerName;
+  if (els.provider) {
+    els.provider.textContent = `${providerName} · ${shortModel(ready.models?.main || state.meta?.models?.main)}`;
+  }
+  if (els.welcomeProvider) els.welcomeProvider.textContent = providerName;
 }
 
 function setConnection(kind, text) {
   els.statusText.dataset.state = kind;
+  els.statusText.parentElement.dataset.state = kind;
   els.statusText.textContent = text;
 }
 
@@ -618,7 +642,7 @@ function setConnection(kind, text) {
 function buildModelOptions() {
   const models = state.meta?.models || {};
   const seen = new Set();
-  const options = [{ value: "auto", label: "Auto — router dobierze model" }];
+  const options = [{ value: "auto", label: "Automatyczny dobór" }];
 
   const add = (value, label) => {
     if (!value || seen.has(value)) return;
@@ -626,11 +650,11 @@ function buildModelOptions() {
     options.push({ value, label });
   };
 
-  add(models.main, `${modelLabel(models.main)} · rozmowa`);
-  add(models.vision, `${modelLabel(models.vision)} · vision`);
-  add(models.alt, `${modelLabel(models.alt)} · vision`);
-  add(models.router, `${modelLabel(models.router)} · szybki`);
-  if (models.code) add(models.code, `${modelLabel(models.code)} · kod`);
+  add(models.main, modelLabel(models.main));
+  add(models.vision, modelLabel(models.vision));
+  add(models.alt, modelLabel(models.alt));
+  add(models.router, modelLabel(models.router));
+  if (models.code) add(models.code, modelLabel(models.code));
 
   els.model.innerHTML = "";
   for (const option of options) {
@@ -788,6 +812,7 @@ function newChat() {
   els.messages.innerHTML = "";
   els.messages.append(els.welcome);
   els.welcome.hidden = false;
+  els.main.classList.add("is-empty");
   setAttachment(null);
   renderConversations();
   closeSidebar();
@@ -834,6 +859,7 @@ async function exportConversation() {
 
 function hideWelcome() {
   if (els.welcome.parentElement === els.messages) els.welcome.hidden = true;
+  els.main.classList.remove("is-empty");
 }
 
 function renderThread() {
@@ -842,6 +868,7 @@ function renderThread() {
   if (!state.messages.length) {
     els.messages.append(els.welcome);
     els.welcome.hidden = false;
+    els.main.classList.add("is-empty");
     return;
   }
   const thread = document.createElement("div");
@@ -1597,12 +1624,17 @@ $("#open-settings").addEventListener("click", async () => {
     $("#setting-thinking").value = state.settings.thinking || "off";
     $("#setting-prefer-alt").checked = state.settings.chat_model === "bielik";
   }
+  const savedTheme = localStorage.getItem(THEME_KEY) || "system";
+  $("#setting-theme").value = THEMES.has(savedTheme) ? savedTheme : "system";
   buildModelOptions();
   els.settings.showModal();
 });
 
 $("#save-settings").addEventListener("click", async (event) => {
   event.preventDefault();
+  const theme = $("#setting-theme").value;
+  localStorage.setItem(THEME_KEY, THEMES.has(theme) ? theme : "system");
+  applyTheme(theme);
   try {
     const response = await api("v1/settings", {
       method: "PATCH",
