@@ -264,7 +264,7 @@ def format_created(created: int) -> str:
 
 def audit_line(
     action: str,
-    token_id: str,
+    entry_id: str,
     name: str,
     scopes: list[str] | tuple[str, ...],
     source: str,
@@ -274,7 +274,7 @@ def audit_line(
     clean_scopes = ",".join(scopes) or "-"
     clean_source = source if source in SOURCES else "?"
     return (
-        f"token-audit event={action} id={token_id} "
+        f"token-audit event={action} id={entry_id} "
         f"device={clean_name} scopes={clean_scopes} source={clean_source}"
     )
 
