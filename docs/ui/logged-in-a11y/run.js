@@ -209,6 +209,7 @@ async function main() {
     await send(page, 'Pokaż limit 429');
     await page.waitForSelector('.msg-error-box', { timeout: 15000 });
     await page.click('.msg-retry');
+    await page.waitForSelector('#stop:not([hidden])', { timeout: 5000 });
     report.a11y.retryFocus = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
     await page.keyboard.press('Escape');
 

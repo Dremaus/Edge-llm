@@ -176,7 +176,7 @@ class Handler(BaseHTTPRequestHandler):
                 content = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
                 break
         if "429" in content or "limit" in content.lower():
-            time.sleep(0.15)
+            time.sleep(0.5)
             return self._json({"error": "Limit zapytaĹ„. SprĂłbuj pĂłĹşniej.", "code": "rate_limited"}, 429)
         text = CODE if ("kod" in content.lower() or "python" in content.lower()) else ANSWER
         self.send_response(200)

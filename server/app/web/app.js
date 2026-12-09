@@ -1107,16 +1107,9 @@ function stopStreaming() {
   if (state.controller) state.controller.abort();
   state.controller = null;
   const last = state.messages[state.messages.length - 1];
-  if (last?.pending) {
-    last.pending = false;
-    if (!last.content) {
-      last.error = true;
-      last.errorTitle = "Zatrzymano";
-      last.errorHint = "Możesz wysłać pytanie ponownie.";
-      last.retryable = true;
-      last.content = "Generowanie przerwane przed pierwszą treścią.";
-    }
-  }
+  if (last?.pending) last.pending = false;
+  // Reszta (treść częściowa albo „Zatrzymano”) jest w obsłudze AbortError
+  // w streamReply — tutaj nie tworzymy karty błędu.
   setStreaming(false);
   announce("Zatrzymano generowanie.");
 }
