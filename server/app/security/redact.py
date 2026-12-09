@@ -55,7 +55,7 @@ _AUTH_HEADER = re.compile(
 _ASSIGNMENT = re.compile(
     r"(?i)([\"']?\b(?:pass(?:word|wd)?|has[łl]o|secret|client[_-]?secret|"
     r"token|access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|"
-    r"klucz|authorization)\b[\"']?)(\s*[:=]\s*)"
+    r"sha256|klucz|authorization)\b[\"']?)(\s*[:=]\s*)"
     r"(\"[^\"\n]{3,}\"|'[^'\n]{3,}'|[^\s\"',;&]{4,})"
 )
 
@@ -135,11 +135,30 @@ def _regons(text: str) -> str:
     )
 
 
-def mask_secrets(text: str) -> str:
+def mask_text(text: str) -> str:
+    """Maskuje sekrety w tekście: klucze, tokeny, hasła, nagłówki Authorization."""
     text = _AUTH_HEADER.sub(lambda m: f"{m.group(1)}{MASK}", text)
     for pattern in _PATTERNS:
         text = pattern.sub(MASK, text)
     return _ASSIGNMENT.sub(_assignment_repl, text)
+
+
+def mask_secrets(text: str) -> str:
+    """Dawna nazwa `mask_text`; zachowana dla zgodności importów."""
+    return mask_text(text)
+
+
+TOKEN_AUDIT_RE = re.compile(
+    r"^token-audit event=(?:create|redeem|revoke) id=[0-9a-f]{8} "
+    r'device="(?:[^"\\]|\\.)*" scopes=[a-z0-9,_-]+ '
+    r"source=(?:pairing|cli-device|cli-service|\?)$"
+)
+
+
+def redact_log_line(text: str) -> str:
+    """Przepuszcza tylko czystą, ściśle uformowaną linię audytu tokenów; resztę maskuje."""
+    masked = mask_text(text)
+    return text if masked == text and TOKEN_AUDIT_RE.fullmatch(text) else masked
 
 
 def sanitize_canaries(text: str) -> tuple[str, bool]:
@@ -175,7 +194,7 @@ def mask_pii(text: str) -> str:
 
 def mask_all(text: str) -> str:
     """Sekrety i dane osobowe — domyślna warstwa Versus przed modelem."""
-    return mask_pii(mask_secrets(text))
+    return mask_pii(mask_text(text))
 
 
 def mask_content(content):

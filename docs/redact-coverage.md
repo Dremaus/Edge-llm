@@ -41,3 +41,12 @@ Wszystkie poprawki są w `server/app/security/redact.py`; poza tym tylko testy.
 - `app/security` łącznie: **95%**.
 - Pełny zestaw: **452 passed, 6 skipped** lokalnie.
 - Bez zmian API, budki, `repos`, `ci.yml` i Caddy.
+
+## Audyt tokenów (2026-12-09)
+
+- `redact_log_line` przepuszcza **tylko** czystą linię
+  `token-audit event=redeem id=… device="…" scopes=… source=…`; jeśli
+  `mask_secrets` zmieniłby choć jeden znak, cała linia jest maskowana.
+- `sha256=…` jest maskowane jak każdy inny sekret.
+- Testy: linia bezpieczna przechodzi bez zmian, linia z hashem/sekretem
+  lub podrobioną nazwą jest maskowana. Pełny zestaw: **457 passed, 6 skipped**.

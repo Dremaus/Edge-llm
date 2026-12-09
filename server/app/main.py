@@ -52,12 +52,13 @@ from .security.redact import (
     mask_all,
     mask_content_pii,
     mask_identifiers,
+    redact_log_line,
     sanitize_canaries,
 )
 from .stt import MAX_AUDIO_BYTES, SttError, Transcriber, WhisperClient
 from .security.pairing import PairingError, PairingManager
 from .security.ratelimit import FailureLockout, TokenBucket
-from .security.tokens import DeviceToken, TokenStore
+from .security.tokens import DeviceToken, TokenStore, audit_line
 from .security.validation import ValidationError, clean_messages, clean_params
 from .sse import tee_stream_usage
 from .status import collect
@@ -456,13 +457,14 @@ def create_app(
         except (ValueError, KeyError, TypeError):
             raise HTTPException(400, "Nieprawidłowe zapytanie") from None
         try:
-            device_id, token = pairing.redeem(code, name)
+            device_id, token, scopes = pairing.redeem(code, name)
         except PairingError:
             pair_lockout.record_failure(key)
             log.warning("pairing failed from=%s", key)
             raise HTTPException(401, "Nieprawidłowy lub wygasły kod") from None
         pair_lockout.record_success(key)
-        log.info("paired device=%s", device_id)
+        line = audit_line("redeem", device_id, name, scopes, "pairing")
+        log.info("%s", redact_log_line(line))
         return {"device_id": device_id, "token": token}
 
     @app.get("/v1/models")

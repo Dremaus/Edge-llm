@@ -201,6 +201,35 @@ def test_pairing_flow_and_lockout():
     assert client.get("/v1/models", headers={"Authorization": f"Bearer {token}"}).status_code == 200
 
 
+def test_pairing_audit_log_has_id_device_scopes_without_secrets(caplog):
+    llm = FakeLLM()
+    store = TokenStore()
+    pairing = PairingManager(store)
+    client = TestClient(
+        create_app(Settings(main_model="main"), llm, store, pairing, Storage())
+    )
+    code, _ = pairing.new_code(scopes=["repos"])
+    with caplog.at_level(logging.INFO, logger="edge.api"):
+        response = client.post(
+            "/v1/pair",
+            json={"code": code, "device_name": "Pixel Witka"},
+        )
+    assert response.status_code == 200
+    body = response.json()
+    record = store.get(body["device_id"])
+    assert record is not None
+
+    lines = [line for line in caplog.text.splitlines() if "token-audit" in line]
+    assert len(lines) == 1
+    line = lines[0]
+    assert f"id={record.id}" in line
+    assert 'device="Pixel Witka"' in line
+    assert "scopes=repos" in line
+    assert "source=pairing" in line
+    for secret in (body["token"], record.sha256, code, code.replace("-", "")):
+        assert secret not in caplog.text
+
+
 def test_models_lists_only_allowed():
     client, _, headers, _ = make_client()
     ids = [m["id"] for m in client.get("/v1/models", headers=headers).json()["data"]]

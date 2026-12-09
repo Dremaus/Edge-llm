@@ -4,6 +4,8 @@
 - Na dysku trzymamy wyłącznie skrót SHA-256 (przy 256 bitach losowości wolny
   hash typu Argon2 nie jest potrzebny, nie da się go odgadnąć słownikowo).
 - Porównanie w stałym czasie; plik zapisywany atomowo z uprawnieniami 0600.
+- Każdy token zapisuje źródło utworzenia (`pairing`, `cli-device`,
+  `cli-service`). Stare wpisy bez pola `source` pokazują `?`.
 - Każde urządzenie można osobno unieważnić.
 
 Użycie (na urządzeniu):
@@ -38,10 +40,13 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .redact import mask_text
+
 TOKEN_PREFIX = "vs_"
 DEFAULT_PATH = "/var/lib/versus/tokens.json"
 SERVICE_SCOPES = frozenset({"chat", "extract", "stt", "booth", "web"})
 DEVICE_SCOPES = frozenset({"repos"})
+SOURCES = frozenset({"pairing", "cli-device", "cli-service"})
 APP_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,40}$")
 
 
@@ -55,6 +60,7 @@ class DeviceToken:
     kind: str = "device"  # "device" (telefon/UI) albo "service" (aplikacja)
     scopes: list[str] = field(default_factory=list)
     app: str = ""  # klucz profilu aplikacji; tylko dla kind="service"
+    source: str = ""  # pairing | cli-device | cli-service; stare wpisy: ""
 
 
 def _hash(token: str) -> str:
@@ -79,7 +85,7 @@ class TokenStore:
                 f"{self._path} ma zbyt szerokie uprawnienia ({oct(mode)}); wymagane 0600"
             )
         data = json.loads(self._path.read_text("utf-8"))
-        # Wsteczna zgodność: stare wpisy nie mają pól scopes/kind/app.
+        # Wsteczna zgodność: stare wpisy nie mają pól scopes/kind/app/source.
         self._tokens = {
             t["id"]: DeviceToken(
                 id=t["id"],
@@ -90,6 +96,7 @@ class TokenStore:
                 kind=t.get("kind", "device"),
                 scopes=list(t.get("scopes") or []),
                 app=t.get("app", ""),
+                source=t.get("source", ""),
             )
             for t in data.get("tokens", [])
         }
@@ -120,7 +127,10 @@ class TokenStore:
 
     # --- API ------------------------------------------------------------
     def create(
-        self, name: str, scopes: list[str] | tuple[str, ...] = ()
+        self,
+        name: str,
+        scopes: list[str] | tuple[str, ...] = (),
+        source: str = "",
     ) -> tuple[DeviceToken, str]:
         """Zwraca rekord i jawny token (do pokazania użytkownikowi tylko raz)."""
         name = name.strip()[:64] or "urządzenie"
@@ -128,6 +138,8 @@ class TokenStore:
         unknown = set(clean_scopes) - DEVICE_SCOPES
         if unknown:
             raise ValueError(f"Nieznane zakresy urządzenia: {', '.join(sorted(unknown))}")
+        if source and source not in SOURCES:
+            raise ValueError(f"Nieznane źródło tokenu: {source}")
         secret = TOKEN_PREFIX + secrets.token_urlsafe(32)
         record = DeviceToken(
             id=secrets.token_hex(4),
@@ -135,6 +147,7 @@ class TokenStore:
             sha256=_hash(secret),
             created=int(time.time()),
             scopes=clean_scopes,
+            source=source,
         )
         with self._lock:
             self._reload_if_changed()
@@ -143,11 +156,17 @@ class TokenStore:
         return record, secret
 
     def create_service(
-        self, app: str, name: str, scopes: list[str] | tuple[str, ...]
+        self,
+        app: str,
+        name: str,
+        scopes: list[str] | tuple[str, ...],
+        source: str = "",
     ) -> tuple[DeviceToken, str]:
         """Token aplikacji: tylko wskazane zakresy, bez plików i historii."""
         if not APP_KEY_RE.fullmatch(app or ""):
             raise ValueError("Klucz aplikacji: małe litery, cyfry, '-' lub '_' (2–41 znaków)")
+        if source and source not in SOURCES:
+            raise ValueError(f"Nieznane źródło tokenu: {source}")
         clean_scopes = sorted({str(s).strip() for s in scopes if str(s).strip()})
         if not clean_scopes:
             raise ValueError("Token usługowy wymaga co najmniej jednego zakresu")
@@ -164,6 +183,7 @@ class TokenStore:
             kind="service",
             scopes=clean_scopes,
             app=app,
+            source=source,
         )
         with self._lock:
             self._reload_if_changed()
@@ -212,6 +232,11 @@ class TokenStore:
             self._reload_if_changed()
             return list(self._tokens.values())
 
+    def get(self, token_id: str) -> DeviceToken | None:
+        with self._lock:
+            self._reload_if_changed()
+            return self._tokens.get(token_id)
+
     def verify(self, presented: str) -> DeviceToken | None:
         """Zwraca urządzenie dla poprawnego tokenu albo None."""
         if not presented or not presented.startswith(TOKEN_PREFIX) or len(presented) > 128:
@@ -225,6 +250,33 @@ class TokenStore:
                 if hmac.compare_digest(record.sha256, digest) and not record.revoked:
                     match = record
             return match
+
+
+def format_created(created: int) -> str:
+    """Czas utworzenia w strefie lokalnej: YYYY-MM-DD HH:MM UTC±HH:MM."""
+    local = time.localtime(created)
+    stamp = time.strftime("%Y-%m-%d %H:%M", local)
+    offset = time.strftime("%z", local)
+    if len(offset) != 5:
+        offset = "+0000"
+    return f"{stamp} UTC{offset[:3]}:{offset[3:]}"
+
+
+def audit_line(
+    action: str,
+    entry_id: str,
+    name: str,
+    scopes: list[str] | tuple[str, ...],
+    source: str,
+) -> str:
+    """Bezpieczna linia audytu: id, nazwa, zakresy, źródło. Bez kodu/hasha/sekretu."""
+    clean_name = mask_text(json.dumps(name, ensure_ascii=False))
+    clean_scopes = ",".join(scopes) or "-"
+    clean_source = source if source in SOURCES else "?"
+    return (
+        f"token-audit event={action} id={entry_id} "
+        f"device={clean_name} scopes={clean_scopes} source={clean_source}"
+    )
 
 
 def _take_out(argv: list[str]) -> tuple[list[str], str | None]:
@@ -291,8 +343,15 @@ def _cli(argv: list[str]) -> int:
         if not name:
             print(__doc__)
             return 2
-        record, secret = store.create(name)
-        return _report_token(store, record, secret, out, path, [f"nazwa: {record.name}"])
+        record, secret = store.create(name, source="cli-device")
+        return _report_token(
+            store,
+            record,
+            secret,
+            out,
+            path,
+            [f"nazwa: {record.name}", f"źródło: {record.source}"],
+        )
     if argv[:1] == ["add-service"]:
         rest = argv[1:]
         try:
@@ -313,7 +372,9 @@ def _cli(argv: list[str]) -> int:
             return 2
         app, name = rest
         try:
-            record, secret = store.create_service(app, name, scopes)
+            record, secret = store.create_service(
+                app, name, scopes, source="cli-service"
+            )
         except ValueError as exc:
             print(f"Błąd: {exc}")
             return 2
@@ -327,6 +388,7 @@ def _cli(argv: list[str]) -> int:
                 f"aplikacja: {record.app}",
                 f"zakresy: {', '.join(record.scopes)}",
                 f"nazwa: {record.name}",
+                f"źródło: {record.source}",
             ],
         )
     if argv[:1] == ["list"]:
@@ -334,9 +396,10 @@ def _cli(argv: list[str]) -> int:
             state = "uniewazniony" if t.revoked else "aktywny"
             app = f"  app={t.app}" if t.kind == "service" and t.app else ""
             scopes = ",".join(t.scopes) if t.scopes else "-"
+            source = t.source or "?"
             print(
-                f"{t.id}  {state:11}  {t.kind:7}  scopes={scopes:12}  "
-                f"{time.strftime('%Y-%m-%d', time.localtime(t.created))}  {t.name}{app}"
+                f"{t.id}  {state:11}  {t.kind:7}  source={source:11}  "
+                f"scopes={scopes:12}  {format_created(t.created)}  {t.name}{app}"
             )
         return 0
     if len(argv) == 3 and argv[0] == "grant":

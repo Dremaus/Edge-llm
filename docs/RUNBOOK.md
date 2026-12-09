@@ -114,7 +114,11 @@ Nowy telefon właściciela można sparować od razu z dostępem:
 docker exec -it versus python -m app.security.pairing new --repos
 ```
 
-`list` pokazuje id, nazwę, rodzaj, zakresy i datę; nigdy hash ani token.
+`list` pokazuje id, nazwę, rodzaj, źródło, zakresy oraz pełny czas utworzenia
+ze strefą (`YYYY-MM-DD HH:MM UTC±HH:MM`); nigdy hash ani token. Stare wpisy
+bez pola `source` pokazują `?`. Parowanie zapisuje w logu linię audytu
+`token-audit event=redeem id=… device="…" scopes=… source=pairing` — bez kodu,
+tokenu i hasha.
 Bez zakresu `/v1/github/*` zwraca 403 `repos_forbidden`, a UI ukrywa
 „Repozytoria”. Tokeny usługowe pozostają bez dostępu. Rollback: `git revert`
 commita; stare `tokens.json` bez `scopes` działa dalej (pusta lista).

@@ -13,8 +13,10 @@ from app.security.redact import (
     mask_identifiers,
     mask_pii,
     mask_secrets,
+    redact_log_line,
     sanitize_canaries,
 )
+from app.security.tokens import DeviceToken, audit_line
 
 
 def test_authorization_headers_are_fully_masked():
@@ -99,6 +101,59 @@ def test_content_helpers_cover_scalars_lists_and_parts():
 
     pii = mask_content_pii([{"text": "PESEL 44051401350"}])
     assert pii[0]["text"] == "PESEL [PESEL]"
+
+
+def test_token_audit_line_passes_only_its_safe_shape():
+    record = DeviceToken(
+        id="a1b2c3d4",
+        name="Telefon Witka",
+        sha256="f" * 64,
+        created=0,
+        scopes=["repos"],
+        source="pairing",
+    )
+    line = audit_line(
+        "redeem", record.id, record.name, record.scopes, record.source
+    )
+    assert line == (
+        'token-audit event=redeem id=a1b2c3d4 device="Telefon Witka" '
+        "scopes=repos source=pairing"
+    )
+    assert redact_log_line(line) == line
+
+    secret = "vs_" + "A" * 40
+    dirty = DeviceToken(
+        id="a1b2c3d4",
+        name=f"Telefon token={secret}",
+        sha256="f" * 64,
+        created=0,
+        scopes=[],
+        source="cli-device",
+    )
+    dirty_line = audit_line(
+        "redeem", dirty.id, dirty.name, dirty.scopes, dirty.source
+    )
+    assert secret not in dirty_line and "[SEKRET]" in dirty_line
+    assert redact_log_line(dirty_line) == dirty_line
+
+    # Linia z dodatkowym hashem albo sekretem nie jest bezpieczną linią audytu.
+    extended = line + " sha256=" + "f" * 64
+    assert redact_log_line(extended) != extended
+    assert "f" * 64 not in redact_log_line(extended)
+    assert secret not in redact_log_line(line + " code=" + secret)
+
+    # Podrobiona linia z sekretem w nazwie urządzenia też jest maskowana.
+    forged = (
+        'token-audit event=redeem id=a1b2c3d4 device="Telefon '
+        f'{secret}" scopes=repos source=pairing'
+    )
+    assert secret not in redact_log_line(forged)
+
+    # Nazwa z nową linią nie rozbija linii audytu.
+    escaped = audit_line(
+        "redeem", "a1b2c3d4", "A\nB", [], ""
+    )
+    assert "\n" not in escaped and 'device="A\\nB"' in escaped
 
 
 def test_empty_and_validator_edges():

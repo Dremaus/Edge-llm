@@ -131,8 +131,8 @@ class PairingManager:
             self._write(data)
         return f"{raw[:4]}-{raw[4:8]}-{raw[8:]}", expires
 
-    def redeem(self, code: str, device_name: str) -> tuple[str, str]:
-        """Wymienia kod na (device_id, token). Rzuca PairingError przy błędzie."""
+    def redeem(self, code: str, device_name: str) -> tuple[str, str, list[str]]:
+        """Wymienia kod na (device_id, token, scopes). Rzuca PairingError przy błędzie."""
         normalized = _normalize(code or "")
         if len(normalized) != 10:
             raise PairingError("Nieprawidłowy kod")
@@ -153,9 +153,11 @@ class PairingManager:
             data["codes"].remove(match)  # kod jednorazowy
             self._write(data)
         record, token = self._tokens.create(
-            device_name or "Telefon", scopes=match.get("scopes") or []
+            device_name or "Telefon",
+            scopes=match.get("scopes") or [],
+            source="pairing",
         )
-        return record.id, token
+        return record.id, token, list(record.scopes)
 
 
 def _print_qr(payload: str) -> None:
