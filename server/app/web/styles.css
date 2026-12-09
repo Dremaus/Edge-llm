@@ -27,6 +27,7 @@
   --radius: 14px;
   --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: "Cascadia Code", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --tour-done: #7f9bff;
 }
 
 :root[data-theme="light"] {
@@ -53,6 +54,7 @@
   --toast-bg: #171b24;
   --toast-ink: #f2f5fa;
   --shadow: 0 16px 40px rgba(16, 22, 34, .14);
+  --tour-done: #3053c8;
 }
 
 @media (prefers-color-scheme: light) {
@@ -80,6 +82,7 @@
     --toast-bg: #171b24;
     --toast-ink: #f2f5fa;
     --shadow: 0 16px 40px rgba(16, 22, 34, .14);
+    --tour-done: #3053c8;
   }
 }
 
@@ -267,7 +270,8 @@ svg {
 }
 .topbar {
   flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
-  min-height: 58px; padding: 0 20px;
+  flex-wrap: wrap; row-gap: 4px;
+  min-height: 58px; padding: 6px 20px;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 92%, transparent);
 }
@@ -607,6 +611,24 @@ svg {
 .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 19; }
 .only-mobile { display: none; }
 
+/* ---------- tutorial ---------- */
+.tutorial-toggle {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; padding: 4px 9px;
+  border: 1px solid var(--line); border-radius: 9px;
+  color: var(--muted); font-size: 12.5px; white-space: nowrap;
+}
+.tutorial-toggle:hover { color: var(--ink); background: var(--surface-2); }
+@media (max-width: 760px) { .tutorial-toggle { font-size: 12px; padding: 4px 7px; } }
+@media print { .tutorial-toggle { display: none !important; } }
+.tutorial-toggle[aria-expanded="true"] {
+  color: var(--ink); border-color: var(--line-strong); background: var(--surface-2);
+}
+.tutorial-badge {
+  min-width: 30px; padding: 1px 6px; border-radius: 999px;
+  background: var(--surface-3); color: var(--muted);
+  font-size: 11.5px; text-align: center;
+}
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
