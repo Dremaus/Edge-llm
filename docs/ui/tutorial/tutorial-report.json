@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-09T20:36:46.568Z",
+  "base": "http://127.0.0.1:53507/",
+  "steps": [
+    {
+      "id": "ask-first",
+      "title": "Zadaj pierwsze pytanie",
+      "why": "Tryb online wysyła treść pytania do NVIDIA. Nie wpisuj danych wrażliwych.",
+      "anchor": "composer-input",
+      "doneWhen": "Wysłano pierwsze pytanie."
+    },
+    {
+      "id": "answer-source",
+      "title": "Wybierz źródło odpowiedzi",
+      "why": "Odpowiedź pochodzi z wybranego modelu. Nad odpowiedzią widać, który to był.",
+      "anchor": "model-select",
+      "doneWhen": "Zmieniono model po pierwszej odpowiedzi."
+    },
+    {
+      "id": "open-repo",
+      "title": "Otwórz repozytorium",
+      "why": "Przejrzyj pliki repo i wstaw wybrany plik do czatu.",
+      "anchor": "open-github",
+      "doneWhen": "Wyświetlono drzewo repozytorium."
+    },
+    {
+      "id": "change-theme",
+      "title": "Zmień motyw",
+      "why": "Jasny lub ciemny — wybór zostaje na tym urządzeniu.",
+      "anchor": "setting-theme",
+      "doneWhen": "Zapisano inny motyw w Ustawieniach."
+    }
+  ],
+  "checks": {
+    "panel-open-from-button": true,
+    "panel-count-4": true,
+    "panel-labelled": true,
+    "anchors-present": true,
+    "anchors-unique": true,
+    "step-text-limits": true,
+    "nvidia-warning-before-first-question": true,
+    "show-me-focus": true,
+    "escape-returns-focus": true,
+    "step-ask-done": true,
+    "live-announcement": true,
+    "count-1": true,
+    "step-model-done": true,
+    "count-2": true,
+    "step-repo-done": true,
+    "count-3": true,
+    "step-theme-done": true,
+    "count-4": true,
+    "complete-message": true,
+    "stored-only-ids": true,
+    "stored-no-token": true,
+    "reload-panel-closed": true,
+    "reload-progress": true,
+    "reload-panel-opened": true,
+    "close-hides-panel": true,
+    "force-open-param": true,
+    "reset-clears": true,
+    "reset-stored": true,
+    "csp-violations-zero": true,
+    "cls-start": true,
+    "keyboard-toggle-open": true,
+    "keyboard-toggle-closed": true,
+    "keyboard-toggle-reopen": true,
+    "keyboard-show-me": true,
+    "keyboard-escape-focus": true,
+    "keyboard-step-model": true,
+    "keyboard-step-repo": true,
+    "keyboard-step-theme": true,
+    "keyboard-path-complete": true,
+    "keyboard-focus-visible": true,
+    "keyboard-csp-zero": true,
+    "csp-dark-1280": true,
+    "axe-dark-1280": true,
+    "csp-light-1280": true,
+    "axe-light-1280": true,
+    "csp-dark-320": true,
+    "axe-dark-320": true,
+    "csp-light-320": true,
+    "axe-light-320": true,
+    "console-errors-zero": true
+  },
+  "failures": [],
+  "timingMs": 1189,
+  "anchors": [
+    {
+      "id": "ask-first",
+      "found": true
+    },
+    {
+      "id": "answer-source",
+      "found": true
+    },
+    {
+      "id": "open-repo",
+      "found": true
+    },
+    {
+      "id": "change-theme",
+      "found": true
+    }
+  ],
+  "axe": {
+    "dark-1280": [],
+    "light-1280": [],
+    "dark-320": [],
+    "light-320": []
+  },
+  "cspViolations": [],
+  "consoleErrors": [],
+  "screenshots": [
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\panel-dark-1280.jpg",
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\highlight-dark-1280.jpg",
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\complete-dark-1280.jpg",
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\panel-dark-1280.jpg",
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\panel-light-1280.jpg",
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\panel-dark-320.jpg",
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\highlight-dark-320.jpg",
+    "C:\\Users\\witek\\versus-tutorial\\docs\\ui\\tutorial\\panel-light-320.jpg"
+  ]
+}
