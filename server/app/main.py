@@ -470,7 +470,14 @@ def create_app(
                 device_id,
             )
         else:
-            log.info("%s", redact_log_line(audit_line("redeem", record)))
+            line = audit_line(
+                "redeem",
+                record.id,
+                record.name,
+                record.scopes,
+                record.source,
+            )
+            log.info("%s", redact_log_line(line))
         return {"device_id": device_id, "token": token}
 
     @app.get("/v1/models")

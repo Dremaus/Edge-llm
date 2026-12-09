@@ -262,14 +262,20 @@ def format_created(created: int) -> str:
     return f"{stamp} UTC{offset[:3]}:{offset[3:]}"
 
 
-def audit_line(action: str, record: DeviceToken) -> str:
+def audit_line(
+    action: str,
+    token_id: str,
+    name: str,
+    scopes: list[str] | tuple[str, ...],
+    source: str,
+) -> str:
     """Bezpieczna linia audytu: id, nazwa, zakresy, źródło. Bez kodu/hasha/sekretu."""
-    name = mask_secrets(json.dumps(record.name, ensure_ascii=False))
-    scopes = ",".join(record.scopes) or "-"
-    source = record.source if record.source in SOURCES else "?"
+    clean_name = mask_secrets(json.dumps(name, ensure_ascii=False))
+    clean_scopes = ",".join(scopes) or "-"
+    clean_source = source if source in SOURCES else "?"
     return (
-        f"token-audit event={action} id={record.id} "
-        f"device={name} scopes={scopes} source={source}"
+        f"token-audit event={action} id={token_id} "
+        f"device={clean_name} scopes={clean_scopes} source={clean_source}"
     )
 
 

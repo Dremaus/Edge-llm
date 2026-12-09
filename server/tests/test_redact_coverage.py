@@ -112,7 +112,9 @@ def test_token_audit_line_passes_only_its_safe_shape():
         scopes=["repos"],
         source="pairing",
     )
-    line = audit_line("redeem", record)
+    line = audit_line(
+        "redeem", record.id, record.name, record.scopes, record.source
+    )
     assert line == (
         'token-audit event=redeem id=a1b2c3d4 device="Telefon Witka" '
         "scopes=repos source=pairing"
@@ -128,7 +130,9 @@ def test_token_audit_line_passes_only_its_safe_shape():
         scopes=[],
         source="cli-device",
     )
-    dirty_line = audit_line("redeem", dirty)
+    dirty_line = audit_line(
+        "redeem", dirty.id, dirty.name, dirty.scopes, dirty.source
+    )
     assert secret not in dirty_line and "[SEKRET]" in dirty_line
     assert redact_log_line(dirty_line) == dirty_line
 
@@ -147,7 +151,7 @@ def test_token_audit_line_passes_only_its_safe_shape():
 
     # Nazwa z nową linią nie rozbija linii audytu.
     escaped = audit_line(
-        "redeem", DeviceToken(id="a1b2c3d4", name="A\nB", sha256="", created=0)
+        "redeem", "a1b2c3d4", "A\nB", [], ""
     )
     assert "\n" not in escaped and 'device="A\\nB"' in escaped
 
