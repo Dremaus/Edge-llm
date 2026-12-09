@@ -1,0 +1,2674 @@
+{
+  "generatedAt": "2026-12-09T00:12:43.601Z",
+  "bases": {
+    "owner": "http://127.0.0.1:58848/",
+    "ownerless": "http://127.0.0.1:58849/"
+  },
+  "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  "runs": {
+    "320-dark-base-pairing": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-base-pairing.jpg",
+      "problems": []
+    },
+    "320-dark-base-empty": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-base-empty.jpg",
+      "problems": []
+    },
+    "320-dark-base-chat": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 288,
+            "scrollWidth": 2654
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-base-chat.jpg",
+      "problems": []
+    },
+    "320-dark-base-settings": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-base-settings.jpg",
+      "problems": []
+    },
+    "320-dark-base-repos": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-base-repos.jpg",
+      "problems": []
+    },
+    "320-dark-base-repos-none": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "model-select",
+        "text": "Model lub asystent",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-base-repos-none.jpg",
+      "problems": []
+    },
+    "320-dark-text200-pairing": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-text200-pairing.jpg",
+      "problems": []
+    },
+    "320-dark-text200-empty": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-text200-empty.jpg",
+      "problems": []
+    },
+    "320-dark-text200-chat": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 288,
+            "scrollWidth": 5277
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-text200-chat.jpg",
+      "problems": []
+    },
+    "320-dark-text200-settings": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-text200-settings.jpg",
+      "problems": []
+    },
+    "320-dark-text200-repos": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-text200-repos.jpg",
+      "problems": []
+    },
+    "320-dark-text200-repos-none": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "model-select",
+        "text": "Model lub asystent",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-text200-repos-none.jpg",
+      "problems": []
+    },
+    "320-dark-spacing-pairing": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-spacing-pairing.jpg",
+      "problems": []
+    },
+    "320-dark-spacing-empty": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-spacing-empty.jpg",
+      "problems": []
+    },
+    "320-dark-spacing-chat": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 288,
+            "scrollWidth": 3202
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-spacing-chat.jpg",
+      "problems": []
+    },
+    "320-dark-spacing-settings": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-spacing-settings.jpg",
+      "problems": []
+    },
+    "320-dark-spacing-repos": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-spacing-repos.jpg",
+      "problems": []
+    },
+    "320-dark-spacing-repos-none": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "model-select",
+        "text": "Model lub asystent",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-dark-spacing-repos-none.jpg",
+      "problems": []
+    },
+    "320-light-base-pairing": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-base-pairing.jpg",
+      "problems": []
+    },
+    "320-light-base-empty": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-base-empty.jpg",
+      "problems": []
+    },
+    "320-light-base-chat": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 288,
+            "scrollWidth": 2654
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-base-chat.jpg",
+      "problems": []
+    },
+    "320-light-base-settings": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-base-settings.jpg",
+      "problems": []
+    },
+    "320-light-base-repos": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-base-repos.jpg",
+      "problems": []
+    },
+    "320-light-base-repos-none": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "model-select",
+        "text": "Model lub asystent",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-base-repos-none.jpg",
+      "problems": []
+    },
+    "320-light-text200-pairing": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-text200-pairing.jpg",
+      "problems": []
+    },
+    "320-light-text200-empty": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-text200-empty.jpg",
+      "problems": []
+    },
+    "320-light-text200-chat": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 288,
+            "scrollWidth": 5277
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-text200-chat.jpg",
+      "problems": []
+    },
+    "320-light-text200-settings": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-text200-settings.jpg",
+      "problems": []
+    },
+    "320-light-text200-repos": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-text200-repos.jpg",
+      "problems": []
+    },
+    "320-light-text200-repos-none": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "model-select",
+        "text": "Model lub asystent",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-text200-repos-none.jpg",
+      "problems": []
+    },
+    "320-light-spacing-pairing": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-spacing-pairing.jpg",
+      "problems": []
+    },
+    "320-light-spacing-empty": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-spacing-empty.jpg",
+      "problems": []
+    },
+    "320-light-spacing-chat": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 288,
+            "scrollWidth": 3202
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-spacing-chat.jpg",
+      "problems": []
+    },
+    "320-light-spacing-settings": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-spacing-settings.jpg",
+      "problems": []
+    },
+    "320-light-spacing-repos": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-spacing-repos.jpg",
+      "problems": []
+    },
+    "320-light-spacing-repos-none": {
+      "layout": {
+        "width": 320,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 320,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "model-select",
+        "text": "Model lub asystent",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "320-light-spacing-repos-none.jpg",
+      "problems": []
+    },
+    "1280-dark-base-pairing": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-base-pairing.jpg",
+      "problems": []
+    },
+    "1280-dark-base-empty": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-base-empty.jpg",
+      "problems": []
+    },
+    "1280-dark-base-chat": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 736,
+            "scrollWidth": 2654
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-base-chat.jpg",
+      "problems": []
+    },
+    "1280-dark-base-settings": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-base-settings.jpg",
+      "problems": []
+    },
+    "1280-dark-base-repos": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-base-repos.jpg",
+      "problems": []
+    },
+    "1280-dark-base-repos-none": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-base-repos-none.jpg",
+      "problems": []
+    },
+    "1280-dark-text200-pairing": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-text200-pairing.jpg",
+      "problems": []
+    },
+    "1280-dark-text200-empty": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-text200-empty.jpg",
+      "problems": []
+    },
+    "1280-dark-text200-chat": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 736,
+            "scrollWidth": 5277
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-text200-chat.jpg",
+      "problems": []
+    },
+    "1280-dark-text200-settings": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-text200-settings.jpg",
+      "problems": []
+    },
+    "1280-dark-text200-repos": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-text200-repos.jpg",
+      "problems": []
+    },
+    "1280-dark-text200-repos-none": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-text200-repos-none.jpg",
+      "problems": []
+    },
+    "1280-dark-spacing-pairing": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-spacing-pairing.jpg",
+      "problems": []
+    },
+    "1280-dark-spacing-empty": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-spacing-empty.jpg",
+      "problems": []
+    },
+    "1280-dark-spacing-chat": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 736,
+            "scrollWidth": 3202
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-spacing-chat.jpg",
+      "problems": []
+    },
+    "1280-dark-spacing-settings": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-spacing-settings.jpg",
+      "problems": []
+    },
+    "1280-dark-spacing-repos": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-spacing-repos.jpg",
+      "problems": []
+    },
+    "1280-dark-spacing-repos-none": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-dark-spacing-repos-none.jpg",
+      "problems": []
+    },
+    "1280-light-base-pairing": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-base-pairing.jpg",
+      "problems": []
+    },
+    "1280-light-base-empty": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-base-empty.jpg",
+      "problems": []
+    },
+    "1280-light-base-chat": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 736,
+            "scrollWidth": 2654
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-base-chat.jpg",
+      "problems": []
+    },
+    "1280-light-base-settings": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-base-settings.jpg",
+      "problems": []
+    },
+    "1280-light-base-repos": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-base-repos.jpg",
+      "problems": []
+    },
+    "1280-light-base-repos-none": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-base-repos-none.jpg",
+      "problems": []
+    },
+    "1280-light-text200-pairing": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-text200-pairing.jpg",
+      "problems": []
+    },
+    "1280-light-text200-empty": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-text200-empty.jpg",
+      "problems": []
+    },
+    "1280-light-text200-chat": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 736,
+            "scrollWidth": 5277
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-text200-chat.jpg",
+      "problems": []
+    },
+    "1280-light-text200-settings": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-text200-settings.jpg",
+      "problems": []
+    },
+    "1280-light-text200-repos": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-text200-repos.jpg",
+      "problems": []
+    },
+    "1280-light-text200-repos-none": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-text200-repos-none.jpg",
+      "problems": []
+    },
+    "1280-light-spacing-pairing": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": true,
+        "app": false,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "input",
+        "id": "pair-name",
+        "text": "",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-spacing-pairing.jpg",
+      "problems": []
+    },
+    "1280-light-spacing-empty": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-spacing-empty.jpg",
+      "problems": []
+    },
+    "1280-light-spacing-chat": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [
+          {
+            "overflowX": "auto",
+            "clientWidth": 736,
+            "scrollWidth": 3202
+          }
+        ],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-spacing-chat.jpg",
+      "problems": []
+    },
+    "1280-light-spacing-settings": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": true,
+        "githubOpen": false,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "setting-theme",
+        "text": "Systemowy\n          Jasny\n      ",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-spacing-settings.jpg",
+      "problems": []
+    },
+    "1280-light-spacing-repos": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": true,
+        "githubHidden": false,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "select",
+        "id": "github-repo",
+        "text": "Repozytorium GitHub",
+        "outline": true,
+        "shadow": true,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-spacing-repos.jpg",
+      "problems": []
+    },
+    "1280-light-spacing-repos-none": {
+      "layout": {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "overflowWidth": 1280,
+        "outside": [],
+        "smallTargets": [],
+        "codeBlocks": [],
+        "pairing": false,
+        "app": true,
+        "settingsOpen": false,
+        "githubOpen": false,
+        "githubHidden": true,
+        "reducedMotion": true,
+        "styleElements": 0,
+        "cspViolations": []
+      },
+      "focus": {
+        "tag": "button",
+        "id": "attach",
+        "text": "Dodaj obraz lub dokument",
+        "outline": true,
+        "shadow": false,
+        "visible": true
+      },
+      "reduced": {
+        "matches": true,
+        "bad": []
+      },
+      "cspHeader": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "1280-light-spacing-repos-none.jpg",
+      "problems": []
+    }
+  }
+}
