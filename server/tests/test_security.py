@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import stat
 
 import pytest
@@ -106,6 +107,8 @@ def test_cli_writes_token_to_0600_file_without_printing_secret(tmp_path, monkeyp
     assert str(files[0]) in output
     record = TokenStore(tokens_path).verify(secret)
     assert record is not None and record.name == "Telefon"
+    assert record.source == "cli-device"
+    assert "źródło: cli-device" in output
     if os.name == "posix":
         assert stat.S_IMODE(os.stat(files[0]).st_mode) == 0o600
 
@@ -152,6 +155,8 @@ def test_cli_service_token_goes_to_file_and_reports_scope(tmp_path, monkeypatch,
     record = TokenStore(tokens_path).verify(secret)
     assert record is not None and record.app == "signalsend"
     assert record.scopes == ["chat", "extract"]
+    assert record.source == "cli-service"
+    assert "źródło: cli-service" in output
 
 
 def test_cli_rejects_out_without_path(tmp_path, monkeypatch):
@@ -235,6 +240,67 @@ def test_tokens_are_unique_and_long():
     secrets_ = {store.create(str(i))[1] for i in range(50)}
     assert len(secrets_) == 50
     assert all(len(s) >= 40 for s in secrets_)
+
+
+def test_token_source_is_optional_but_validated():
+    store = TokenStore()
+    record, _ = store.create("Bez źródła")
+    assert record.source == ""
+    with pytest.raises(ValueError):
+        store.create("Złe", source="api")
+    with pytest.raises(ValueError):
+        store.create_service("app", "Złe", ["chat"], source="api")
+
+
+def test_old_tokens_file_without_source_reads_as_unknown(tmp_path, monkeypatch, capsys):
+    from app.security.tokens import _cli
+
+    path = tmp_path / "tokens.json"
+    path.write_text(
+        json.dumps(
+            {
+                "tokens": [
+                    {
+                        "id": "deadbeef",
+                        "name": "Stary telefon",
+                        "sha256": "a" * 64,
+                        "created": 0,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    if os.name == "posix":
+        os.chmod(path, 0o600)
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(path))
+
+    record = TokenStore(path).list()[0]
+    assert record.source == ""
+    assert record.kind == "device" and record.scopes == []
+
+    assert _cli(["list"]) == 0
+    output = capsys.readouterr().out
+    assert "source=?" in output
+    assert "Stary telefon" in output
+    assert record.sha256 not in output
+    assert re.search(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC[+-]\d{2}:\d{2}", output)
+
+
+def test_list_shows_full_time_with_zone_and_source(tmp_path, monkeypatch, capsys):
+    from app.security.tokens import _cli
+
+    path = tmp_path / "tokens.json"
+    monkeypatch.setenv("EDGE_TOKENS_FILE", str(path))
+    assert _cli(["add", "Telefon"]) == 0
+    capsys.readouterr()
+
+    assert _cli(["list"]) == 0
+    output = capsys.readouterr().out
+    assert "source=cli-device" in output
+    assert re.search(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC[+-]\d{2}:\d{2}", output)
+    on_disk = json.loads(path.read_text(encoding="utf-8"))["tokens"]
+    assert on_disk[0]["source"] == "cli-device"
 
 
 # --- maskowanie PII (faza 0.4) ------------------------------------------

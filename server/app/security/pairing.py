@@ -153,7 +153,9 @@ class PairingManager:
             data["codes"].remove(match)  # kod jednorazowy
             self._write(data)
         record, token = self._tokens.create(
-            device_name or "Telefon", scopes=match.get("scopes") or []
+            device_name or "Telefon",
+            scopes=match.get("scopes") or [],
+            source="pairing",
         )
         return record.id, token
 

@@ -55,7 +55,7 @@ _AUTH_HEADER = re.compile(
 _ASSIGNMENT = re.compile(
     r"(?i)([\"']?\b(?:pass(?:word|wd)?|has[łl]o|secret|client[_-]?secret|"
     r"token|access[_-]?token|refresh[_-]?token|id[_-]?token|api[_-]?key|"
-    r"klucz|authorization)\b[\"']?)(\s*[:=]\s*)"
+    r"sha256|klucz|authorization)\b[\"']?)(\s*[:=]\s*)"
     r"(\"[^\"\n]{3,}\"|'[^'\n]{3,}'|[^\s\"',;&]{4,})"
 )
 
@@ -140,6 +140,19 @@ def mask_secrets(text: str) -> str:
     for pattern in _PATTERNS:
         text = pattern.sub(MASK, text)
     return _ASSIGNMENT.sub(_assignment_repl, text)
+
+
+TOKEN_AUDIT_RE = re.compile(
+    r"^token-audit event=(?:create|redeem|revoke) id=[0-9a-f]{8} "
+    r'device="(?:[^"\\]|\\.)*" scopes=[a-z0-9,_-]+ '
+    r"source=(?:pairing|cli-device|cli-service|\?)$"
+)
+
+
+def redact_log_line(text: str) -> str:
+    """Przepuszcza tylko czystą, ściśle uformowaną linię audytu tokenów; resztę maskuje."""
+    masked = mask_secrets(text)
+    return text if masked == text and TOKEN_AUDIT_RE.fullmatch(text) else masked
 
 
 def sanitize_canaries(text: str) -> tuple[str, bool]:

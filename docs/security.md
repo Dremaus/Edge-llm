@@ -31,7 +31,7 @@ urządzenia, a nic nie jest dostępne z internetu bez uwierzytelnionego, szyfrow
 | SSRF przez obrazy z URL | Obrazy tylko inline (`data:image/...;base64`); serwer nie pobiera adresów podanych przez klienta | ✅ |
 | Wymuszenie dowolnego modelu lub parametrów Ollamy | Lista dozwolonych modeli; nieznane parametry odrzucane; wartości przycinane | ✅ |
 | Wyciek danych przez przejęty proces serwera | Piaskownica systemd: brak uprawnień, read-only system, `IPAddressDeny=any` (tylko localhost), filtr wywołań systemowych | ✅ |
-| Wyciek przez logi | Logi bez treści rozmów i tokenów; tylko id urządzenia, model, ścieżka routera | ✅ |
+| Wyciek przez logi | Logi bez treści rozmów i tokenów; tylko id urządzenia, model, ścieżka routera. Parowanie dodaje linię `token-audit` z id tokenu, nazwą urządzenia i zakresami — bez kodu, sekretu i hasha | ✅ |
 | Ujawnienie szczegółów błędów | Ogólne komunikaty błędów; wyłączone `/docs` i `/openapi.json` w produkcji | ✅ |
 | Podatna zależność | Dependabot, `pip-audit` w CI, CodeQL, bandit; instalacja z `requirements.lock` z sumami kontrolnymi | ✅ |
 | Wyciek sekretu do repozytorium | gitleaks w CI, `.gitignore` dla `.env` i plików tokenów | ✅ |
