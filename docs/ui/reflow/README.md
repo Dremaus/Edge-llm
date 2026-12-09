@@ -83,13 +83,34 @@ $env:NODE_PATH = "C:\sciezka\do\node_modules"
 node docs/ui/reflow/run.mjs
 ```
 
+## Stany błędów i offline
+
+`docs/ui/reflow/errors.mjs` — 7 stanów × 320/1280 × jasny/ciemny = **28 przebiegów**:
+
+- model **503** (komunikat „Model jest chwilowo niedostępny”, Ponów),
+- **timeout** (504/code timeout, „Przekroczono czas oczekiwania”),
+- **przerwany strumień** w połowie („Odpowiedź przerwana”, Ponów),
+- **401 po odwołaniu tokenu** — powrót do parowania z komunikatem, że wiadomość
+  została zachowana; po ponownym połączeniu tekst wraca do composera,
+- **403 bez `repos`** — czytelny komunikat „tylko dla właściciela / brak zakresu
+  repos”, bez sugerowania awarii,
+- **offline** — „Brak połączenia”, po powrocie sieci Ponów działa,
+- **pusta historia** — „Historia pojawi się po pierwszej rozmowie.”.
+
+Każdy przebieg sprawdza też: brak „Oops”, polskie komunikaty, `aria-live`,
+`role=alert`, przycisk Ponów, brak poziomego przewijania, cele 44 px i CSP.
+
 ## CI
+
+Zmiany `docs/ui/logged-in-a11y/test-server.py` i `verify-report.py` również
+triggerują workflow.
 
 Workflow [`.github/workflows/ui-reflow.yml`](../../../.github/workflows/ui-reflow.yml)
 uruchamia się na `push`/`PR` do `main`, gdy zmienia się `server/app/web/**`
 lub `docs/ui/reflow/**`. Używa tymczasowego `test-token` w serwerze testowym
 (`docs/ui/logged-in-a11y/test-server.py`), odpala ten test oraz istniejący
-`docs/ui/logged-in-a11y/run.js` + `verify-report.py`. Artefakt:
+`docs/ui/logged-in-a11y/run.js` + `verify-report.py` oraz `errors.mjs`
+(stany błędów). Artefakt:
 `reflow-report.json`, `a11y-report.json` i kilka zrzutów. Uprawnienia:
 `contents: read`.
 

@@ -1,0 +1,774 @@
+{
+  "generatedAt": "2026-12-09T01:14:22.252Z",
+  "base": "http://127.0.0.1:64610/",
+  "runs": {
+    "320-dark-chat-503": {
+      "error": {
+        "title": "Model jest chwilowo niedostępny",
+        "text": "Model jest chwilowo niedostępny Model jest chwilowo niedostępny. Spróbuj ponownie. Ponów za chwilę. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Model jest chwilowo niedostępny. Ponów za chwilę.",
+        "input": "503",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\n503\n\nVersus\nUltra 550B\n10 ms\nModel jest chwilowo niedostępny\n\nModel jest chwilowo niedostępny. Spróbuj ponownie.\n\nPonów za chwilę.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nModel jest chwilowo niedostępny. Ponów za chwilę.\nModel jest chwilowo niedostępny",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-503-error",
+      "problems": []
+    },
+    "320-dark-chat-timeout": {
+      "error": {
+        "title": "Przekroczono czas oczekiwania",
+        "text": "Przekroczono czas oczekiwania Model nie odpowiedział w czasie. Model nie odpowiedział na czas. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Przekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.",
+        "input": "timeout",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\ntimeout\n\nVersus\nUltra 550B\n8 ms\nPrzekroczono czas oczekiwania\n\nModel nie odpowiedział w czasie.\n\nModel nie odpowiedział na czas. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nPrzekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.\nPrzekroczono czas oczekiwania",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-timeout-error",
+      "problems": []
+    },
+    "320-dark-chat-break": {
+      "error": {
+        "title": "Odpowiedź przerwana",
+        "text": "Odpowiedź przerwana Oto funkcja: ```python def chunks(items, size): [odpowiedź przerwana] Połączenie przerwane w trakcie odpowiedzi. Możesz ponowić. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Odpowiedź przerwana. Możesz ponowić.",
+        "input": "break",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\nbreak\n\nVersus\nUltra 550B\nrouter: chat\n7 ms\nOdpowiedź przerwana\n\nOto funkcja: ```python def chunks(items, size): [odpowiedź przerwana]\n\nPołączenie przerwane w trakcie odpowiedzi. Możesz ponowić.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nOdpowiedź przerwana. Możesz ponowić.\nOdpowiedź przerwana",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-break-error",
+      "problems": []
+    },
+    "320-dark-chat-401": {
+      "error": {
+        "title": "",
+        "text": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "retry": false,
+        "retryLabel": "",
+        "live": "Sesja wygasła. Połącz urządzenie ponownie.",
+        "input": "",
+        "body": "V\nVersus\nPołącz urządzenie\n\nWpisz jednorazowy kod z serwera albo wklej token. Token zostaje tylko na tym urządzeniu.\n\nKod parowania\nNazwa urządzenia\nPołącz\n\nSesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.\n\nMam już token\nSesja wygasła. Połącz urządzenie ponownie.\nSesja wygasła",
+        "role": "alert"
+      },
+      "retryOk": null,
+      "restored": "401",
+      "pairing401": true,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-401",
+      "problems": []
+    },
+    "320-dark-repos-forbidden": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\nRepozytorium\n← W górę\n/\n\nRepozytoria są dostępne tylko dla właściciela. Ten telefon nie ma zakresu repos.\n\nBrak zakresu repos — to nie błąd aplikacji."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "repos-forbidden",
+      "problems": []
+    },
+    "320-dark-offline": {
+      "error": {
+        "title": "Brak połączenia",
+        "text": "Brak połączenia Brak połączenia z serwerem. Sprawdź sieć i adres. Sprawdź sieć i adres serwera. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Brak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.",
+        "input": "offline",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOffline\nTy\n\noffline\n\nVersus\nUltra 550B\n6 ms\nBrak połączenia\n\nBrak połączenia z serwerem. Sprawdź sieć i adres.\n\nSprawdź sieć i adres serwera. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nBrak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.\nBrak połączenia",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "offline",
+      "problems": []
+    },
+    "320-dark-empty-list": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "Historia pojawi się po pierwszej rozmowie.",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "empty-list",
+      "problems": []
+    },
+    "320-light-chat-503": {
+      "error": {
+        "title": "Model jest chwilowo niedostępny",
+        "text": "Model jest chwilowo niedostępny Model jest chwilowo niedostępny. Spróbuj ponownie. Ponów za chwilę. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Model jest chwilowo niedostępny. Ponów za chwilę.",
+        "input": "503",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\n503\n\nVersus\nUltra 550B\n12 ms\nModel jest chwilowo niedostępny\n\nModel jest chwilowo niedostępny. Spróbuj ponownie.\n\nPonów za chwilę.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nModel jest chwilowo niedostępny. Ponów za chwilę.\nModel jest chwilowo niedostępny",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-503-error",
+      "problems": []
+    },
+    "320-light-chat-timeout": {
+      "error": {
+        "title": "Przekroczono czas oczekiwania",
+        "text": "Przekroczono czas oczekiwania Model nie odpowiedział w czasie. Model nie odpowiedział na czas. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Przekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.",
+        "input": "timeout",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\ntimeout\n\nVersus\nUltra 550B\n9 ms\nPrzekroczono czas oczekiwania\n\nModel nie odpowiedział w czasie.\n\nModel nie odpowiedział na czas. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nPrzekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.\nPrzekroczono czas oczekiwania",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-timeout-error",
+      "problems": []
+    },
+    "320-light-chat-break": {
+      "error": {
+        "title": "Odpowiedź przerwana",
+        "text": "Odpowiedź przerwana Oto funkcja: ```python def chunks(items, size): [odpowiedź przerwana] Połączenie przerwane w trakcie odpowiedzi. Możesz ponowić. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Odpowiedź przerwana. Możesz ponowić.",
+        "input": "break",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\nbreak\n\nVersus\nUltra 550B\nrouter: chat\n9 ms\nOdpowiedź przerwana\n\nOto funkcja: ```python def chunks(items, size): [odpowiedź przerwana]\n\nPołączenie przerwane w trakcie odpowiedzi. Możesz ponowić.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nOdpowiedź przerwana. Możesz ponowić.\nOdpowiedź przerwana",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-break-error",
+      "problems": []
+    },
+    "320-light-chat-401": {
+      "error": {
+        "title": "",
+        "text": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "retry": false,
+        "retryLabel": "",
+        "live": "Sesja wygasła. Połącz urządzenie ponownie.",
+        "input": "",
+        "body": "V\nVersus\nPołącz urządzenie\n\nWpisz jednorazowy kod z serwera albo wklej token. Token zostaje tylko na tym urządzeniu.\n\nKod parowania\nNazwa urządzenia\nPołącz\n\nSesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.\n\nMam już token\nSesja wygasła. Połącz urządzenie ponownie.\nSesja wygasła",
+        "role": "alert"
+      },
+      "retryOk": null,
+      "restored": "401",
+      "pairing401": true,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-401",
+      "problems": []
+    },
+    "320-light-repos-forbidden": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\nRepozytorium\n← W górę\n/\n\nRepozytoria są dostępne tylko dla właściciela. Ten telefon nie ma zakresu repos.\n\nBrak zakresu repos — to nie błąd aplikacji."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "repos-forbidden",
+      "problems": []
+    },
+    "320-light-offline": {
+      "error": {
+        "title": "Brak połączenia",
+        "text": "Brak połączenia Brak połączenia z serwerem. Sprawdź sieć i adres. Sprawdź sieć i adres serwera. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Brak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.",
+        "input": "offline",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOffline\nTy\n\noffline\n\nVersus\nUltra 550B\n5 ms\nBrak połączenia\n\nBrak połączenia z serwerem. Sprawdź sieć i adres.\n\nSprawdź sieć i adres serwera. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nBrak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.\nBrak połączenia",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "offline",
+      "problems": []
+    },
+    "320-light-empty-list": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "Historia pojawi się po pierwszej rozmowie.",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "empty-list",
+      "problems": []
+    },
+    "1280-dark-chat-503": {
+      "error": {
+        "title": "Model jest chwilowo niedostępny",
+        "text": "Model jest chwilowo niedostępny Model jest chwilowo niedostępny. Spróbuj ponownie. Ponów za chwilę. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Model jest chwilowo niedostępny. Ponów za chwilę.",
+        "input": "503",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\n503\n\nVersus\nUltra 550B\n10 ms\nModel jest chwilowo niedostępny\n\nModel jest chwilowo niedostępny. Spróbuj ponownie.\n\nPonów za chwilę.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nModel jest chwilowo niedostępny. Ponów za chwilę.\nModel jest chwilowo niedostępny",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-503-error",
+      "problems": []
+    },
+    "1280-dark-chat-timeout": {
+      "error": {
+        "title": "Przekroczono czas oczekiwania",
+        "text": "Przekroczono czas oczekiwania Model nie odpowiedział w czasie. Model nie odpowiedział na czas. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Przekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.",
+        "input": "timeout",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\ntimeout\n\nVersus\nUltra 550B\n6 ms\nPrzekroczono czas oczekiwania\n\nModel nie odpowiedział w czasie.\n\nModel nie odpowiedział na czas. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nPrzekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.\nPrzekroczono czas oczekiwania",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-timeout-error",
+      "problems": []
+    },
+    "1280-dark-chat-break": {
+      "error": {
+        "title": "Odpowiedź przerwana",
+        "text": "Odpowiedź przerwana Oto funkcja: ```python def chunks(items, size): [odpowiedź przerwana] Połączenie przerwane w trakcie odpowiedzi. Możesz ponowić. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Odpowiedź przerwana. Możesz ponowić.",
+        "input": "break",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\nbreak\n\nVersus\nUltra 550B\nrouter: chat\n5 ms\nOdpowiedź przerwana\n\nOto funkcja: ```python def chunks(items, size): [odpowiedź przerwana]\n\nPołączenie przerwane w trakcie odpowiedzi. Możesz ponowić.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nOdpowiedź przerwana. Możesz ponowić.\nOdpowiedź przerwana",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-break-error",
+      "problems": []
+    },
+    "1280-dark-chat-401": {
+      "error": {
+        "title": "",
+        "text": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "retry": false,
+        "retryLabel": "",
+        "live": "Sesja wygasła. Połącz urządzenie ponownie.",
+        "input": "",
+        "body": "V\nVersus\nPołącz urządzenie\n\nWpisz jednorazowy kod z serwera albo wklej token. Token zostaje tylko na tym urządzeniu.\n\nKod parowania\nNazwa urządzenia\nPołącz\n\nSesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.\n\nMam już token\nSesja wygasła. Połącz urządzenie ponownie.\nSesja wygasła",
+        "role": "alert"
+      },
+      "retryOk": null,
+      "restored": "401",
+      "pairing401": true,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-401",
+      "problems": []
+    },
+    "1280-dark-repos-forbidden": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\nRepozytorium\n← W górę\n/\n\nRepozytoria są dostępne tylko dla właściciela. Ten telefon nie ma zakresu repos.\n\nBrak zakresu repos — to nie błąd aplikacji."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "repos-forbidden",
+      "problems": []
+    },
+    "1280-dark-offline": {
+      "error": {
+        "title": "Brak połączenia",
+        "text": "Brak połączenia Brak połączenia z serwerem. Sprawdź sieć i adres. Sprawdź sieć i adres serwera. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Brak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.",
+        "input": "offline",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOffline\nTy\n\noffline\n\nVersus\nUltra 550B\n4 ms\nBrak połączenia\n\nBrak połączenia z serwerem. Sprawdź sieć i adres.\n\nSprawdź sieć i adres serwera. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nBrak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.\nBrak połączenia",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "offline",
+      "problems": []
+    },
+    "1280-dark-empty-list": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "Historia pojawi się po pierwszej rozmowie.",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "empty-list",
+      "problems": []
+    },
+    "1280-light-chat-503": {
+      "error": {
+        "title": "Model jest chwilowo niedostępny",
+        "text": "Model jest chwilowo niedostępny Model jest chwilowo niedostępny. Spróbuj ponownie. Ponów za chwilę. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Model jest chwilowo niedostępny. Ponów za chwilę.",
+        "input": "503",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\n503\n\nVersus\nUltra 550B\n12 ms\nModel jest chwilowo niedostępny\n\nModel jest chwilowo niedostępny. Spróbuj ponownie.\n\nPonów za chwilę.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nModel jest chwilowo niedostępny. Ponów za chwilę.\nModel jest chwilowo niedostępny",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-503-error",
+      "problems": []
+    },
+    "1280-light-chat-timeout": {
+      "error": {
+        "title": "Przekroczono czas oczekiwania",
+        "text": "Przekroczono czas oczekiwania Model nie odpowiedział w czasie. Model nie odpowiedział na czas. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Przekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.",
+        "input": "timeout",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\ntimeout\n\nVersus\nUltra 550B\n7 ms\nPrzekroczono czas oczekiwania\n\nModel nie odpowiedział w czasie.\n\nModel nie odpowiedział na czas. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nPrzekroczono czas oczekiwania. Model nie odpowiedział na czas. Treść wiadomości została w polu.\nPrzekroczono czas oczekiwania",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-timeout-error",
+      "problems": []
+    },
+    "1280-light-chat-break": {
+      "error": {
+        "title": "Odpowiedź przerwana",
+        "text": "Odpowiedź przerwana Oto funkcja: ```python def chunks(items, size): [odpowiedź przerwana] Połączenie przerwane w trakcie odpowiedzi. Możesz ponowić. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Odpowiedź przerwana. Możesz ponowić.",
+        "input": "break",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOnline\nTy\n\nbreak\n\nVersus\nUltra 550B\nrouter: chat\n6 ms\nOdpowiedź przerwana\n\nOto funkcja: ```python def chunks(items, size): [odpowiedź przerwana]\n\nPołączenie przerwane w trakcie odpowiedzi. Możesz ponowić.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nOdpowiedź przerwana. Możesz ponowić.\nOdpowiedź przerwana",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-break-error",
+      "problems": []
+    },
+    "1280-light-chat-401": {
+      "error": {
+        "title": "",
+        "text": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "retry": false,
+        "retryLabel": "",
+        "live": "Sesja wygasła. Połącz urządzenie ponownie.",
+        "input": "",
+        "body": "V\nVersus\nPołącz urządzenie\n\nWpisz jednorazowy kod z serwera albo wklej token. Token zostaje tylko na tym urządzeniu.\n\nKod parowania\nNazwa urządzenia\nPołącz\n\nSesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.\n\nMam już token\nSesja wygasła. Połącz urządzenie ponownie.\nSesja wygasła",
+        "role": "alert"
+      },
+      "retryOk": null,
+      "restored": "401",
+      "pairing401": true,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana.",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "chat-401",
+      "problems": []
+    },
+    "1280-light-repos-forbidden": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\nRepozytorium\n← W górę\n/\n\nRepozytoria są dostępne tylko dla właściciela. Ten telefon nie ma zakresu repos.\n\nBrak zakresu repos — to nie błąd aplikacji."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "repos-forbidden",
+      "problems": []
+    },
+    "1280-light-offline": {
+      "error": {
+        "title": "Brak połączenia",
+        "text": "Brak połączenia Brak połączenia z serwerem. Sprawdź sieć i adres. Sprawdź sieć i adres serwera. Treść wiadomości została w polu. Ponów",
+        "retry": true,
+        "retryLabel": "Ponów odpowiedź",
+        "live": "Brak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.",
+        "input": "offline",
+        "body": "Przejdź do pola wiadomości\nV\nVersus\nNowa rozmowa\nRepozytoria\n\nRozmowy\n\nSzukaj rozmów\nEdge computing w pięciu punktach\nTesty funkcji dzielącej listę\nEksport\nUstawienia\nWyloguj\nNowa rozmowa\nOffline\nTy\n\noffline\n\nVersus\nUltra 550B\n6 ms\nBrak połączenia\n\nBrak połączenia z serwerem. Sprawdź sieć i adres.\n\nSprawdź sieć i adres serwera. Treść wiadomości została w polu.\n\nPonów\nModel lub asystent\nAutomatyczny dobór\nUltra 550B\nSuper VL 120B\nBolt E4B\nLaguna XS 2.1\nEnter wysyła · Shift+Enter nowa linia\nWiadomość\n\nOdpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.\n\nBrak połączenia. Sprawdź sieć i adres serwera. Treść wiadomości została w polu.\nBrak połączenia",
+        "role": "alert"
+      },
+      "retryOk": true,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "offline",
+      "problems": []
+    },
+    "1280-light-empty-list": {
+      "error": null,
+      "retryOk": null,
+      "restored": null,
+      "pairing401": false,
+      "layout": {
+        "overflow": false,
+        "smallTargets": [],
+        "csp": [],
+        "styleElements": 0,
+        "pairing": false,
+        "app": true,
+        "pairError": "",
+        "emptyList": "Historia pojawi się po pierwszej rozmowie.",
+        "githubText": "Repozytoria\n        \n          \n        \n      \n      \n        \n          Repozytorium\n          \n        \n        \n          \n        \n      \n      \n        ← W górę\n        /\n      \n      \n      \n        \n          \n          Wstaw do czatu\n        \n        \n      \n      Wybierz repozytorium i plik. Versus czyta tylko treść; nic nie zapisuje do repo."
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshotState": "empty-list",
+      "problems": []
+    }
+  }
+}
