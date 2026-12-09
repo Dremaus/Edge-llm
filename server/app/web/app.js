@@ -622,7 +622,12 @@ async function useToken(token, deviceId = "") {
 
 async function bootstrap() {
   showApp();
+  newChat();
   setConnection("loading", "Łączenie…");
+  // Lista rozmów startuje równolegle z metadanymi: jest potrzebna wcześniej
+  // niż wynik /ready, a jej błąd obsługuje ten sam catch.
+  const conversationsPromise = loadConversations();
+  conversationsPromise.catch(() => {});
   try {
     const [metaResponse, settingsResponse, readyResponse] = await Promise.all([
       api("v1/meta"),
@@ -634,8 +639,7 @@ async function bootstrap() {
     const ready = await readyResponse.json();
     applyReady(ready);
     buildModelOptions();
-    await loadConversations();
-    await openConversation(null);
+    await conversationsPromise;
     await refreshGithubAccess();
     const pairError = $("#pair-error");
     if (pairError) pairError.hidden = true;
@@ -1075,7 +1079,18 @@ function appendMessage(message) {
 function scrollToBottom(force = false) {
   if (!state.messages.length) return;
   const distance = els.messages.scrollHeight - els.messages.scrollTop - els.messages.clientHeight;
-  if (force || distance < 220) els.messages.scrollTop = els.messages.scrollHeight;
+  if (force || distance < 220) {
+    els.messages.scrollTop = els.messages.scrollHeight;
+    if (force) {
+      // content-visibility szacuje wysokość offscreen; po dociągnięciu layoutu
+      // kolejne ustawienia trafiają w rzeczywisty koniec historii.
+      const target = () => {
+        els.messages.scrollTop = els.messages.scrollHeight;
+      };
+      requestAnimationFrame(target);
+      setTimeout(target, 100);
+    }
+  }
 }
 
 function updateStreamingNode(ref, content, pending = true) {

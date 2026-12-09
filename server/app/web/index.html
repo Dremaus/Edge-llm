@@ -9,6 +9,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="modulepreload" href="./github-access.js">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a id="skip-link" class="skip" href="#input" hidden>Przejdź do pola wiadomości</a>
@@ -236,7 +238,5 @@
 
   <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script type="module" src="./app.js"></script>
 </body>
 </html>
