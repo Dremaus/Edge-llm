@@ -83,6 +83,16 @@ $env:NODE_PATH = "C:\sciezka\do\node_modules"
 node docs/ui/reflow/run.mjs
 ```
 
+## CI
+
+Workflow [`.github/workflows/ui-reflow.yml`](../../../.github/workflows/ui-reflow.yml)
+uruchamia się na `push`/`PR` do `main`, gdy zmienia się `server/app/web/**`
+lub `docs/ui/reflow/**`. Używa tymczasowego `test-token` w serwerze testowym
+(`docs/ui/logged-in-a11y/test-server.py`), odpala ten test oraz istniejący
+`docs/ui/logged-in-a11y/run.js` + `verify-report.py`. Artefakt:
+`reflow-report.json`, `a11y-report.json` i kilka zrzutów. Uprawnienia:
+`contents: read`.
+
 ## Ograniczenia
 
 - 200% tekstu jest symulowane przez podwojenie computed `font-size` (CSSOM),

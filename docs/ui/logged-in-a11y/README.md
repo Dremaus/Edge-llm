@@ -6,9 +6,9 @@ Bez prawdziwych tokenów, bez NVIDIA, bez wdrożenia.
 
 ## Co uruchomiono
 
-- **Mock API** (`mock-server.py`, porty 8780/8781): `/v1/meta`, settings, ready,
+- **Mock API** (`test-server.py`, porty 8780/8781): `/v1/meta`, settings, ready,
   rozmowy, SSE czatu, 429, GitHub status/repos z zakresem i bez.
-- **Playwright** (`run.mjs`): 24 zrzuty i axe.
+- **Playwright** (`run.js`): 24 zrzuty i axe.
 - **Lighthouse** (mobile dark/light, desktop dark) na zalogowanym pustym stanie
   przez `/seed` (localStorage + redirect), z mockiem.
 - Stan „bez zakresu” = poprawny `403` z UI bez przycisku „Repozytoria”; nie ma
@@ -59,9 +59,10 @@ Pliki: `qa-report.json`, `lighthouse-mobile-dark.json`, `lighthouse-mobile-light
 npm i playwright axe-core lighthouse
 npx playwright install chromium
 
-# Uruchom lokalny mock API na 8780 (owner) i 8781 (ownerless) — serwer testowy
-# nie jest commitowany; w tej sesji użyto prostego mocka SSE + 403.
-node docs/ui/logged-in-a11y/run.mjs
+# Dwa serwery testowe (token test-token, bez sekretow):
+python3 docs/ui/logged-in-a11y/test-server.py server/app/web 8780 owner &
+python3 docs/ui/logged-in-a11y/test-server.py server/app/web 8781 ownerless &
+node docs/ui/logged-in-a11y/run.js
 
 CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())") \
 npx lighthouse "http://127.0.0.1:8780/seed?theme=dark" --output=json \
@@ -74,6 +75,4 @@ npx lighthouse "http://127.0.0.1:8780/seed?theme=dark" --output=json \
 - Mock NIM, nie prawdziwy model; brak pomiaru produkcyjnego.
 - Brak prawdziwego czytnika ekranu (NVDA/VoiceOver) i urządzenia mobilnego —
   axe/Lighthouse/Playwright to testy automatyczne.
-- Nie dodano workflow CI: Playwright + Chromium + Lighthouse to nowe zależności
-  i czas; skrypt i wyniki są lokalne, zgodnie z warunkiem „jeśli mieści się bez
-  zmiany ci.yml”.
+- Test a11y jest w osobnym workflow `.github/workflows/ui-reflow.yml` (bez zmian `ci.yml`); Lighthouse pozostaje lokalny.
