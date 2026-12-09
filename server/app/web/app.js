@@ -107,7 +107,71 @@ const els = {
   toast: $("#toast"),
   live: $("#live-region"),
   settings: $("#settings"),
+  tutorial: $("#tutorial"),
+  tutorialToggle: $("#open-tutorial"),
+  tutorialBadge: $("#tutorial-badge"),
+  tutorialHide: $("#tutorial-hide"),
+  tutorialCount: $("#tutorial-count"),
+  tutorialList: $("#tutorial-steps"),
+  tutorialComplete: $("#tutorial-complete"),
+  tutorialClose: $("#tutorial-close"),
+  tutorialReset: $("#tutorial-reset"),
+  tutorialStatus: $("#tutorial-status"),
 };
+
+/* ---------- tutorial (ładowany leniwie) ---------- */
+
+let tutorialApi = null;
+let tutorialLoading = null;
+const tutorialEvents = new Set();
+let tutorialGithubAllowed = null;
+const tutorialForceOpen = new URLSearchParams(location.search).get("samouczek") === "1";
+
+function loadTutorial() {
+  if (!tutorialLoading) {
+    tutorialLoading = import("./tutorial/tutorial.js")
+      .then(async (module) => {
+        tutorialApi = module;
+        await module.initTutorial({
+          events: [...tutorialEvents],
+          githubAllowed: tutorialGithubAllowed,
+        });
+        return module;
+      })
+      .catch(() => {
+        tutorialLoading = null;
+        return null;
+      });
+  }
+  return tutorialLoading;
+}
+
+function tutorialComplete(id) {
+  tutorialEvents.add(id);
+  tutorialApi?.completeTutorial(id);
+}
+
+function tutorialSetGithubAllowed(value) {
+  tutorialGithubAllowed = value;
+  tutorialApi?.setGithubAllowed(value);
+}
+
+function tutorialToggle() {
+  loadTutorial().then((module) => module?.toggleTutorial());
+}
+
+function initTutorialEntry() {
+  if (!els.tutorialToggle || els.tutorialToggle.dataset.bound) return;
+  els.tutorialToggle.dataset.bound = "1";
+  els.tutorialToggle.addEventListener("click", tutorialToggle);
+}
+
+function showApp() {
+  initTutorialEntry();
+  els.pairing.hidden = true;
+  els.app.hidden = false;
+  if (els.skip) els.skip.hidden = false;
+}
 
 /* ---------- small helpers ---------- */
 
@@ -570,12 +634,6 @@ function showPairing() {
   els.pairing.querySelector("input")?.focus();
 }
 
-function showApp() {
-  els.pairing.hidden = true;
-  els.app.hidden = false;
-  if (els.skip) els.skip.hidden = false;
-}
-
 async function signOut(expired = false) {
   if (state.token && !expired) {
     try {
@@ -621,7 +679,9 @@ async function useToken(token, deviceId = "") {
 }
 
 async function bootstrap() {
+  if (tutorialForceOpen) await loadTutorial();
   showApp();
+  if (tutorialForceOpen) tutorialApi?.openTutorial();
   newChat();
   setConnection("loading", "Łączenie…");
   // Lista rozmów startuje równolegle z metadanymi: jest potrzebna wcześniej
@@ -716,6 +776,14 @@ function buildModelOptions() {
   els.model.onchange = () => {
     localStorage.setItem(MODEL_KEY, els.model.value);
     updateWelcomeModel();
+    if (
+      state.messages.some(
+        (message) =>
+          message.role === "assistant" && message.content && !message.pending && !message.error,
+      )
+    ) {
+      tutorialComplete("answer-source");
+    }
   };
   updateWelcomeModel();
 
@@ -1174,6 +1242,7 @@ async function sendMessage(text) {
   };
   state.messages.push(user);
   appendMessage(user);
+  tutorialComplete("ask-first");
   setAttachment(null);
   scrollToBottom(true);
   await streamReply();
@@ -1524,13 +1593,16 @@ async function refreshGithubAccess() {
   // Bez tokenu nie ma po co pytać; przy 403 po prostu chowamy wejście.
   if (!state.token) {
     setGithubButtonVisible(els.githubButton, null);
+    tutorialSetGithubAllowed(false);
     return;
   }
   try {
     const response = await api("v1/github/status");
-    setGithubButtonVisible(els.githubButton, await response.json());
+    const allowed = setGithubButtonVisible(els.githubButton, await response.json());
+    tutorialSetGithubAllowed(allowed);
   } catch {
     setGithubButtonVisible(els.githubButton, null);
+    tutorialSetGithubAllowed(false);
   }
 }
 
@@ -1607,6 +1679,7 @@ async function loadGithubTree(path) {
     const data = await response.json();
     state.github.entries = data.entries || [];
     renderGithubTree();
+    tutorialComplete("open-repo");
   } catch (error) {
     els.githubList.innerHTML = `<p class="github-empty">${escapeHtml(error.message)}</p>`;
   }
@@ -1747,9 +1820,11 @@ $("#open-settings").addEventListener("click", async () => {
 
 $("#save-settings").addEventListener("click", async (event) => {
   event.preventDefault();
+  const previousTheme = localStorage.getItem(THEME_KEY) || "system";
   const theme = $("#setting-theme").value;
   localStorage.setItem(THEME_KEY, THEMES.has(theme) ? theme : "system");
   applyTheme(theme);
+  if (theme !== previousTheme) tutorialComplete("change-theme");
   try {
     const response = await api("v1/settings", {
       method: "PATCH",

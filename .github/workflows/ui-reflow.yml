@@ -6,12 +6,14 @@ on:
     paths:
       - "server/app/web/**"
       - "docs/ui/reflow/**"
+      - "docs/ui/tutorial/**"
       - "docs/ui/logged-in-a11y/test-server.py"
       - "docs/ui/logged-in-a11y/verify-report.py"
   pull_request:
     paths:
       - "server/app/web/**"
       - "docs/ui/reflow/**"
+      - "docs/ui/tutorial/**"
       - "docs/ui/logged-in-a11y/test-server.py"
       - "docs/ui/logged-in-a11y/verify-report.py"
 
@@ -73,6 +75,11 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
             node docs/ui/reflow/errors.mjs
 
+      - name: Samouczek demo (kotwice, CSP, axe, klawiatura)
+        run: |
+          NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
+            node docs/ui/tutorial/run.mjs
+
       - name: Istniejący test a11y (axe + fokus + strumień)
         run: |
           NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
@@ -85,7 +92,16 @@ jobs:
           mkdir -p ui-artifacts
           cp docs/ui/reflow/report.json ui-artifacts/reflow-report.json 2>/dev/null || true
           cp docs/ui/reflow/errors-report.json ui-artifacts/errors-report.json 2>/dev/null || true
+          cp docs/ui/tutorial/tutorial-report.json ui-artifacts/tutorial-report.json 2>/dev/null || true
           cp docs/ui/logged-in-a11y/qa-report.json ui-artifacts/a11y-report.json 2>/dev/null || true
+          for file in \
+            panel-dark-1280.jpg \
+            panel-light-1280.jpg \
+            panel-dark-320.jpg \
+            highlight-dark-320.jpg \
+            complete-dark-1280.jpg; do
+            cp "docs/ui/tutorial/${file}" "ui-artifacts/tutorial-${file}" 2>/dev/null || true
+          done
           for file in \
             320-dark-chat-503.jpg \
             320-light-chat-break.jpg \
