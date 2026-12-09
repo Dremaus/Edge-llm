@@ -58,6 +58,7 @@ const state = {
   currentTitle: "Nowa rozmowa",
   streaming: false,
   controller: null,
+  preservedPrompt: "",
   renderQueued: false,
   attachment: null,
   github: { repos: [], repo: "", path: "", entries: [], selected: null },
@@ -534,8 +535,11 @@ async function api(path, options = {}) {
     throw new Error("Brak połączenia z serwerem. Sprawdź sieć i adres.");
   });
   if (response.status === 401) {
+    const error = new Error("Sesja wygasła. Połącz urządzenie ponownie.");
+    error.status = 401;
+    error.code = "expired";
     signOut(true);
-    throw new Error("Sesja wygasła. Połącz urządzenie ponownie.");
+    throw error;
   }
   if (!response.ok) {
     let message = `Błąd ${response.status}`;
@@ -580,6 +584,11 @@ async function signOut(expired = false) {
       // token mógł już wygasnąć
     }
   }
+  if (expired) {
+    const lastUser = [...state.messages].reverse().find((message) => message.role === "user");
+    const pending = (lastUser?.retryText || els.input.value || "").trim();
+    if (pending) state.preservedPrompt = pending;
+  }
   state.token = "";
   state.deviceId = "";
   state.meta = null;
@@ -591,7 +600,16 @@ async function signOut(expired = false) {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(DEVICE_KEY);
   showPairing();
-  if (expired) toast("Token wygasł. Połącz urządzenie ponownie.", "error");
+  if (expired) {
+    const box = $("#pair-error");
+    if (box) {
+      box.hidden = false;
+      box.textContent = state.preservedPrompt
+        ? "Sesja wygasła. Połącz urządzenie ponownie. Wpisana wiadomość została zachowana."
+        : "Sesja wygasła. Połącz urządzenie ponownie.";
+    }
+    toast("Token wygasł. Połącz urządzenie ponownie.", "error");
+  }
 }
 
 async function useToken(token, deviceId = "") {
@@ -619,6 +637,14 @@ async function bootstrap() {
     await loadConversations();
     await openConversation(null);
     await refreshGithubAccess();
+    const pairError = $("#pair-error");
+    if (pairError) pairError.hidden = true;
+    if (state.preservedPrompt) {
+      els.input.value = state.preservedPrompt;
+      state.preservedPrompt = "";
+      resizeInput();
+      announce("Wpisana wiadomość została przywrócona.");
+    }
     if (!state.token) showPairing();
   } catch (error) {
     setConnection("error", error.status === 429 ? "Limit zapytań" : "Brak połączenia");
@@ -1165,6 +1191,13 @@ function errorCopy(error) {
   if (status === 401) {
     return { title: "Sesja wygasła", hint: "Połącz urządzenie ponownie.", retryable: false };
   }
+  if (status === 504 || error.code === "timeout") {
+    return {
+      title: "Przekroczono czas oczekiwania",
+      hint: "Model nie odpowiedział na czas. Treść wiadomości została w polu.",
+      retryable: true,
+    };
+  }
   if (!status) {
     return {
       title: "Brak połączenia",
@@ -1200,6 +1233,7 @@ async function streamReply() {
   const started = performance.now();
   let streamed = "";
   let usage = null;
+  let completed = false;
   let pendingRender = false;
   let route = "";
 
@@ -1262,6 +1296,7 @@ async function streamReply() {
         const data = parseSseBlock(block);
         if (!data) continue;
         if (data === "[DONE]") {
+          completed = true;
           continue;
         }
         let event;
@@ -1278,6 +1313,25 @@ async function streamReply() {
           schedule();
         }
       }
+    }
+
+    if (!completed) {
+      assistant.pending = false;
+      assistant.error = true;
+      assistant.errorTitle = "Odpowiedź przerwana";
+      assistant.errorHint = "Połączenie przerwane w trakcie odpowiedzi. Możesz ponowić.";
+      assistant.retryable = true;
+      assistant.content = streamed
+        ? `${streamed}\n\n[odpowiedź przerwana]`
+        : "Połączenie przerwane przed pierwszą treścią.";
+      assistant.durationMs = performance.now() - started;
+      ref.node.replaceWith(messageElement(assistant));
+      restorePrompt();
+      setStreaming(false);
+      state.controller = null;
+      toast("Odpowiedź przerwana", "error");
+      announce("Odpowiedź przerwana. Możesz ponowić.");
+      return;
     }
 
     if (!streamed) {
@@ -1520,8 +1574,9 @@ async function loadGithubRepos() {
     await loadGithubTree("");
   } catch (error) {
     if (error.status === 403) {
-      setGithubButtonVisible(els.githubButton, null);
-      els.githubDialog.close();
+      els.githubList.innerHTML =
+        '<p class="github-empty">Repozytoria są dostępne tylko dla właściciela. Ten telefon nie ma zakresu repos.</p>';
+      els.githubNote.textContent = "Brak zakresu repos — to nie błąd aplikacji.";
       return;
     }
     els.githubList.innerHTML = `<p class="github-empty">${escapeHtml(error.message)}</p>`;
