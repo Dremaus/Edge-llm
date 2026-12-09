@@ -135,11 +135,17 @@ def _regons(text: str) -> str:
     )
 
 
-def mask_secrets(text: str) -> str:
+def mask_text(text: str) -> str:
+    """Maskuje sekrety w tekście: klucze, tokeny, hasła, nagłówki Authorization."""
     text = _AUTH_HEADER.sub(lambda m: f"{m.group(1)}{MASK}", text)
     for pattern in _PATTERNS:
         text = pattern.sub(MASK, text)
     return _ASSIGNMENT.sub(_assignment_repl, text)
+
+
+def mask_secrets(text: str) -> str:
+    """Dawna nazwa `mask_text`; zachowana dla zgodności importów."""
+    return mask_text(text)
 
 
 TOKEN_AUDIT_RE = re.compile(
@@ -151,7 +157,7 @@ TOKEN_AUDIT_RE = re.compile(
 
 def redact_log_line(text: str) -> str:
     """Przepuszcza tylko czystą, ściśle uformowaną linię audytu tokenów; resztę maskuje."""
-    masked = mask_secrets(text)
+    masked = mask_text(text)
     return text if masked == text and TOKEN_AUDIT_RE.fullmatch(text) else masked
 
 
@@ -188,7 +194,7 @@ def mask_pii(text: str) -> str:
 
 def mask_all(text: str) -> str:
     """Sekrety i dane osobowe — domyślna warstwa Versus przed modelem."""
-    return mask_pii(mask_secrets(text))
+    return mask_pii(mask_text(text))
 
 
 def mask_content(content):

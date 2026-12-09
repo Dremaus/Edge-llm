@@ -40,7 +40,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .redact import mask_secrets
+from .redact import mask_text
 
 TOKEN_PREFIX = "vs_"
 DEFAULT_PATH = "/var/lib/versus/tokens.json"
@@ -270,7 +270,7 @@ def audit_line(
     source: str,
 ) -> str:
     """Bezpieczna linia audytu: id, nazwa, zakresy, źródło. Bez kodu/hasha/sekretu."""
-    clean_name = mask_secrets(json.dumps(name, ensure_ascii=False))
+    clean_name = mask_text(json.dumps(name, ensure_ascii=False))
     clean_scopes = ",".join(scopes) or "-"
     clean_source = source if source in SOURCES else "?"
     return (
