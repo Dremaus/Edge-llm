@@ -457,27 +457,14 @@ def create_app(
         except (ValueError, KeyError, TypeError):
             raise HTTPException(400, "Nieprawidłowe zapytanie") from None
         try:
-            device_id, token = pairing.redeem(code, name)
+            device_id, token, scopes = pairing.redeem(code, name)
         except PairingError:
             pair_lockout.record_failure(key)
             log.warning("pairing failed from=%s", key)
             raise HTTPException(401, "Nieprawidłowy lub wygasły kod") from None
         pair_lockout.record_success(key)
-        record = tokens.get(device_id)
-        if record is None:  # create() zawsze zapisuje rekord — ścieżka awaryjna
-            log.warning(
-                "token-audit event=redeem id=%s device=? scopes=- source=pairing",
-                device_id,
-            )
-        else:
-            line = audit_line(
-                "redeem",
-                record.id,
-                record.name,
-                record.scopes,
-                record.source,
-            )
-            log.info("%s", redact_log_line(line))
+        line = audit_line("redeem", device_id, name, scopes, "pairing")
+        log.info("%s", redact_log_line(line))
         return {"device_id": device_id, "token": token}
 
     @app.get("/v1/models")

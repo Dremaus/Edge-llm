@@ -120,7 +120,7 @@ def test_pairing_code_can_grant_repos_scope(tmp_path: Path):
     tokens = TokenStore()
     manager = PairingManager(tokens, tmp_path / "pairing.json")
     code, _ = manager.new_code(scopes=["repos"])
-    device_id, token = manager.redeem(code, "Telefon właściciela")
+    device_id, token, _ = manager.redeem(code, "Telefon właściciela")
     record = tokens.verify(token)
     assert record is not None
     assert record.id == device_id
@@ -202,5 +202,5 @@ def test_cli_pairing_new_with_repos_flag(tmp_path: Path, monkeypatch, capsys):
         if len(line.split()) >= 2 and line.split()[0].count("-") == 2
     )
     manager = PairingManager(TokenStore(tokens_path), pairing_path)
-    _, token = manager.redeem(code, "Telefon właściciela")
+    _, token, _ = manager.redeem(code, "Telefon właściciela")
     assert TokenStore(tokens_path).verify(token).scopes == ["repos"]

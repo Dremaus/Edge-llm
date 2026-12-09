@@ -28,7 +28,8 @@ def make(tmp_path=None):
 def test_code_exchanged_for_working_token():
     mgr, tokens, _ = make()
     code, _ = mgr.new_code()
-    device_id, token = mgr.redeem(code, "Telefon Witka")
+    device_id, token, scopes = mgr.redeem(code, "Telefon Witka")
+    assert scopes == []
     assert tokens.verify(token).id == device_id
     assert tokens.verify(token).name == "Telefon Witka"
 
@@ -103,7 +104,7 @@ def test_code_created_by_cli_process_is_redeemable_by_server(tmp_path):
     cli = PairingManager(TokenStore(tokens_path), path)
     code, _ = cli.new_code()
     server = PairingManager(TokenStore(tokens_path), path)
-    _, token = server.redeem(code, "Telefon")
+    _, token, _ = server.redeem(code, "Telefon")
     assert token.startswith("vs_")
 
 
@@ -137,10 +138,11 @@ def test_redeem_uses_scopes_of_matching_code_not_last():
     mgr, tokens, _ = make()
     owner_code, _ = mgr.new_code(scopes=["repos"])
     mgr.new_code()  # kod bez zakresów, dodany później
-    _, token = mgr.redeem(owner_code, "Telefon właściciela")
+    _, token, scopes = mgr.redeem(owner_code, "Telefon właściciela")
     record = tokens.verify(token)
     assert record is not None
     assert record.scopes == ["repos"]
+    assert scopes == ["repos"]
 
 
 def test_parallel_redeem_of_one_code_succeeds_once():
