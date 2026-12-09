@@ -300,7 +300,11 @@ svg {
   padding: 30px 0 26px;
   display: flex; flex-direction: column; gap: 26px;
 }
-.msg { display: flex; min-width: 0; }
+.msg {
+  display: flex; min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 362px;
+}
 .avatar { display: none; }
 .msg-body { min-width: 0; width: 100%; }
 .msg.user { justify-content: flex-end; }
