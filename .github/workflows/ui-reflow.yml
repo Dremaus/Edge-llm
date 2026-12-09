@@ -1,0 +1,107 @@
+name: UI reflow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/app/web/**"
+      - "docs/ui/reflow/**"
+  pull_request:
+    paths:
+      - "server/app/web/**"
+      - "docs/ui/reflow/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-reflow-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-reflow:
+    name: Reflow, a11y i text-spacing
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "20"
+
+      - name: Instalacja Playwright i axe (tylko w RAM/CI)
+        run: |
+          mkdir -p "$RUNNER_TEMP/ui-deps"
+          cd "$RUNNER_TEMP/ui-deps"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.65.2 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+
+      - name: Serwery testowe z tokenem test-token
+        run: |
+          python3 docs/ui/logged-in-a11y/test-server.py server/app/web 8780 owner &
+          python3 docs/ui/logged-in-a11y/test-server.py server/app/web 8781 ownerless &
+          for port in 8780 8781; do
+            ready=0
+            for _ in $(seq 1 50); do
+              if curl -fsS "http://127.0.0.1:${port}/ready" >/dev/null; then
+                ready=1
+                break
+              fi
+              sleep 0.2
+            done
+            if [ "$ready" -ne 1 ]; then
+              echo "::error title=test-server::port ${port} nie wstał"
+              exit 1
+            fi
+          done
+
+      - name: Reflow 320/1280, 200% tekstu i text-spacing
+        run: |
+          NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
+            node docs/ui/reflow/run.mjs
+
+      - name: Istniejący test a11y (axe + fokus + strumień)
+        run: |
+          NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
+            node docs/ui/logged-in-a11y/run.js
+          python3 docs/ui/logged-in-a11y/verify-report.py
+
+      - name: Zbierz raporty i reprezentatywne zrzuty
+        if: always()
+        run: |
+          mkdir -p ui-artifacts
+          cp docs/ui/reflow/report.json ui-artifacts/reflow-report.json 2>/dev/null || true
+          cp docs/ui/logged-in-a11y/qa-report.json ui-artifacts/a11y-report.json 2>/dev/null || true
+          for file in \
+            320-dark-base-pairing.jpg \
+            320-light-text200-empty.jpg \
+            320-light-text200-chat.jpg \
+            320-light-spacing-settings.jpg \
+            320-light-spacing-repos.jpg \
+            1280-dark-base-repos-none.jpg; do
+            cp "docs/ui/reflow/${file}" "ui-artifacts/reflow-${file}" 2>/dev/null || true
+          done
+          for file in \
+            375-dark-empty.jpg \
+            375-light-conversation.jpg \
+            1280-dark-settings.jpg \
+            1280-dark-repos.jpg \
+            1280-dark-repos-none.jpg; do
+            cp "docs/ui/logged-in-a11y/${file}" "ui-artifacts/a11y-${file}" 2>/dev/null || true
+          done
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ui-reflow-${{ github.run_id }}
+          path: ui-artifacts
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Zatrzymaj serwery testowe
+        if: always()
+        run: pkill -f "test-server.py server/app/web" || true

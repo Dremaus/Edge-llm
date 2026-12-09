@@ -131,12 +131,12 @@ svg {
 /* ---------- pairing ---------- */
 .pairing {
   min-height: 100dvh;
-  display: grid;
+  display: grid; grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 24px;
   background: var(--bg);
 }
-.pairing-panel { width: min(430px, 100%); padding: 8px 0; }
+.pairing-panel { width: min(430px, 100%); min-width: 0; padding: 8px 0; }
 .brand {
   display: inline-flex; align-items: center; gap: 10px;
   font-size: 17px; font-weight: 650; letter-spacing: -.01em;
@@ -149,14 +149,14 @@ svg {
   font-size: 14px; font-weight: 750;
 }
 .pairing .brand { margin-bottom: 40px; }
-.pairing h1 { font-size: clamp(1.7rem, 4vw, 2.15rem); margin-bottom: 10px; }
+.pairing h1 { font-size: clamp(1.7rem, 4vw, 2.15rem); margin-bottom: 10px; overflow-wrap: anywhere; }
 .lede { color: var(--muted); font-size: 14.5px; max-width: 56ch; }
-.pair-form { display: grid; gap: 8px; margin-top: 28px; }
+.pair-form { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 8px; margin-top: 28px; }
 .pair-form label, .field > span {
   font-size: 12.5px; font-weight: 600; color: var(--muted);
 }
 .pair-form input, .field select, .github-repo-label select {
-  width: 100%; min-height: 46px; padding: 10px 12px;
+  width: 100%; min-width: 0; max-width: 100%; min-height: 46px; padding: 10px 12px;
   background: var(--surface); border: 1px solid var(--line-strong);
   border-radius: 10px; color: var(--ink); outline: none;
   transition: border-color .15s ease, box-shadow .15s ease;
@@ -552,9 +552,10 @@ svg {
 .settings-meta span { color: var(--muted); }
 .settings-meta strong {
   color: var(--ink); font-weight: 500; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap;
+  text-overflow: ellipsis; white-space: nowrap; min-width: 0;
 }
-.settings-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.settings-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.settings-foot .btn { min-width: 0; }
 .github-toolbar { display: flex; gap: 8px; align-items: center; min-width: 0; }
 .github-repo-label { flex: 1; min-width: 0; }
 .github-pathbar { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -643,3 +644,4 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
