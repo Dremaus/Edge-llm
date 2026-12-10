@@ -28,7 +28,7 @@ build-backend = "setuptools.build_meta"
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["web/*"]
+app = ["web/*", "web/public_demo/*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

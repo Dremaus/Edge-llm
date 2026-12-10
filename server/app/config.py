@@ -85,6 +85,51 @@ class Settings:
     web_queue_timeout_s: float = field(
         default_factory=lambda: float(_env("EDGE_WEB_QUEUE_TIMEOUT_S", "5"))
     )
+    # Publiczne demo: domyślnie wyłączone. Jeden model z allowlisty w public_demo.py.
+    public_demo_enabled: bool = field(
+        default_factory=lambda: _env("VERSUS_PUBLIC_DEMO", "0") == "1"
+    )
+    public_demo_model: str = field(
+        default_factory=lambda: _env(
+            "VERSUS_PUBLIC_DEMO_MODEL", "qwen/qwen3.8-27b"
+        ).strip()
+    )
+    public_demo_rate_per_min: float = field(
+        default_factory=lambda: float(_env("VERSUS_PUBLIC_DEMO_RATE_PER_MIN", "3"))
+    )
+    public_demo_burst: int = field(
+        default_factory=lambda: int(_env("VERSUS_PUBLIC_DEMO_BURST", "2"))
+    )
+    # Wspólny budżet demo: nie może zjeść zapasu Groq dla profili produktów.
+    public_demo_global_rpm: float = field(
+        default_factory=lambda: float(_env("VERSUS_PUBLIC_DEMO_GLOBAL_RPM", "5"))
+    )
+    public_demo_tokens_per_min: int = field(
+        default_factory=lambda: int(_env("VERSUS_PUBLIC_DEMO_TOKENS_PER_MIN", "1500"))
+    )
+    public_demo_daily_calls: int = field(
+        default_factory=lambda: int(_env("VERSUS_PUBLIC_DEMO_DAILY_CALLS", "200"))
+    )
+    public_demo_max_tokens: int = field(
+        default_factory=lambda: int(_env("VERSUS_PUBLIC_DEMO_MAX_TOKENS", "300"))
+    )
+    public_demo_max_chars: int = field(
+        default_factory=lambda: int(_env("VERSUS_PUBLIC_DEMO_MAX_CHARS", "1200"))
+    )
+    public_demo_max_messages: int = field(
+        default_factory=lambda: int(_env("VERSUS_PUBLIC_DEMO_MAX_MESSAGES", "6"))
+    )
+    public_demo_timeout_s: float = field(
+        default_factory=lambda: float(_env("VERSUS_PUBLIC_DEMO_TIMEOUT_S", "30"))
+    )
+    # X-Forwarded-For wolno brać tylko od tych proxy (IP albo CIDR).
+    trusted_proxies: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            part.strip()
+            for part in _env("VERSUS_TRUSTED_PROXIES", "127.0.0.1,::1").split(",")
+            if part.strip()
+        )
+    )
     # Adres API Ollamy zgodnego z OpenAI — tylko localhost.
     ollama_url: str = field(default_factory=lambda: _env("EDGE_OLLAMA_URL", "http://127.0.0.1:11434/v1"))
     # Tryb pracy: "nvidia" (hosted NIM, OpenAI-compatible) albo "ollama" (lokalnie).

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="description" content="Publiczne demo Versus. Bez parowania, bez zapisu rozmów. Nie podawaj danych osobowych.">
+  <title>Versus — publiczne demo</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/demo/chat/app.css">
+  <script type="module" src="/demo/chat/app.js"></script>
+</head>
+<body>
+  <main class="demo">
+    <header class="demo-head">
+      <p class="kicker">Publiczne demo</p>
+      <h1>Versus</h1>
+      <p class="lede">
+        To otwarte demo asystenta. Nie podawaj danych osobowych.
+        Rozmowy nie są zapisywane, a odpowiedzi mogą być niedokładne.
+      </p>
+    </header>
+
+    <section id="messages" class="messages" aria-label="Rozmowa demo" aria-live="polite">
+      <article class="msg assistant">
+        <div class="bubble">
+          <p>Cześć. Jestem Versus w trybie demo. Zadaj krótkie pytanie — odpowiem bez dostępu do plików, repozytoriów i narzędzi.</p>
+        </div>
+      </article>
+    </section>
+
+    <form id="form" class="composer" novalidate>
+      <label class="sr-only" for="message">Twoje pytanie</label>
+      <textarea id="message" name="message" rows="2" maxlength="1000" required
+        placeholder="Napisz pytanie…" autocomplete="off" enterkeyhint="send"></textarea>
+      <div class="composer-row">
+        <p class="hint">Enter wysyła, Shift+Enter dodaje nową linię.</p>
+        <button id="send" type="submit">Wyślij</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <footer class="demo-foot">
+      <p>Model demo. Nie podawaj danych osobowych. <a href="/">Pełna wersja</a></p>
+    </footer>
+  </main>
+</body>
+</html>
