@@ -248,6 +248,29 @@ Za Caddy `request.client.host` to adres Caddy, a nie użytkownika. Dlatego
 `127.0.0.1,::1`. Jeśli Caddy działa w kontenerze, dopisz jego adres lub CIDR;
 bez tego wszyscy użytkownicy dzielą limit jednego adresu Caddy.
 
+Przed włączeniem flagi sprawdź łańcuch proxy:
+
+```bash
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' caddy cloudflared
+```
+
+Następnie wpisz adresy do `VERSUS_TRUSTED_PROXIES`, np.
+`VERSUS_TRUSTED_PROXIES=172.18.0.2,172.18.0.3`, i zrestartuj Versus. Kolejność
+ustalania IP klienta:
+
+1. Jeśli bezpośredni peer jest zaufany i przyszedł `CF-Connecting-IP`, bierzemy
+   ten adres (Cloudflare ustawia go dla cloudflared/Caddy).
+2. Inaczej bierzemy **prawy skrajny niezaufany hop** z `X-Forwarded-For`,
+   pomijając zaufane proxy.
+3. Nigdy nie bierzemy lewego skrajnego hopu, bo klient może go podrobić.
+
+Jeśli peer nie jest zaufany, `CF-Connecting-IP` i `X-Forwarded-For` są ignorowane.
+Gdy lista jest pusta lub nie zawiera Caddy/cloudflared, wszyscy trafiają do
+jednego kubełka adresu proxy. Ustawienie ma sens tylko wtedy, gdy Caddy i
+cloudflared rzeczywiście przekazują lub nadpisują te nagłówki. Jeśli
+cloudflared stoi przed Caddy, jego adres też musi być na liście, żeby prawy
+skrajny hop nie został potraktowany jako klient.
+
 Demo nie wymaga parowania ani tokenu urządzenia, nie ma dostępu do plików,
 repozytoriów, pamięci ani narzędzi i nie zapisuje rozmów, plików ani treści w
 logach. Nie podawaj tam danych osobowych.

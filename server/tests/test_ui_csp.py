@@ -7,6 +7,7 @@ from pathlib import Path
 from app.main import DEMO_CHAT_CSP, DEMO_CSP, UI_CSP
 
 WEB = Path(__file__).resolve().parents[1] / "app" / "web"
+PUBLIC_DEMO_WEB = Path(__file__).resolve().parents[1] / "app" / "public_demo_web"
 
 
 def test_ui_csp_does_not_need_unsafe_inline_styles():
@@ -40,9 +41,11 @@ def test_web_sources_have_no_inline_style_attributes_or_style_elements():
         "tutorial/tutorial.js",
         "demo/index.html",
         "demo/demo.js",
-        "public_demo/index.html",
-        "public_demo/app.js",
     ):
         text = (WEB / name).read_text(encoding="utf-8").lower()
+        assert "style=" not in text, name
+        assert "<style" not in text, name
+    for name in ("index.html", "app.js"):
+        text = (PUBLIC_DEMO_WEB / name).read_text(encoding="utf-8").lower()
         assert "style=" not in text, name
         assert "<style" not in text, name
