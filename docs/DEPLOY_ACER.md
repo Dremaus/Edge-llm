@@ -1,16 +1,16 @@
 # Wdrożenie Versus na Acerze z GHCR
 
 Obraz produkcyjny Versus jest budowany w GitHub Actions
-(`.github/workflows/versus-image.yml`) i publikowany do prywatnego
-`ghcr.io/dremaus/versus-online`.
+(`.github/workflows/versus-image.yml`). Push do `main` i pull request tylko
+budują obraz i uruchamiają smoke test; **nie publikują**. Publikacja odbywa się
+wyłącznie ręcznie przez `workflow_dispatch` z `publish: true`, z gałęzi `main`.
 
 Workflow publikuje:
 
 - `:<sha7>` — niezmienny tag dla konkretnego commita, np. `:a1b2c3d`;
-- `:main` — ostatni obraz z `main`.
+- `:main` — ostatni opublikowany obraz z `main`.
 
-Na pull requeście workflow tylko buduje obraz i uruchamia smoke test; nic nie
-publikuje. `ci.yml` pozostaje bez zmian.
+`ci.yml` pozostaje bez zmian.
 
 Smoke test workflow sprawdza:
 
@@ -18,6 +18,27 @@ Smoke test workflow sprawdza:
 - `GET /health` zwraca 200 i `status=ok`,
 - `GET /demo/` zwraca 200,
 - `POST /v1/demo/chat` bez flagi zwraca 404.
+
+## Publikowanie obrazu (właściciel)
+
+Workflow nie publikuje przy zwykłym pushu ani na PR. Aby opublikować obraz:
+
+1. GitHub → **Actions** → **Versus image** → **Run workflow**.
+2. Wybierz gałąź **main**.
+3. Ustaw `publish: true`.
+4. Pierwsza publikacja: ustaw także `first_publish_ack: true`. Workflow przed
+   `docker push` sprawdza przez API widoczność istniejącego pakietu
+   `versus-online`; przy braku pakietu bez tej zgody przerywa, a przy pakiecie
+   innym niż `private` przerywa zawsze.
+5. Po pierwszej publikacji **od razu** sprawdź GitHub → **Packages** →
+   **versus-online** → **Package settings**, czy widoczność to **Private**.
+   Jeśli nie, ustaw Private. Dopiero potem rób `docker pull` na Acerze.
+6. Kolejne publikacje: `publish: true`, `first_publish_ack: false`.
+
+Workflow nie zmienia widoczności pakietu. `first_publish_ack` dotyczy tylko
+pierwszego utworzenia pakietu; nie omija sprawdzenia `visibility=private` dla
+istniejącego pakietu. `workflow_dispatch` z `publish: true` z innej gałęzi niż
+`main` kończy się błędem przed push.
 
 ## Logowanie do prywatnego pakietu
 

@@ -4,6 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publikuj obraz do GHCR"
+        required: false
+        default: false
+        type: boolean
+      first_publish_ack:
+        description: "Potwierdzam pierwszą publikację i sprawdzę prywatność pakietu"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -37,7 +49,7 @@ jobs:
         uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca # v3.9.0
 
       - name: Log in to GHCR
-        if: github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
@@ -103,8 +115,51 @@ jobs:
             http://127.0.0.1:18088/v1/demo/chat)"
           [ "$api_code" = "404" ] || { echo "POST /v1/demo/chat = $api_code"; exit 1; }
 
+      - name: Publish requires main
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error title=Publikacja::workflow_dispatch z publish=true jest dozwolony tylko z gałęzi main"
+          exit 1
+
+      - name: Check package visibility
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FIRST_PUBLISH_ACK: ${{ inputs.first_publish_ack }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER}"
+          package="versus-online"
+          response="$(mktemp)"
+          status="$(curl -sS -o "$response" -w '%{http_code}' \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/users/${owner}/packages/container/${package}")"
+          case "$status" in
+            200)
+              visibility="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("visibility", ""))' "$response")"
+              if [ "$visibility" != "private" ]; then
+                echo "::error title=Publikacja::Pakiet ${package} ma visibility=${visibility:-brak}; oczekiwano private. Nie publikuję."
+                exit 1
+              fi
+              echo "Pakiet ${package}: private"
+              ;;
+            404)
+              if [ "${FIRST_PUBLISH_ACK:-false}" != "true" ]; then
+                echo "::error title=Publikacja::Brak pakietu ${package}. Pierwsza publikacja wymaga first_publish_ack=true."
+                exit 1
+              fi
+              echo "Brak pakietu ${package}; first_publish_ack=true, pozwalam na pierwszy push."
+              ;;
+            *)
+              echo "::error title=Publikacja::Nie można sprawdzić pakietu ${package}: HTTP ${status}"
+              exit 1
+              ;;
+          esac
+
       - name: Push image
-        if: github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           docker push "${{ env.IMAGE }}:${{ steps.vars.outputs.sha7 }}"
