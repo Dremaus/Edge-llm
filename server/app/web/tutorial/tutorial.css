@@ -22,6 +22,11 @@
 .tutorial-count {
   margin: 0; color: var(--accent); font-size: 12.5px; font-weight: 650;
 }
+.tutorial-expand {
+  align-self: flex-start; min-height: 44px; padding: 4px 0;
+  color: var(--accent); font-size: 12.5px;
+}
+.tutorial-expand:hover { color: var(--accent-strong); background: transparent; }
 .tutorial-list {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: 8px;
@@ -76,13 +81,27 @@
   }
   .tutorial {
     grid-column: 1; grid-row: 2;
-    max-height: 42dvh;
+    max-height: none; overflow: visible;
     border-left: 0; border-bottom: 1px solid var(--line);
+    gap: 6px; padding: 8px 12px;
   }
+  .tutorial-kicker, .tutorial-lede { display: none; }
+  .tutorial-head .text-btn,
+  .tutorial-foot .text-btn,
+  .tutorial-expand,
+  .tutorial-show { min-height: 32px; }
   .shell.tutorial-open .main-content { grid-row: 3; }
+  .shell.tutorial-open.tutorial-expanded {
+    height: auto; min-height: 100dvh; overflow: visible;
+  }
+  .shell.tutorial-open.tutorial-expanded .main {
+    min-height: 100dvh;
+    grid-template-rows: auto auto auto;
+  }
+  .shell.tutorial-open.tutorial-expanded .main-content { min-height: 60dvh; }
 }
 @media (max-width: 760px) {
-  .tutorial { max-height: 38dvh; padding: 12px; }
+  .tutorial { padding: 8px 12px; }
   .tutorial h2 { font-size: 16px; }
 }
 @media print {

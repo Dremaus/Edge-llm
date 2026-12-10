@@ -7,6 +7,7 @@ import { TUTORIAL_STEPS, TUTORIAL_STORAGE_KEY } from "./steps.js";
 const tutorial = {
   ready: false,
   open: false,
+  expanded: false,
   githubAllowed: null,
   done: new Set(),
   dismissed: false,
@@ -77,6 +78,7 @@ export async function initTutorial({ events = [], githubAllowed = null } = {}) {
     badge: document.querySelector("#tutorial-badge"),
     hide: document.querySelector("#tutorial-hide"),
     count: document.querySelector("#tutorial-count"),
+    expand: document.querySelector("#tutorial-expand"),
     list: document.querySelector("#tutorial-steps"),
     complete: document.querySelector("#tutorial-complete"),
     close: document.querySelector("#tutorial-close"),
@@ -107,6 +109,14 @@ export async function initTutorial({ events = [], githubAllowed = null } = {}) {
     tutorialSetOpen(true, false);
     tutorialAnnounce("Samouczek zresetowany.");
   });
+  els.expand?.addEventListener("click", () => {
+    tutorialSetExpanded(!tutorial.expanded);
+  });
+  const narrow = matchMedia("(max-width: 1180px)");
+  narrow.addEventListener("change", () => {
+    if (!narrow.matches) tutorial.expanded = false;
+    tutorialRender();
+  });
   document.addEventListener(
     "keydown",
     (event) => {
@@ -131,10 +141,27 @@ function tutorialRender() {
   const done = tutorial.done;
   const doneCount = steps.filter((step) => done.has(step.id)).length;
   const complete = steps.length > 0 && doneCount === steps.length;
+  const narrow = matchMedia("(max-width: 1180px)").matches;
+  const current = steps.find((step) => !done.has(step.id));
+  const showAll = !narrow || tutorial.expanded;
+  const visible = showAll ? steps : current ? [current] : [];
+
+  if (els.expand) {
+    els.expand.hidden = !narrow;
+    els.expand.setAttribute("aria-expanded", String(Boolean(narrow && tutorial.expanded)));
+    els.expand.textContent =
+      narrow && tutorial.expanded ? "Pokaż tylko bieżące" : "Pokaż wszystkie zadania";
+  }
+  if (els.panel) {
+    els.panel.classList.toggle("is-collapsed", narrow && !tutorial.expanded);
+  }
+  if (els.app) {
+    els.app.classList.toggle("tutorial-expanded", Boolean(narrow && tutorial.expanded));
+  }
 
   if (els.list) {
     els.list.textContent = "";
-    for (const step of steps) {
+    for (const step of visible) {
       const isDone = done.has(step.id);
       const item = document.createElement("li");
       item.className = `tutorial-step${isDone ? " is-done" : ""}`;
@@ -275,6 +302,11 @@ export function setGithubAllowed(value) {
   if (tutorial.ready) tutorialRender();
 }
 
+function tutorialSetExpanded(value) {
+  tutorial.expanded = Boolean(value);
+  tutorialRender();
+}
+
 function tutorialSetOpen(open, persist = true) {
   if (!tutorial.ready) return;
   tutorial.open = open;
@@ -286,6 +318,8 @@ function tutorialSetOpen(open, persist = true) {
     if (persist) tutorialWrite();
     tutorialRender();
   } else {
+    tutorial.expanded = false;
+    if (els.app) els.app.classList.remove("tutorial-expanded");
     tutorialClearHighlight();
     tutorial.dismissed = true;
     if (persist) tutorialWrite();

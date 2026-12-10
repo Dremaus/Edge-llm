@@ -559,60 +559,129 @@ async function countText(page) {
     check('keyboard-csp-zero', keyboardCsp.length === 0, JSON.stringify(keyboardCsp));
     await keyboard.context.close();
 
-    // Axe: panel otwarty + podświetlenie, dwa motywy, 320 i 1280.
-    for (const width of [1280, 320]) {
+    // Axe: panel otwarty + podświetlenie, oba motywy, 1280/375/320.
+    for (const width of [1280, 375, 320]) {
       for (const theme of ['dark', 'light']) {
         const session = await openFirstVisit(browser, {
           width,
-          height: width === 320 ? 800 : 900,
+          height: width === 320 ? 800 : width === 375 ? 812 : 900,
           theme,
         });
-        await shot(
-          session.page,
-          `panel-${theme}-${width === 320 ? '320' : '1280'}.jpg`,
-        );
-        if (width === 320) {
-          const mobile = await session.page.evaluate(() => {
+        await shot(session.page, `panel-${theme}-${width}.jpg`);
+        if (width <= 1180) {
+          const collapsed = await session.page.evaluate(() => {
             const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
-            const topbar = rect('.topbar');
-            const panel = rect('#tutorial');
-            const titles = [...document.querySelectorAll('.tutorial-step-head strong')].map((el) => ({
-              scrollWidth: el.scrollWidth,
-              clientWidth: el.clientWidth,
-              fontSize: parseFloat(getComputedStyle(el).fontSize),
-            }));
+            const panel = document.querySelector('#tutorial');
+            const card = document.querySelector('.tutorial-step');
+            const composer = rect('#chat-form');
+            const scrollers = [panel, ...panel.querySelectorAll('*')].filter((el) => {
+              const overflow = getComputedStyle(el).overflowY;
+              return overflow === 'auto' || overflow === 'scroll';
+            }).length;
             return {
-              belowHeader: panel.top >= topbar.bottom - 1,
+              belowHeader: panel.getBoundingClientRect().top >= rect('.topbar').bottom - 1,
               docWidth: document.documentElement.scrollWidth,
               viewportWidth: document.documentElement.clientWidth,
-              panelWidth: document.querySelector('#tutorial').scrollWidth,
-              panelClient: document.querySelector('#tutorial').clientWidth,
-              titles,
+              panelWidth: panel.scrollWidth,
+              panelClient: panel.clientWidth,
+              cards: document.querySelectorAll('.tutorial-step').length,
+              cardCut:
+                !card ||
+                card.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom + 1 ||
+                card.scrollHeight > card.clientHeight + 1,
+              composerVisible: composer.top >= 0 && composer.bottom <= window.innerHeight + 1,
+              scrollers,
+              expandExpanded: document.querySelector('#tutorial-expand').getAttribute('aria-expanded'),
+              expandHeight: Math.round(rect('#tutorial-expand').height),
+              title: card
+                ? {
+                    scrollWidth: card.querySelector('strong').scrollWidth,
+                    clientWidth: card.querySelector('strong').clientWidth,
+                    fontSize: parseFloat(getComputedStyle(card.querySelector('strong')).fontSize),
+                  }
+                : null,
             };
           });
-          check(`320-below-header-${theme}`, mobile.belowHeader);
+          check(`narrow-${width}-below-header-${theme}`, collapsed.belowHeader);
           check(
-            `320-no-horizontal-${theme}`,
-            mobile.docWidth <= mobile.viewportWidth && mobile.panelWidth <= mobile.panelClient,
-            JSON.stringify(mobile),
+            `narrow-${width}-no-horizontal-${theme}`,
+            collapsed.docWidth <= collapsed.viewportWidth &&
+              collapsed.panelWidth <= collapsed.panelClient,
+            JSON.stringify(collapsed),
           );
           check(
-            `320-titles-readable-${theme}`,
-            mobile.titles.every(
-              (title) => title.scrollWidth <= title.clientWidth + 1 && title.fontSize >= 12.5,
-            ),
-            JSON.stringify(mobile.titles),
+            `narrow-${width}-one-card-${theme}`,
+            collapsed.cards === 1 && collapsed.expandExpanded === 'false',
+            JSON.stringify(collapsed),
           );
+          check(
+            `narrow-${width}-no-inner-scroll-${theme}`,
+            collapsed.scrollers === 0,
+            JSON.stringify(collapsed),
+          );
+          check(
+            `narrow-${width}-card-not-cut-${theme}`,
+            collapsed.cardCut === false,
+            JSON.stringify(collapsed),
+          );
+          check(`narrow-${width}-composer-${theme}`, collapsed.composerVisible, JSON.stringify(collapsed));
+          check(
+            `narrow-${width}-title-${theme}`,
+            collapsed.title &&
+              collapsed.title.scrollWidth <= collapsed.title.clientWidth + 1 &&
+              collapsed.title.fontSize >= 12.5,
+            JSON.stringify(collapsed.title),
+          );
+          check(`narrow-${width}-expand-target-${theme}`, collapsed.expandHeight >= 24);
+
+          await session.page.click('#tutorial-expand');
+          await session.page.waitForTimeout(120);
+          const expanded = await session.page.evaluate(() => {
+            const panel = document.querySelector('#tutorial');
+            const scrollers = [panel, ...panel.querySelectorAll('*')].filter((el) => {
+              const overflow = getComputedStyle(el).overflowY;
+              return overflow === 'auto' || overflow === 'scroll';
+            }).length;
+            return {
+              cards: document.querySelectorAll('.tutorial-step').length,
+              aria: document.querySelector('#tutorial-expand').getAttribute('aria-expanded'),
+              scrollers,
+              docWidth: document.documentElement.scrollWidth,
+              viewportWidth: document.documentElement.clientWidth,
+            };
+          });
+          check(
+            `narrow-${width}-expanded-list-${theme}`,
+            expanded.cards === TUTORIAL_STEPS.length && expanded.aria === 'true',
+            JSON.stringify(expanded),
+          );
+          check(
+            `narrow-${width}-expanded-no-scroll-${theme}`,
+            expanded.scrollers === 0 && expanded.docWidth <= expanded.viewportWidth,
+            JSON.stringify(expanded),
+          );
+          if (theme === 'dark') {
+            await runAxe(session.page, `${theme}-${width}-expanded`);
+            await shot(session.page, `panel-${theme}-${width}-expanded.jpg`);
+          }
+          await session.page.click('#tutorial-expand');
+          await session.page.waitForTimeout(100);
+
           await session.page.click('#open-sidebar');
           await session.page.waitForTimeout(220);
           check(
-            `320-header-clickable-${theme}`,
+            `narrow-${width}-header-clickable-${theme}`,
             await session.page.evaluate(
               () => document.querySelector('#sidebar').classList.contains('open'),
             ),
           );
           await session.page.click('#close-sidebar');
           await session.page.waitForTimeout(220);
+        } else {
+          check(
+            `wide-${width}-all-cards-${theme}`,
+            (await session.page.locator('.tutorial-step').count()) === TUTORIAL_STEPS.length,
+          );
         }
         const show = session.page.locator('.tutorial-show[data-tour-show="ask-first"]');
         await show.focus();
