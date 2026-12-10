@@ -102,6 +102,13 @@ class Settings:
     groq_base_url: str = field(
         default_factory=lambda: _env("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
     )
+    # R1: model rozumujący Groq, domyślnie wyłączony. Flaga wymaga klucza.
+    groq_reasoning_enabled: bool = field(
+        default_factory=lambda: _env("EDGE_GROQ_REASONING", "0") == "1"
+    )
+    groq_reasoning_model: str = field(
+        default_factory=lambda: _env("EDGE_GROQ_REASONING_MODEL", "qwen/qwen3.8-27b")
+    )
     google_api_key: str = field(
         default_factory=lambda: os.environ.get("GOOGLE_API_KEY", "")
         or os.environ.get("GEMINI_API_KEY", "")
@@ -204,10 +211,31 @@ class Settings:
     debug: bool = field(default_factory=lambda: _env("EDGE_DEBUG", "0") == "1")
 
     @property
+    def groq_reasoning_available(self) -> bool:
+        """Flaga działa tylko z kluczem i niepustym ID modelu."""
+        return bool(
+            self.groq_reasoning_enabled
+            and self.groq_api_key.strip()
+            and self.groq_reasoning_model.strip()
+        )
+
+    @property
+    def reasoning_models(self) -> tuple[str, ...]:
+        """Modele, które UI może pokazać jako rozumujące (bez duplikatów)."""
+        models = list(self.thinking_models)
+        if self.groq_reasoning_available:
+            model = self.groq_reasoning_model.strip()
+            if model not in models:
+                models.append(model)
+        return tuple(models)
+
+    @property
     def allowed_models(self) -> set[str]:
         models = {self.router_model, self.main_model, self.alt_model, self.vision_model}
         if self.code_model_enabled:
             models.add(self.code_model)
+        if self.groq_reasoning_available:
+            models.add(self.groq_reasoning_model.strip())
         return models
 
 

@@ -45,7 +45,7 @@ from .profiles import ProfileStore
 from .thinking import apply_thinking, is_reasoning_active, strip_reasoning_fields
 from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
-from .providers import ProviderRouter, build_provider_clients, model_providers
+from .providers import ProviderRouter, build_provider_clients, chat_model_providers
 from .router import ModelRouter
 from .security.redact import (
     asks_for_identifier,
@@ -177,7 +177,7 @@ def create_app(
                 )
             default = selected
         # Profile aplikacji mogą wskazywać różnych dostawców; router wybiera klienta po modelu.
-        llm = ProviderRouter(default, clients, model_providers(profiles.all()))
+        llm = ProviderRouter(default, clients, chat_model_providers(settings, profiles.all()))
     github = github or GitHubClient(
         settings.github_token,
         settings.github_user,
@@ -501,9 +501,14 @@ def create_app(
                 "alt": settings.alt_model,
                 "vision": settings.vision_model,
                 "code": settings.code_model if settings.code_model_enabled else None,
+                "groq": (
+                    settings.groq_reasoning_model.strip()
+                    if settings.groq_reasoning_available
+                    else None
+                ),
             },
             "code_model_enabled": settings.code_model_enabled,
-            "thinking_models": list(settings.thinking_models),
+            "thinking_models": list(settings.reasoning_models),
         }
 
     @app.post("/v1/chat/completions")
@@ -593,12 +598,12 @@ def create_app(
             if conv_id is None and body.get("save") is True:
                 conv_id = store.create_conversation(device.id, _title(messages))
             reasoning_active = is_reasoning_active(
-                user_settings.thinking, model, settings.thinking_models
+                user_settings.thinking, model, settings.reasoning_models
             )
             params = apply_thinking(
                 user_settings.thinking,
                 model,
-                settings.thinking_models,
+                settings.reasoning_models,
                 params,
                 reasoning_max_tokens=settings.reasoning_max_tokens,
             )

@@ -40,6 +40,8 @@ class ReasoningCapability:
     levels: dict[str, Any] = field(default_factory=dict)
     budget: bool = False
     max_budget: int = 0
+    extra: dict[str, Any] = field(default_factory=dict)
+    default_max_tokens: int = 0
 
 
 EFFORT_LEVELS = {"off": "none", "short": "low", "full": "high"}
@@ -65,6 +67,14 @@ REASONING_CAPABILITIES: dict[str, ReasoningCapability] = {
     "poolside/laguna-xs-2.1": ReasoningCapability(
         kind="bool",
         levels={"off": False, "short": True, "full": True},
+    ),
+    # Groq: osobne pole `reasoning`; `reasoning_format=parsed` jest zgodne
+    # z `reasoning_effort` i nie wrzuca myślenia do `content`.
+    "qwen/qwen3.8-27b": ReasoningCapability(
+        kind="effort",
+        levels={"off": "none", "short": "low", "full": "high"},
+        extra={"reasoning_format": "parsed"},
+        default_max_tokens=2048,
     ),
 }
 
@@ -122,6 +132,11 @@ def apply_thinking(
         return out
 
     out["reasoning_effort"] = capability.levels[level]
+
+    if level != "off":
+        out.update(capability.extra)
+        if capability.default_max_tokens and not isinstance(out.get("max_tokens"), int):
+            out["max_tokens"] = min(capability.default_max_tokens, MAX_REASONING_MAX_TOKENS)
 
     if level == "short" and capability is GENERIC_EFFORT:
         # Zgodność wsteczna dla lokalnych modeli z EDGE_THINKING_MODELS.

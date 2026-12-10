@@ -24,6 +24,7 @@ __all__ = [
     "PROVIDERS",
     "ProviderRouter",
     "build_provider_clients",
+    "chat_model_providers",
     "model_providers",
 ]
 
@@ -84,6 +85,29 @@ def model_providers(profiles: dict[str, AppProfile]) -> dict[str, str]:
                     f"{previous} i {provider} (profil {profile.key})"
                 )
             mapping[model] = provider
+    return mapping
+
+
+def chat_model_providers(
+    settings: Settings, profiles: dict[str, AppProfile]
+) -> dict[str, str]:
+    """Mapa model -> provider dla czatu, z opcjonalnym top-level Groq.
+
+    Groq R1 nie jest profilem aplikacji; to model wybierany w głównym czacie.
+    Flaga i klucz muszą być aktywne, inaczej model nie istnieje dla routera ani
+    dla listy modeli.
+    """
+    mapping = model_providers(profiles)
+    if not settings.groq_reasoning_available:
+        return mapping
+    model = settings.groq_reasoning_model.strip()
+    previous = mapping.get(model)
+    if previous is not None and previous != "groq":
+        raise ProfileError(
+            f"Model {model!r} jest przypisany do dwóch dostawców: "
+            f"{previous} i groq (model Groq)"
+        )
+    mapping[model] = "groq"
     return mapping
 
 

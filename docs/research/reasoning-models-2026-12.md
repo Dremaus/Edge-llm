@@ -20,6 +20,14 @@ P0 z analizy jest zrealizowane na gałęzi `fix/reasoning-p0`, **bez UI rozumowa
 - **Efekt uboczny dla agenta.** `NvidiaClient.complete_message` zwraca teraz poprawną wiadomość asystenta (a nie całą kopertę odpowiedzi) i usuwa z niej pola reasoning.
 - **Czego P0 nie robi:** nie dodaje UI „Myśl dłużej”, nie włącza reasoning w `Auto`, nie zmienia `ci.yml`, CSP ani zależności. Rekomendacje R1/R2 i AC-005/AC-008/AC-010 pozostają do decyzji; P0 jest warunkiem wejścia.
 
+## Status P1 Groq (draft)
+
+- Flaga `EDGE_GROQ_REASONING=0` domyślnie; dopiero `=1` **i** `GROQ_API_KEY` w env dodaje model `EDGE_GROQ_REASONING_MODEL` (domyślnie `qwen/qwen3.8-27b`) do `/v1/models`, `meta.models` i `thinking_models`.
+- `ProviderRouter` dostaje jawne mapowanie model → `groq`; bez flagi lub bez klucza model nie istnieje w API ani w UI.
+- UI dostaje tylko nowy wpis w istniejącym selektorze modeli; nie ma nowego bloku „Tok rozumowania”. Istniejący select „Rozumowanie” (off/short/full) jest aktywny, bo `thinking_models` zawiera model Groq.
+- `qwen/qwen3.8-27b` ma capability `effort` (`none`/`low`/`high`), `reasoning_format=parsed` i konserwatywny `max_tokens=2048`; reasoning jest nadal odrzucany przez P0.
+- Testy `server/tests/test_groq_reasoning.py` używają atrapy; żadnych prawdziwych wywołań API. Ręczny smoke-test przez Versus (2026-12-10): `meta.models.groq` i `/v1/models` widoczne, odpowiedź 200, `content=391`, brak pól reasoning w body.
+
 
 
 ## 1. Jak Versus wybiera dostawcę i model (stan kodu)
