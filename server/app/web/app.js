@@ -41,6 +41,7 @@ const MODEL_LABELS = {
   "nvidia/nemotron-3.5-super-vl-120b-a12b": "Super VL 120B",
   "nvidia/nemotron-3.5-bolt-e4b": "Bolt E4B",
   "poolside/laguna-xs-2.1": "Laguna XS 2.1",
+  "qwen/qwen3.8-27b": "Qwen 3.8 27B (Groq)",
   "nvidia/nemotron-3.5-lightning-30b-a3b": "Lightning 30B",
   "qwen3.5:4b": "Qwen 3.5 4B",
   "qwen3.5:0.8b": "Qwen 3.5 0.8B",
@@ -763,6 +764,7 @@ function buildModelOptions() {
   add(models.alt, modelLabel(models.alt));
   add(models.router, modelLabel(models.router));
   if (models.code) add(models.code, modelLabel(models.code));
+  if (models.groq) add(models.groq, modelLabel(models.groq));
 
   els.model.innerHTML = "";
   for (const option of options) {
