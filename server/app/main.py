@@ -42,7 +42,7 @@ from .extract import ExtractError, extract_text
 from .fallback import ModelFallback
 from .github import GitHubClient, GitHubError
 from .profiles import ProfileStore
-from .thinking import apply_thinking
+from .thinking import apply_thinking, is_reasoning_active, strip_reasoning_fields
 from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
 from .providers import ProviderRouter, build_provider_clients, model_providers
@@ -577,6 +577,7 @@ def create_app(
         elif model not in settings.allowed_models:
             raise HTTPException(400, "Niedozwolony model")
 
+        reasoning_active = False
         if profile is not None:
             requested_max = params.get("max_tokens")
             params["max_tokens"] = (
@@ -585,11 +586,22 @@ def create_app(
                 else profile.max_tokens
             )
             params["temperature"] = profile.temperature
+            # Profil usługowy nie ma UI reasoning: domyślnie wyłączamy znane modele.
+            params = apply_thinking("off", model, (), params)
         else:
             # Nową rozmowę zakładamy dopiero po pełnej walidacji (bez pustych wpisów po błędach).
             if conv_id is None and body.get("save") is True:
                 conv_id = store.create_conversation(device.id, _title(messages))
-            params = apply_thinking(user_settings.thinking, model, settings.thinking_models, params)
+            reasoning_active = is_reasoning_active(
+                user_settings.thinking, model, settings.thinking_models
+            )
+            params = apply_thinking(
+                user_settings.thinking,
+                model,
+                settings.thinking_models,
+                params,
+                reasoning_max_tokens=settings.reasoning_max_tokens,
+            )
 
         label = f"app={profile.key}" if profile else f"device={device.id}"
         log.info("chat %s route=%s", label, route_info.get("route"))
@@ -645,19 +657,32 @@ def create_app(
                 text = mask_identifiers(text)
             return mask_all(text)
 
-        async def masked_stream(source: Any) -> Any:
-            """Maskuje sekrety w deltach SSE z buforem na wzorzec przecięty między chunkami."""
+        async def masked_stream(source: Any, reasoning_active: bool = False) -> Any:
+            """Maskuje sekrety i domyślnie usuwa reasoning z delt SSE.
+
+            UI nie pokazuje reasoning, więc pola `reasoning_content`, `reasoning`
+            i `reasoning_details` nie mogą opuścić serwera. Jeśli model zużyje
+            cały budżet na myślenie i nie zwróci treści, klient dostaje czytelny
+            błąd przed `[DONE]`.
+            """
             pending = ""
             template: dict[str, Any] | None = None
+            content_seen = False
+            saw_error = False
+            finished = False
             async for chunk in source:
                 if not chunk.startswith(b"data: "):
                     yield chunk
                     continue
                 raw = chunk[6:].strip()
                 if raw == b"[DONE]":
+                    finished = True
                     if pending:
                         yield _sse_chunk(template, guard_text(pending))
                         pending = ""
+                        content_seen = True
+                    if reasoning_active and not content_seen and not saw_error:
+                        yield _reasoning_empty_event()
                     yield chunk
                     continue
                 try:
@@ -665,14 +690,32 @@ def create_app(
                 except ValueError:
                     yield chunk
                     continue
+                if not isinstance(data, dict):
+                    continue
+                if data.get("error"):
+                    saw_error = True
+                data = strip_reasoning_fields(data)
                 choices = data.get("choices") or []
                 delta = (choices[0].get("delta") or {}) if choices else {}
                 text = delta.get("content") if isinstance(delta, dict) else None
                 if not isinstance(text, str):
-                    yield chunk
+                    keep = bool(data.get("usage") or data.get("error"))
+                    if not keep:
+                        for choice in choices:
+                            if choice.get("finish_reason") is not None:
+                                keep = True
+                            choice_delta = choice.get("delta") or {}
+                            if isinstance(choice_delta, dict) and (
+                                choice_delta.get("role") or choice_delta.get("tool_calls")
+                            ):
+                                keep = True
+                    if keep:
+                        yield _sse_data(data)
                     continue
                 template = data
                 pending += text
+                if text:
+                    content_seen = True
                 if len(pending) <= _STREAM_HOLDBACK:
                     continue
                 flush, pending = pending[:-_STREAM_HOLDBACK], pending[-_STREAM_HOLDBACK:]
@@ -680,6 +723,9 @@ def create_app(
             if pending:
                 yield _sse_chunk(template, guard_text(pending))
                 pending = ""
+                content_seen = True
+            if reasoning_active and not content_seen and not saw_error and not finished:
+                yield _reasoning_empty_event()
 
         def stream_done(text: str, usage: dict[str, Any]) -> None:
             save_reply(text)
@@ -773,7 +819,11 @@ def create_app(
             }
             return StreamingResponse(
                 tee_stream_usage(
-                    masked_stream(guarded_stream(llm.stream(model, messages, **params))), stream_done
+                    masked_stream(
+                        guarded_stream(llm.stream(model, messages, **params)),
+                        reasoning_active=reasoning_active,
+                    ),
+                    stream_done,
                 ),
                 media_type="text/event-stream",
                 headers=stream_headers,
@@ -785,6 +835,14 @@ def create_app(
         else:
             content = await llm.complete(model, messages, **params)
             usage = {}
+        if reasoning_active and not content.strip():
+            record_usage(usage, content, "reasoning_empty")
+            log.warning("reasoning exhausted output budget device=%s", device.id)
+            return JSONResponse(
+                {"error": _REASONING_EMPTY_MESSAGE, "code": "reasoning_empty"},
+                422,
+                headers=headers,
+            )
         # Kanarek injection nie może wrócić do klienta, nawet w odmowie.
         content, bare_canary = sanitize_canaries(content)
         if bare_canary:
@@ -1382,6 +1440,18 @@ def create_app(
 
 
 _STREAM_HOLDBACK = 96
+_REASONING_EMPTY_MESSAGE = (
+    "Model wykorzystał cały budżet na rozumowanie. "
+    "Zwiększ limit albo wyłącz myślenie."
+)
+
+
+def _sse_data(data: dict[str, Any]) -> bytes:
+    return b"data: " + json.dumps(data, ensure_ascii=False).encode("utf-8") + b"\n\n"
+
+
+def _reasoning_empty_event() -> bytes:
+    return _sse_data({"error": _REASONING_EMPTY_MESSAGE, "code": "reasoning_empty"})
 
 
 def _sse_chunk(template: dict[str, Any] | None, text: str) -> bytes:

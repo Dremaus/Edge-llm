@@ -21,6 +21,8 @@ from typing import Any
 
 import httpx
 
+from .thinking import strip_reasoning_fields
+
 log = logging.getLogger("edge.nvidia")
 
 RETRYABLE = {408, 409, 425, 429, 500, 502, 503, 504}
@@ -110,7 +112,12 @@ class NvidiaClient:
         payload = self._payload(model, messages, False, {})
         if tools:
             payload["tools"] = tools
-        return await self._post(payload)
+        data = await self._post(payload)
+        try:
+            message = data["choices"][0]["message"]
+        except (KeyError, IndexError, TypeError, AttributeError) as exc:
+            raise NvidiaError("Nieprawidłowa odpowiedź modelu", 502, False) from exc
+        return strip_reasoning_fields(message)
 
     async def complete(self, model: str, messages: list[dict[str, Any]], **params: Any) -> str:
         content, _ = await self.complete_usage(model, messages, **params)
@@ -123,7 +130,10 @@ class NvidiaClient:
         payload = self._payload(model, messages, False, params)
         data = await self._post(payload)
         try:
-            content = data["choices"][0]["message"].get("content")
+            message = data["choices"][0]["message"]
+            if isinstance(message, dict):
+                message = strip_reasoning_fields(message)
+            content = message.get("content")
         except (KeyError, IndexError, TypeError, AttributeError) as exc:
             raise NvidiaError("Nieprawidłowa odpowiedź modelu", 502, False) from exc
         usage = data.get("usage")
