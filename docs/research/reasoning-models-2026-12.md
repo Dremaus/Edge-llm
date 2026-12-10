@@ -8,6 +8,20 @@ Poza zakresem: Android, agent z narzędziami, wdrożenie produkcyjne.
 
 ---
 
+## Status P0 (2026-12-10)
+
+P0 z analizy jest zrealizowane na gałęzi `fix/reasoning-p0`, **bez UI rozumowania i bez nowych modeli**:
+
+- **Jawne „off” i rejestr capability.** `server/app/thinking.py` ma `REASONING_CAPABILITIES` dla Ultra, Super, Bolt i Laguna. `off` jest wysyłane jawnie również wtedy, gdy model nie jest na liście `EDGE_THINKING_MODELS`: Ultra/Super dostają `reasoning_effort=none`, Bolt/Laguna `chat_template_kwargs.enable_thinking=false`. Ultra mapuje `short→medium`, `full→high`.
+- **Maskowanie i domyślne odrzucanie reasoning.** `masked_stream()` usuwa `reasoning_content`, `reasoning` i `reasoning_details` z każdej delty, zanim trafi do klienta. Klient nie-streamingowy (`NvidiaClient.complete_usage` / `complete_message`, `OllamaClient.complete_message`) również nie zwraca tych pól. Test: delta z samym `reasoning_content` zawierająca sekret nie wychodzi do klienta.
+- **Osobny budżet.** `Settings.reasoning_max_tokens` (`EDGE_REASONING_MAX_TOKENS`, domyślnie **1024**) ogranicza `reasoning_budget` dla Ultra. Globalny `MAX_TOKENS_CAP=4096` pozostaje bez zmian; budżet jest mniejszy od `max_tokens`.
+- **Czytelny błąd.** Jeśli reasoning jest aktywny, a po zakończeniu `content` jest puste, stream dostaje zdarzenie `reasoning_empty` przed `[DONE]`, a ścieżka bez streamu zwraca HTTP 422 z komunikatem „Model wykorzystał cały budżet na rozumowanie. Zwiększ limit albo wyłącz myślenie.”
+- **Testy na atrapie.** `server/tests/test_reasoning_p0.py` pokrywa każdy model z selektora (Ultra/Super/Bolt/Laguna), jawne off, mapowanie, budżet, filtrowanie streamu, brak streamu i pusty `content`. Zero prawdziwych wywołań API. Lokalnie: **484 passed, 6 skipped**.
+- **Efekt uboczny dla agenta.** `NvidiaClient.complete_message` zwraca teraz poprawną wiadomość asystenta (a nie całą kopertę odpowiedzi) i usuwa z niej pola reasoning.
+- **Czego P0 nie robi:** nie dodaje UI „Myśl dłużej”, nie włącza reasoning w `Auto`, nie zmienia `ci.yml`, CSP ani zależności. Rekomendacje R1/R2 i AC-005/AC-008/AC-010 pozostają do decyzji; P0 jest warunkiem wejścia.
+
+
+
 ## 1. Jak Versus wybiera dostawcę i model (stan kodu)
 
 ### 1.1 Konfiguracja i dostawcy

@@ -193,6 +193,10 @@ class Settings:
             if x.strip()
         )
     )
+    # Budżet tokenów myślenia jest osobny od globalnego limitu odpowiedzi.
+    reasoning_max_tokens: int = field(
+        default_factory=lambda: int(_env("EDGE_REASONING_MAX_TOKENS", "1024"))
+    )
     # Uruchamianie kodu przez agenta: tylko z podmanem + gVisor (device/sandbox-setup.sh); zawsze za zgodą w aplikacji.
     execute_enabled: bool = field(default_factory=lambda: _env("EDGE_EXECUTE_ENABLED", "0") == "1")
     sandbox_dir: str = field(default_factory=lambda: _env("EDGE_SANDBOX_DIR", "/var/lib/versus/sandbox"))

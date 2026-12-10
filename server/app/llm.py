@@ -7,6 +7,8 @@ from typing import Any, Protocol
 
 import httpx
 
+from .thinking import strip_reasoning_fields
+
 
 class LLMClient(Protocol):
     async def complete(self, model: str, messages: list[dict[str, Any]], **params: Any) -> str: ...
@@ -41,7 +43,7 @@ class OllamaClient:
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             resp = await client.post(f"{self._base_url}/chat/completions", json=payload)
             resp.raise_for_status()
-            return resp.json()["choices"][0]["message"]
+            return strip_reasoning_fields(resp.json()["choices"][0]["message"])
 
     async def stream(
         self, model: str, messages: list[dict[str, Any]], **params: Any
