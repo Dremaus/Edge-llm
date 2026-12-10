@@ -15,6 +15,7 @@ services:
       EDGE_PAIRING_FILE: /data/pairing.json
       EDGE_FILES_DIR: /data/files
       EDGE_SANDBOX_DIR: /data/sandbox
+      EDGE_APP_PROFILES_FILE: /data/app-profiles.json
       EDGE_DEBUG: "0"
     volumes:
       - ./data:/data

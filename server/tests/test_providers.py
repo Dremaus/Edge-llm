@@ -1,14 +1,20 @@
 from __future__ import annotations
 
 import json
+import os
 
 import httpx
 import pytest
 
 from app.config import Settings
 from app.nvidia import NvidiaClient, NvidiaError
-from app.profiles import AppProfile, ProfileError, load_profiles
-from app.providers import ProviderRouter, build_provider_clients, model_providers
+from app.profiles import AppProfile, ProfileError, ProfileStore, load_profiles
+from app.providers import (
+    ProviderRouter,
+    build_provider_clients,
+    model_providers,
+    profile_model_provider,
+)
 
 
 def profile(key: str, provider: str, models: tuple[str, ...]) -> AppProfile:
@@ -163,6 +169,63 @@ def test_override_conflict_between_profiles_is_rejected():
         model_providers({"a": a, "b": b})
 
 
+def test_profile_model_provider_sees_profile_added_after_start(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(json.dumps({"apps": {}}), encoding="utf-8")
+    store = ProfileStore(path)
+    model = "qwen/qwen3.8-27b"
+    assert profile_model_provider(store, model) is None
+
+    path.write_text(
+        json.dumps(
+            {
+                "apps": {
+                    "osk": {
+                        "name": "OSK",
+                        "system": "test",
+                        "models": [model],
+                        "provider": "groq",
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    stat = path.stat()
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 10_000_000_000))
+
+    assert profile_model_provider(store, model) == "groq"
+
+
+def test_profile_model_provider_refuses_conflicting_providers(tmp_path):
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        json.dumps(
+            {
+                "apps": {
+                    "alpha": {
+                        "name": "A",
+                        "system": "test",
+                        "models": ["shared"],
+                        "provider": "nvidia",
+                    },
+                    "beta": {
+                        "name": "B",
+                        "system": "test",
+                        "models": ["shared"],
+                        "provider": "groq",
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(NvidiaError) as error:
+        profile_model_provider(ProfileStore(path), "shared")
+    assert error.value.status_code == 503
+
+
 class FakeClient:
     def __init__(self, label: str) -> None:
         self.label = label
@@ -197,6 +260,22 @@ async def test_router_sends_model_to_its_provider():
     assert await router.complete("qwen3.8-flash", []) == "groq:qwen3.8-flash"
     assert await router.complete("main-model", []) == "default:main-model"
     assert groq.calls == [("complete", "qwen3.8-flash")]
+
+
+@pytest.mark.asyncio
+async def test_router_resolver_overrides_stale_mapping_and_avoids_fallback():
+    default = FakeClient("default")
+    groq = FakeClient("groq")
+    router = ProviderRouter(
+        default,
+        {"groq": groq},
+        {"qwen3.8-flash": "nvidia"},
+        provider_resolver=lambda model: "groq" if model == "qwen3.8-flash" else None,
+    )
+
+    assert await router.complete("qwen3.8-flash", []) == "groq:qwen3.8-flash"
+    assert default.calls == []
+    assert await router.complete("main-model", []) == "default:main-model"
 
 
 @pytest.mark.asyncio

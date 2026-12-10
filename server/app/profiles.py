@@ -67,7 +67,11 @@ class AppProfile:
     max_tokens: int = DEFAULT_MAX_TOKENS
     temperature: float = DEFAULT_TEMPERATURE
     rate_per_min: float = DEFAULT_RATE_PER_MIN
+    # Tokeny na minutę (0 = bez limitu). Suma profili musi mieścić się w TPM dostawcy.
+    tokens_per_min: int = 0
     daily_tokens: int = DEFAULT_DAILY_TOKENS
+    # "production" = dane klientów; wolno tylko Groq, bez NVIDIA trial.
+    data_class: str = "demo"
     scopes: tuple[str, ...] = ("chat",)
     structured: bool = False
     redact: bool = True
@@ -151,6 +155,7 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         "max_tokens",
         "temperature",
         "rate_per_min",
+        "tokens_per_min",
         "daily_tokens",
         "scopes",
         "structured",
@@ -167,6 +172,7 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         "redact",
         "locale",
         "notice",
+        "data_class",
     }
     unknown = set(raw) - allowed
     if unknown:
@@ -218,6 +224,22 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
                 f"Profil {key}: providers[{model_id}] musi być jednym z {', '.join(PROVIDERS)}"
             )
         overrides[model_id] = provider_id
+
+    data_class = raw.get("data_class", "demo")
+    if data_class not in ("demo", "production"):
+        raise ProfileError(f"Profil {key}: data_class musi być 'demo' albo 'production'")
+    if data_class == "production":
+        if provider != "groq":
+            raise ProfileError(
+                f"Profil {key}: dane produkcyjne wymagają provider='groq' "
+                "(NVIDIA trial jest zabroniony)"
+            )
+        non_groq = {model: p for model, p in overrides.items() if p != "groq"}
+        if non_groq:
+            raise ProfileError(
+                f"Profil {key}: dane produkcyjne nie mogą kierować modeli poza groq: "
+                f"{sorted(non_groq)}"
+            )
 
     booth = _bool(raw.get("booth"), "booth", False)
     web = _bool(raw.get("web"), "web", False)
@@ -283,9 +305,13 @@ def _parse_profile(key: str, raw: Any) -> AppProfile:
         rate_per_min=_float(
             raw.get("rate_per_min"), "rate_per_min", DEFAULT_RATE_PER_MIN, 1.0, 600.0
         ),
+        tokens_per_min=_int(
+            raw.get("tokens_per_min"), "tokens_per_min", 0, 0, 1_000_000
+        ),
         daily_tokens=_int(
             raw.get("daily_tokens"), "daily_tokens", DEFAULT_DAILY_TOKENS, 1_000, 10_000_000
         ),
+        data_class=data_class,
         scopes=scopes,
         structured=_bool(raw.get("structured"), "structured", False),
         allow_identifiers=_bool(raw.get("allow_identifiers"), "allow_identifiers", False),

@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from app.profiles import ProfileStore
+from app.profiles import ProfileError, ProfileStore
 from app.security.pairing import PairingManager
 from app.security.tokens import TokenStore
 from app.storage import Storage
@@ -192,7 +192,20 @@ def test_profile_rate_limit_returns_429():
     profile["apps"]["signalsend"]["rate_per_min"] = 1
     ctx = make(profile)
     assert chat(ctx, ctx["service"]).status_code == 200
-    assert chat(ctx, ctx["service"]).status_code == 429
+    response = chat(ctx, ctx["service"])
+    assert response.status_code == 429
+    assert response.headers["Retry-After"] == "60"
+
+
+def test_tokens_per_min_returns_429_before_calling_model():
+    profile = json.loads(json.dumps(PROFILE))
+    profile["apps"]["signalsend"]["tokens_per_min"] = 100
+    ctx = make(profile)
+    ctx["store"].add_usage("signalsend", "main", 60, 60)
+    response = chat(ctx, ctx["service"])
+    assert response.status_code == 429
+    assert response.headers["Retry-After"] == "60"
+    assert ctx["llm"].seen == []
 
 
 def test_daily_budget_returns_429_before_calling_model():
@@ -202,7 +215,33 @@ def test_daily_budget_returns_429_before_calling_model():
     ctx["store"].add_usage("signalsend", "main", 600, 500)
     response = chat(ctx, ctx["service"])
     assert response.status_code == 429
+    assert int(response.headers["Retry-After"]) >= 1
     assert ctx["llm"].seen == []
+
+
+def test_production_profile_requires_groq_and_no_nvidia_override():
+    production = json.loads(json.dumps(PROFILE))
+    production["apps"]["signalsend"]["data_class"] = "production"
+    with pytest.raises(ProfileError):
+        make(production)
+
+    production["apps"]["signalsend"]["provider"] = "groq"
+    production["apps"]["signalsend"]["models"] = ["qwen/qwen3.8-27b"]
+    production["apps"]["signalsend"]["tokens_per_min"] = 500
+    ctx = make(production)
+    assert chat(ctx, ctx["service"], model="auto").status_code == 200
+    assert ctx["llm"].seen[-1][0] == "qwen/qwen3.8-27b"
+
+    production["apps"]["signalsend"]["providers"] = {"qwen/qwen3.8-27b": "nvidia"}
+    with pytest.raises(ProfileError):
+        make(production)
+
+
+def test_demo_profile_may_use_nvidia():
+    demo = json.loads(json.dumps(PROFILE))
+    demo["apps"]["signalsend"]["data_class"] = "demo"
+    ctx = make(demo)
+    assert chat(ctx, ctx["service"]).status_code == 200
 
 
 PII_INPUT = (
