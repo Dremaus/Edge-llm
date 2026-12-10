@@ -161,7 +161,8 @@ PY
 }
 
 check_env_file() {
-  "$DOCKER_BIN" compose -p "$FLEET_PROJECT" -f "$FLEET_COMPOSE_FILE" config --format json 2>/dev/null \
+  "$DOCKER_BIN" compose -p "$FLEET_PROJECT" -f "$FLEET_COMPOSE_FILE" \
+    config --no-interpolate --format json 2>/dev/null \
     | "$PYTHON_BIN" -c '
 import json
 import os

@@ -59,11 +59,15 @@ printf 'docker %s\\n' "$*" >> "${STUB_LOG:?}"
 if [ "${1:-}" = "compose" ]; then
   joined=" $* "
   case "$joined" in
-    *" config --format json "*)
+    *" config "*)
       if [ "${STUB_CONFIG_FAIL:-0}" = "1" ]; then
         exit 1
       fi
-      cat "${STUB_CONFIG_FILE:?}"
+      if [[ "$joined" == *" --no-interpolate "* ]]; then
+        cat "${STUB_CONFIG_FILE:?}"
+      else
+        cat "${STUB_CONFIG_STRIPPED_FILE:?}"
+      fi
       exit 0
       ;;
     *" ps -q "*)
@@ -183,6 +187,7 @@ class Harness:
         self.versus_compose = self.versus_dir / "docker-compose.yml"
         self.profiles_file = self.versus_data / "app-profiles.json"
         self.config_file = root / "compose-config.json"
+        self.config_stripped_file = root / "compose-config-stripped.json"
         self.versus_env_file = root / "versus-container.env"
         self.product_env_file = root / "product-container.env"
         for directory in (
@@ -243,6 +248,7 @@ class Harness:
                 "STUB_TOKEN": TOKEN,
                 "STUB_TOKEN_ID": TOKEN_ID,
                 "STUB_CONFIG_FILE": self._posix(self.config_file),
+                "STUB_CONFIG_STRIPPED_FILE": self._posix(self.config_stripped_file),
                 "STUB_VERSUS_ENV_FILE": self._posix(self.versus_env_file),
                 "STUB_PRODUCT_ENV_FILE": self._posix(self.product_env_file),
                 "STUB_VERSUS_COMPOSE": self._posix(self.versus_compose),
@@ -289,6 +295,8 @@ class Harness:
                 entry["env_file"] = [{"path": path} for path in files]
             data["services"][service] = entry
         self.config_file.write_text(json.dumps(data), encoding="utf-8")
+        stripped = {"services": {service: {} for service in data["services"]}}
+        self.config_stripped_file.write_text(json.dumps(stripped), encoding="utf-8")
 
     def mount_original_profiles(self) -> str:
         original = json.dumps(
@@ -342,6 +350,18 @@ def test_dry_run_ready_service_changes_nothing(harness: Harness) -> None:
     assert harness.versus_compose.read_text(encoding="utf-8") == versus_before
     assert harness.profiles_file.read_text(encoding="utf-8") == original
     assert harness.env_file_for("signalsend").read_text(encoding="utf-8") == "OTHER=1\n"
+
+
+@pytest.mark.parametrize("app", ["signalsend", "osk"])
+def test_dry_run_detects_env_file_without_interpolation(harness: Harness, app: str) -> None:
+    result = harness.run(app, "--dry-run")
+
+    assert result.returncode == 0, result.stderr
+    env_line = next(
+        line for line in result.stdout.splitlines() if line.startswith("env_file:")
+    )
+    assert "(tak)" in env_line, env_line
+    assert "NIE" not in env_line
 
 
 def test_dry_run_reports_missing_env_file(harness: Harness) -> None:
