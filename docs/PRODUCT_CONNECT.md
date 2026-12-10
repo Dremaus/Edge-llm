@@ -29,8 +29,12 @@ zmienia.
 plik. Skrypt sprawdza to przez:
 
 ```bash
-docker compose -p fleet-home -f /opt/fleet/compose/docker-compose.yml config --format json
+docker compose -p fleet-home -f /opt/fleet/compose/docker-compose.yml \
+  config --no-interpolate --format json
 ```
+
+`--no-interpolate` jest potrzebne: bez niego Compose 2.40.3 rozwija
+`env_file` do `environment` i usuwa klucz `env_file` z wyniku.
 
 Jeśli `env_file` brakuje albo wskazuje inny plik, `--apply` kończy się przed
 kopią zapasową i przed utworzeniem tokenu:
@@ -70,8 +74,9 @@ To jest bezpieczny test do uruchomienia na Acerze przed `--apply`.
 
 ## Co robi `--apply`
 
-1. Sprawdza `env_file` w `docker compose config`. Brak zgodności zatrzymuje
-   skrypt przed jakimikolwiek zmianami i przed tokenem.
+1. Sprawdza `env_file` w
+   `docker compose -p fleet-home -f /opt/fleet/compose/docker-compose.yml config --no-interpolate`.
+   Brak zgodności zatrzymuje skrypt przed jakimikolwiek zmianami i przed tokenem.
 2. Sprawdza, czy kontener `versus` ma
    `EDGE_APP_PROFILES_FILE=/data/app-profiles.json`. Jeśli nie:
    - kopiuje `/opt/versus/docker-compose.yml` do backupu,
@@ -151,7 +156,7 @@ dodaniu odczytu zmiennych po jego stronie.
 `fleet-update.sh` uruchamia:
 
 ```bash
-docker compose -f /opt/fleet/compose/docker-compose.yml up -d
+docker compose -p fleet-home -f /opt/fleet/compose/docker-compose.yml up -d
 ```
 
 Compose czyta pliki `env_file` przy każdym uruchomieniu, więc zmienne zapisane
@@ -218,7 +223,7 @@ docker compose -f /opt/versus/docker-compose.yml up -d
 - `po restarcie Versus nadal nie ma EDGE_APP_PROFILES_FILE` — compose Versus
   nie został poprawnie zmieniony albo kontener nie został odtworzony.
 - `brak <klucz> w kontenerze` — compose nie wstrzyknął env_file; sprawdź wpis
-  w usłudze i `docker compose config`.
+  w usłudze i `docker compose -p fleet-home -f /opt/fleet/compose/docker-compose.yml config`.
 - `product health: ...` — kontener nie wstał; sprawdź `docker logs`.
 - `assistant status/query: FAIL` — Versus nie odpowiada, token nie działa albo
   model odrzucił zapytanie; sprawdź limity i logi Versus.
