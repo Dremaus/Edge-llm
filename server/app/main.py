@@ -45,7 +45,12 @@ from .profiles import ProfileStore
 from .thinking import apply_thinking, is_reasoning_active, strip_reasoning_fields
 from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
-from .providers import ProviderRouter, build_provider_clients, chat_model_providers
+from .providers import (
+    ProviderRouter,
+    build_provider_clients,
+    chat_model_providers,
+    profile_model_provider,
+)
 from .router import ModelRouter
 from .security.redact import (
     asks_for_identifier,
@@ -177,7 +182,15 @@ def create_app(
                 )
             default = selected
         # Profile aplikacji mogą wskazywać różnych dostawców; router wybiera klienta po modelu.
-        llm = ProviderRouter(default, clients, chat_model_providers(settings, profiles.all()))
+        # Resolver czyta profile przy każdym zapytaniu, bo ProfileStore przeładowuje
+        # plik bez restartu. Dzięki temu nowy profil produkcyjny nie trafi do
+        # domyślnego klienta NVIDIA, gdy modelu nie było w mapie startowej.
+        llm = ProviderRouter(
+            default,
+            clients,
+            chat_model_providers(settings, profiles.all()),
+            provider_resolver=lambda model: profile_model_provider(profiles, model),
+        )
     github = github or GitHubClient(
         settings.github_token,
         settings.github_user,
@@ -341,6 +354,11 @@ def create_app(
         now = time.time()
         return now - now % 86400
 
+    def limit_error(message: str, retry_after: int = 60) -> HTTPException:
+        return HTTPException(
+            429, message, headers={"Retry-After": str(max(1, int(retry_after)))}
+        )
+
     def require_device(request: Request, authorization: str = Header(default="")) -> DeviceToken:
         key = client_key(request)
         if lockout.is_blocked(key):
@@ -375,16 +393,29 @@ def create_app(
                 bucket = TokenBucket(profile.rate_per_min, max(1, int(profile.rate_per_min)))
                 app_limiters[profile.key] = bucket
             if not bucket.allow(profile.key):
-                raise HTTPException(429, "Limit zapytań aplikacji. Spróbuj później.")
+                raise limit_error("Limit zapytań aplikacji. Spróbuj później.", 60)
+            if (
+                profile.tokens_per_min
+                and store.usage_since(profile.key, time.time() - 60) >= profile.tokens_per_min
+            ):
+                raise limit_error(
+                    "Minutowy budżet tokenów aplikacji został wyczerpany.", 60
+                )
             if store.usage_since(profile.key, day_start_utc()) >= profile.daily_tokens:
-                raise HTTPException(429, "Dzienny budżet tokenów aplikacji został wyczerpany.")
+                raise limit_error(
+                    "Dzienny budżet tokenów aplikacji został wyczerpany.",
+                    int(86400 - (time.time() % 86400)),
+                )
             if (
                 profile.daily_calls
                 and store.calls_since(profile.key, day_start_utc()) >= profile.daily_calls
             ):
-                raise HTTPException(429, "Dzienny limit wywołań aplikacji został wyczerpany.")
+                raise limit_error(
+                    "Dzienny limit wywołań aplikacji został wyczerpany.",
+                    int(86400 - (time.time() % 86400)),
+                )
         elif not limiter.allow(device.id):
-            raise HTTPException(429, "Zbyt wiele zapytań. Zwolnij.")
+            raise limit_error("Zbyt wiele zapytań. Zwolnij.", 60)
         return device
 
     def require_repos_owner(

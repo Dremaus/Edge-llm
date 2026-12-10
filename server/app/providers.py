@@ -12,13 +12,13 @@ adresem, kluczem i etykietą w komunikatach błędów. Klucze czytamy wyłączni
 from __future__ import annotations
 
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 from .config import Settings
 from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaClient, NvidiaError
-from .profiles import PROVIDERS, AppProfile, ProfileError
+from .profiles import PROVIDERS, AppProfile, ProfileError, ProfileStore
 
 __all__ = [
     "PROVIDERS",
@@ -26,6 +26,7 @@ __all__ = [
     "build_provider_clients",
     "chat_model_providers",
     "model_providers",
+    "profile_model_provider",
 ]
 
 
@@ -88,6 +89,28 @@ def model_providers(profiles: dict[str, AppProfile]) -> dict[str, str]:
     return mapping
 
 
+def profile_model_provider(profiles: ProfileStore, model: str) -> str | None:
+    """Dostawca modelu z aktualnych profili; konflikt kończy się błędem 503.
+
+    Profile są przeładowywane bez restartu serwera, więc router nie może
+    opierać się wyłącznie na mapie z chwili startu. Nowy model z profilem
+    produkcyjnym musi trafić do Groq, a nie do domyślnego klienta NVIDIA.
+    """
+    found: set[str] = set()
+    for profile in profiles.all().values():
+        if profile.booth or profile.web:
+            continue
+        if model in profile.models:
+            found.add(profile.providers.get(model, profile.provider))
+    if len(found) > 1:
+        raise NvidiaError(
+            f"Model {model!r} jest przypisany do wielu dostawców: {sorted(found)}",
+            503,
+            False,
+        )
+    return next(iter(found), None)
+
+
 def chat_model_providers(
     settings: Settings, profiles: dict[str, AppProfile]
 ) -> dict[str, str]:
@@ -119,16 +142,25 @@ class ProviderRouter:
         default: LLMClient,
         clients: dict[str, LLMClient],
         providers: dict[str, str],
+        provider_resolver: Callable[[str], str | None] | None = None,
     ) -> None:
         self._default = default
         self._clients = clients
         self._providers = providers
+        # Profile mogą się przeładować bez restartu serwera. Resolver czyta
+        # aktualną mapę model -> dostawca, więc nowy profil nie spadnie na
+        # domyślnego klienta (dla produkcji: NVIDIA trial).
+        self._provider_resolver = provider_resolver
 
     def provider_for(self, model: str) -> str:
+        if self._provider_resolver is not None:
+            dynamic = self._provider_resolver(model)
+            if dynamic:
+                return dynamic
         return self._providers.get(model, "")
 
     def _pick(self, model: str) -> LLMClient:
-        provider = self._providers.get(model)
+        provider = self.provider_for(model) or None
         if provider is None:
             return self._default
         client = self._clients.get(provider)
