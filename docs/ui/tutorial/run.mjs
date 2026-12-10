@@ -571,6 +571,49 @@ async function countText(page) {
           session.page,
           `panel-${theme}-${width === 320 ? '320' : '1280'}.jpg`,
         );
+        if (width === 320) {
+          const mobile = await session.page.evaluate(() => {
+            const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+            const topbar = rect('.topbar');
+            const panel = rect('#tutorial');
+            const titles = [...document.querySelectorAll('.tutorial-step-head strong')].map((el) => ({
+              scrollWidth: el.scrollWidth,
+              clientWidth: el.clientWidth,
+              fontSize: parseFloat(getComputedStyle(el).fontSize),
+            }));
+            return {
+              belowHeader: panel.top >= topbar.bottom - 1,
+              docWidth: document.documentElement.scrollWidth,
+              viewportWidth: document.documentElement.clientWidth,
+              panelWidth: document.querySelector('#tutorial').scrollWidth,
+              panelClient: document.querySelector('#tutorial').clientWidth,
+              titles,
+            };
+          });
+          check(`320-below-header-${theme}`, mobile.belowHeader);
+          check(
+            `320-no-horizontal-${theme}`,
+            mobile.docWidth <= mobile.viewportWidth && mobile.panelWidth <= mobile.panelClient,
+            JSON.stringify(mobile),
+          );
+          check(
+            `320-titles-readable-${theme}`,
+            mobile.titles.every(
+              (title) => title.scrollWidth <= title.clientWidth + 1 && title.fontSize >= 12.5,
+            ),
+            JSON.stringify(mobile.titles),
+          );
+          await session.page.click('#open-sidebar');
+          await session.page.waitForTimeout(220);
+          check(
+            `320-header-clickable-${theme}`,
+            await session.page.evaluate(
+              () => document.querySelector('#sidebar').classList.contains('open'),
+            ),
+          );
+          await session.page.click('#close-sidebar');
+          await session.page.waitForTimeout(220);
+        }
         const show = session.page.locator('.tutorial-show[data-tour-show="ask-first"]');
         await show.focus();
         await session.page.keyboard.press('Enter');

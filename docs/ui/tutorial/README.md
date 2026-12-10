@@ -9,9 +9,12 @@ publicznego demo bez parowania (decyzja właściciela).
 - Przycisk **Samouczek** w nagłówku jest widoczny po sparowaniu.
 - `?samouczek=1` otwiera panel od razu (link demo); parametr tylko otwiera panel,
   nie ustawia tras ani danych.
-- Panel jest boczną kolumną na szerokim ekranie. Poniżej 1180 px jest sekcją nad
-  treścią (przesuwa ją, nie nakrywa); na telefonie ma ograniczoną wysokość i
-  własny scroll. Nie jest modalem i nie ma pułapki fokusu.
+- Panel jest boczną kolumną na szerokim ekranie. Poniżej 1180 px jest sekcją
+  **pod nagłówkiem** (nagłówek zostaje pierwszy i klikalny), a nad treścią;
+  przesuwa ją, nie nakrywa. Na telefonie ma ograniczoną wysokość i własny
+  scroll. Nie jest modalem i nie ma pułapki fokusu.
+- Na 320 px tytuły kart mają własną linię, pełną szerokość i zawijają się tylko
+  na spacjach; font pozostaje 13,5 px (bez zmniejszania).
 - Stan panelu i postęp: `localStorage["versus.tutorial.v1"]` tylko z listą `id`
   i flagą `dismissed`. Reset czyści wyłącznie samouczek.
 
@@ -58,11 +61,13 @@ Lighthouse mobile bez otwartego panelu: **LCP 960 ms, TBT 8–10 ms, score 100**
 - axe: **0 naruszeń** przy otwartym panelu i podświetleniu, jasny/ciemny,
   320 i 1280 px,
 - **0 naruszeń CSP** (nagłówki jak z produkcji),
-- czas ścieżki: **~1,2–1,6 s** na lokalnym mocku.
+- **320 px:** panel pod nagłówkiem, nagłówek widoczny i klikalny (menu boczne),
+  brak poziomego przewijania, tytuły kart bez przycięcia,
+- czas ścieżki: **~1,2–1,5 s** na lokalnym mocku.
 
 Raport: `tutorial-report.json`. Zrzuty: `panel-dark-1280.jpg`,
-`panel-light-1280.jpg`, `panel-dark-320.jpg`, `highlight-dark-320.jpg`,
-`complete-dark-1280.jpg`.
+`panel-light-1280.jpg`, `panel-dark-320.jpg`, `panel-light-320.jpg`,
+`highlight-dark-320.jpg`, `highlight-dark-1280.jpg`, `complete-dark-1280.jpg`.
 
 ## Uruchomienie
 

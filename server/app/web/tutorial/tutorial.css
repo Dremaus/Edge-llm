@@ -1,12 +1,13 @@
 /* Style panelu ładowane razem z modułem samouczka. */
-.shell.tutorial-open {
-  grid-template-columns: 280px minmax(0, 1fr) 300px;
+.shell.tutorial-open .main {
+  grid-template-columns: minmax(0, 1fr) 300px;
 }
 .tutorial {
+  grid-column: 2; grid-row: 1 / -1;
   display: flex; flex-direction: column; gap: 10px;
-  min-height: 0; padding: 18px 16px;
+  min-width: 0; min-height: 0; padding: 18px 16px;
   background: var(--surface); border-left: 1px solid var(--line);
-  overflow-y: auto;
+  overflow-y: auto; overflow-x: hidden;
 }
 .tutorial-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
@@ -28,20 +29,26 @@
 .tutorial-step {
   border: 1px solid var(--line); border-radius: 11px;
   padding: 10px 11px; background: var(--surface-2);
+  min-width: 0;
 }
 .tutorial-step.is-done {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
 }
 .tutorial-step-head {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px;
+  display: grid; gap: 2px;
   font-size: 13.5px;
 }
-.tutorial-step-state { color: var(--muted); font-size: 11.5px; font-weight: 650; }
+.tutorial-step-state { display: block; color: var(--muted); font-size: 11.5px; font-weight: 650; }
 .tutorial-step.is-done .tutorial-step-state { color: var(--tour-done); }
-.tutorial-step-head strong { color: var(--ink); }
+.tutorial-step-head strong {
+  display: block; min-width: 0;
+  color: var(--ink); line-height: 1.35;
+  overflow-wrap: break-word; word-break: normal;
+}
 .tutorial-step-why {
   margin: 4px 0 6px; color: var(--muted); font-size: 12.5px; line-height: 1.45;
+  overflow-wrap: break-word;
 }
 .tutorial-show {
   min-height: 44px; padding: 4px 0; color: var(--accent); font-size: 12.5px;
@@ -63,24 +70,20 @@
 }
 
 @media (max-width: 1180px) {
-  .shell.tutorial-open {
-    grid-template-columns: 280px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+  .shell.tutorial-open .main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
   .tutorial {
-    grid-column: 1 / -1; order: -1;
+    grid-column: 1; grid-row: 2;
     max-height: 42dvh;
     border-left: 0; border-bottom: 1px solid var(--line);
   }
-}
-@media (max-width: 980px) {
-  .shell.tutorial-open { grid-template-columns: minmax(0, 1fr); }
-  .tutorial { grid-column: 1; }
+  .shell.tutorial-open .main-content { grid-row: 3; }
 }
 @media (max-width: 760px) {
   .tutorial { max-height: 38dvh; padding: 12px; }
   .tutorial h2 { font-size: 16px; }
-  .tutorial-toggle { font-size: 12px; padding: 4px 7px; }
 }
 @media print {
   .tutorial { display: none !important; }

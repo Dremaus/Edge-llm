@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T20:36:46.568Z",
-  "base": "http://127.0.0.1:53507/",
+  "generatedAt": "2026-12-10T12:05:40.697Z",
+  "base": "http://127.0.0.1:60210/",
   "steps": [
     {
       "id": "ask-first",
@@ -77,14 +77,22 @@
     "axe-dark-1280": true,
     "csp-light-1280": true,
     "axe-light-1280": true,
+    "320-below-header-dark": true,
+    "320-no-horizontal-dark": true,
+    "320-titles-readable-dark": true,
+    "320-header-clickable-dark": true,
     "csp-dark-320": true,
     "axe-dark-320": true,
+    "320-below-header-light": true,
+    "320-no-horizontal-light": true,
+    "320-titles-readable-light": true,
+    "320-header-clickable-light": true,
     "csp-light-320": true,
     "axe-light-320": true,
     "console-errors-zero": true
   },
   "failures": [],
-  "timingMs": 1189,
+  "timingMs": 1251,
   "anchors": [
     {
       "id": "ask-first",

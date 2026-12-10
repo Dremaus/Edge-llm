@@ -98,76 +98,80 @@
         </button>
       </header>
 
-      <section id="messages" class="messages" aria-label="Wiadomości">
-        <div id="welcome" class="welcome">
-          <h2>O co chcesz zapytać?</h2>
-          <p class="lede">Wybierz model w polu poniżej. Odpowiedź możesz skopiować albo doprecyzować pytanie.</p>
+      <section id="tutorial" class="tutorial" aria-labelledby="tutorial-title" hidden>
+        <div class="tutorial-head">
+          <div>
+            <p class="tutorial-kicker">Pierwsze kroki</p>
+            <h2 id="tutorial-title">Samouczek</h2>
+          </div>
+          <button id="tutorial-hide" class="text-btn" type="button">Ukryj</button>
         </div>
+        <p class="tutorial-lede">Wykonaj zadania — odhaczą się same.</p>
+        <p id="tutorial-count" class="tutorial-count">0 z 4</p>
+        <ol id="tutorial-steps" class="tutorial-list"></ol>
+        <p id="tutorial-complete" class="tutorial-complete" hidden>Wszystkie zadania gotowe. Wróć do rozmowy, kiedy chcesz.</p>
+        <button id="tutorial-close" class="btn btn-secondary" type="button" hidden>Zamknij samouczek</button>
+        <div class="tutorial-foot">
+          <button id="tutorial-reset" class="text-btn" type="button">Zacznij od nowa</button>
+        </div>
+        <p id="tutorial-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
       </section>
 
-      <div id="composer" class="composer">
-        <form id="chat-form" class="composer-box">
-          <div class="composer-top">
-            <label class="model-picker">
-              <span class="sr-only">Model lub asystent</span>
-              <select id="model-select" aria-label="Model lub asystent" data-tour="model-select"></select>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
-            </label>
-            <span id="composer-hint" class="composer-hint">Enter wysyła · Shift+Enter nowa linia</span>
+      <div class="main-content">
+        <section id="messages" class="messages" aria-label="Wiadomości">
+          <div id="welcome" class="welcome">
+            <h2>O co chcesz zapytać?</h2>
+            <p class="lede">Wybierz model w polu poniżej. Odpowiedź możesz skopiować albo doprecyzować pytanie.</p>
           </div>
-          <div id="attachment" class="attachment" hidden aria-live="polite">
-            <img id="attachment-preview" src="" alt="Podgląd załączonego obrazu" width="64" height="64">
-            <div class="attachment-meta">
-              <strong id="attachment-name">obraz</strong>
-              <span id="attachment-size"></span>
+        </section>
+
+        <div id="composer" class="composer">
+          <form id="chat-form" class="composer-box">
+            <div class="composer-top">
+              <label class="model-picker">
+                <span class="sr-only">Model lub asystent</span>
+                <select id="model-select" aria-label="Model lub asystent" data-tour="model-select"></select>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+              </label>
+              <span id="composer-hint" class="composer-hint">Enter wysyła · Shift+Enter nowa linia</span>
             </div>
-            <button id="remove-attachment" class="icon-btn attachment-remove" type="button" aria-label="Usuń obraz">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
+            <div id="attachment" class="attachment" hidden aria-live="polite">
+              <img id="attachment-preview" src="" alt="Podgląd załączonego obrazu" width="64" height="64">
+              <div class="attachment-meta">
+                <strong id="attachment-name">obraz</strong>
+                <span id="attachment-size"></span>
+              </div>
+              <button id="remove-attachment" class="icon-btn attachment-remove" type="button" aria-label="Usuń obraz">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <label class="sr-only" for="input">Wiadomość</label>
+            <textarea id="input" rows="1" placeholder="Napisz wiadomość…" autocomplete="off" enterkeyhint="send" data-tour="composer-input"></textarea>
+            <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+            <div class="composer-actions">
+              <button id="attach" class="icon-btn attach-btn" type="button" aria-label="Dodaj obraz lub dokument">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.3 8.3a5 5 0 01-7.1-7.1L14 4a3.5 3.5 0 015 5l-8.2 8.2a2 2 0 01-2.8-2.8l7.7-7.7"/></svg>
+              </button>
+              <button id="send" class="send-btn" type="submit" aria-label="Wyślij">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 8 6 8-16-8z"/></svg>
+              </button>
+              <button id="stop" class="send-btn stop-btn" type="button" aria-label="Zatrzymaj" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+              </button>
+            </div>
+          </form>
+          <div id="suggestions" class="suggestions" aria-label="Podpowiedzi">
+            <button type="button" data-prompt="Wyjaśnij w pięciu punktach, czym jest edge computing i kiedy ma sens.">Wyjaśnij pojęcie</button>
+            <button type="button" data-prompt="Napisz w Pythonie funkcję, która dzieli listę na paczki po n elementów. Dodaj testy.">Napisz kod</button>
+            <button type="button" data-prompt="Porównaj Tailscale Funnel i Cloudflare Tunnel do wystawienia lokalnego API. Podaj trzy różnice i rekomendację.">Porównaj opcje</button>
+            <button type="button" data-prompt="Streść poniższy pomysł w trzech zdaniach i wskaż największe ryzyko: lokalny asystent AI dla małej firmy.">Streść tekst</button>
           </div>
-          <label class="sr-only" for="input">Wiadomość</label>
-          <textarea id="input" rows="1" placeholder="Napisz wiadomość…" autocomplete="off" enterkeyhint="send" data-tour="composer-input"></textarea>
-          <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-          <div class="composer-actions">
-            <button id="attach" class="icon-btn attach-btn" type="button" aria-label="Dodaj obraz lub dokument">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.3 8.3a5 5 0 01-7.1-7.1L14 4a3.5 3.5 0 015 5l-8.2 8.2a2 2 0 01-2.8-2.8l7.7-7.7"/></svg>
-            </button>
-            <button id="send" class="send-btn" type="submit" aria-label="Wyślij">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 8 6 8-16-8z"/></svg>
-            </button>
-            <button id="stop" class="send-btn stop-btn" type="button" aria-label="Zatrzymaj" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
-            </button>
-          </div>
-        </form>
-        <div id="suggestions" class="suggestions" aria-label="Podpowiedzi">
-          <button type="button" data-prompt="Wyjaśnij w pięciu punktach, czym jest edge computing i kiedy ma sens.">Wyjaśnij pojęcie</button>
-          <button type="button" data-prompt="Napisz w Pythonie funkcję, która dzieli listę na paczki po n elementów. Dodaj testy.">Napisz kod</button>
-          <button type="button" data-prompt="Porównaj Tailscale Funnel i Cloudflare Tunnel do wystawienia lokalnego API. Podaj trzy różnice i rekomendację.">Porównaj opcje</button>
-          <button type="button" data-prompt="Streść poniższy pomysł w trzech zdaniach i wskaż największe ryzyko: lokalny asystent AI dla małej firmy.">Streść tekst</button>
+          <p class="composer-note">Odpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.</p>
         </div>
-        <p class="composer-note">Odpowiedzi mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.</p>
       </div>
     </main>
 
-    <section id="tutorial" class="tutorial" aria-labelledby="tutorial-title" hidden>
-      <div class="tutorial-head">
-        <div>
-          <p class="tutorial-kicker">Pierwsze kroki</p>
-          <h2 id="tutorial-title">Samouczek</h2>
-        </div>
-        <button id="tutorial-hide" class="text-btn" type="button">Ukryj</button>
-      </div>
-      <p class="tutorial-lede">Wykonaj zadania — odhaczą się same.</p>
-      <p id="tutorial-count" class="tutorial-count">0 z 4</p>
-      <ol id="tutorial-steps" class="tutorial-list"></ol>
-      <p id="tutorial-complete" class="tutorial-complete" hidden>Wszystkie zadania gotowe. Wróć do rozmowy, kiedy chcesz.</p>
-      <button id="tutorial-close" class="btn btn-secondary" type="button" hidden>Zamknij samouczek</button>
-      <div class="tutorial-foot">
-        <button id="tutorial-reset" class="text-btn" type="button">Zacznij od nowa</button>
-      </div>
-      <p id="tutorial-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-    </section>
+
   </div>
 
   <dialog id="settings" class="settings">
