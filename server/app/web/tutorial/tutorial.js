@@ -9,6 +9,7 @@ const tutorial = {
   open: false,
   expanded: false,
   githubAllowed: null,
+  demo: false,
   done: new Set(),
   dismissed: false,
   highlight: null,
@@ -68,7 +69,7 @@ function tutorialAnnounce(text) {
   });
 }
 
-export async function initTutorial({ events = [], githubAllowed = null } = {}) {
+export async function initTutorial({ events = [], githubAllowed = null, demo = false } = {}) {
   if (tutorial.ready) return;
   await ensureStyles();
   els = {
@@ -91,6 +92,7 @@ export async function initTutorial({ events = [], githubAllowed = null } = {}) {
   tutorial.done = new Set(saved.done);
   tutorial.dismissed = saved.dismissed;
   tutorial.githubAllowed = githubAllowed;
+  tutorial.demo = Boolean(demo);
   tutorial.ready = true;
 
   els.hide?.addEventListener("click", () => {
@@ -178,7 +180,7 @@ function tutorialRender() {
 
       const why = document.createElement("p");
       why.className = "tutorial-step-why";
-      why.textContent = step.why;
+      why.textContent = tutorial.demo && step.demoWhy ? step.demoWhy : step.why;
 
       const show = document.createElement("button");
       show.type = "button";

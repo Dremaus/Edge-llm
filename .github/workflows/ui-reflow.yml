@@ -7,6 +7,7 @@ on:
       - "server/app/web/**"
       - "docs/ui/reflow/**"
       - "docs/ui/tutorial/**"
+      - "docs/ui/demo/**"
       - "docs/ui/logged-in-a11y/test-server.py"
       - "docs/ui/logged-in-a11y/verify-report.py"
   pull_request:
@@ -14,6 +15,7 @@ on:
       - "server/app/web/**"
       - "docs/ui/reflow/**"
       - "docs/ui/tutorial/**"
+      - "docs/ui/demo/**"
       - "docs/ui/logged-in-a11y/test-server.py"
       - "docs/ui/logged-in-a11y/verify-report.py"
 
@@ -80,6 +82,11 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
             node docs/ui/tutorial/run.mjs
 
+      - name: Demo bez tokenu (zero /v1/, samouczek 4/4, 320 px)
+        run: |
+          NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
+            node docs/ui/demo/run.mjs
+
       - name: Istniejący test a11y (axe + fokus + strumień)
         run: |
           NODE_PATH="$RUNNER_TEMP/ui-deps/node_modules" \
@@ -93,6 +100,7 @@ jobs:
           cp docs/ui/reflow/report.json ui-artifacts/reflow-report.json 2>/dev/null || true
           cp docs/ui/reflow/errors-report.json ui-artifacts/errors-report.json 2>/dev/null || true
           cp docs/ui/tutorial/tutorial-report.json ui-artifacts/tutorial-report.json 2>/dev/null || true
+          cp docs/ui/demo/demo-report.json ui-artifacts/demo-report.json 2>/dev/null || true
           cp docs/ui/logged-in-a11y/qa-report.json ui-artifacts/a11y-report.json 2>/dev/null || true
           for file in \
             panel-dark-1280.jpg \
@@ -101,6 +109,13 @@ jobs:
             highlight-dark-320.jpg \
             complete-dark-1280.jpg; do
             cp "docs/ui/tutorial/${file}" "ui-artifacts/tutorial-${file}" 2>/dev/null || true
+          done
+          for file in \
+            demo-pairing-1280.jpg \
+            demo-tutorial-1280.jpg \
+            demo-complete-1280.jpg \
+            demo-320-expanded.jpg; do
+            cp "docs/ui/demo/${file}" "ui-artifacts/${file}" 2>/dev/null || true
           done
           for file in \
             320-dark-chat-503.jpg \

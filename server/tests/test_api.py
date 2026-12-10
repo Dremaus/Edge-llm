@@ -498,10 +498,38 @@ def test_web_ui_is_served_with_ui_csp():
     assert "style-src 'self'" in csp
     assert "'unsafe-inline'" not in csp
     assert "default-src 'none'" not in csp
+    assert "connect-src 'self'" in csp
     assert "style=" not in response.text.lower()
     assert "<style" not in response.text.lower()
     assert "camera=()" in response.headers["Permissions-Policy"]
     assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+
+
+def test_demo_ui_is_public_static_and_cannot_connect_to_api():
+    client, *_ = make_client()
+    response = client.get("/demo/")
+    assert response.status_code == 200
+    assert "Demo - odpowiedzi przygotowane" in response.text
+    assert "./demo.js" in response.text
+    assert "/app.js" not in response.text
+    assert "/v1/" not in response.text
+    csp = response.headers["Content-Security-Policy"]
+    assert "script-src 'self'" in csp
+    assert "style-src 'self'" in csp
+    assert "connect-src 'none'" in csp
+    assert "'unsafe-inline'" not in csp
+    assert "style=" not in response.text.lower()
+    assert "<style" not in response.text.lower()
+    script = client.get("/demo/demo.js")
+    assert "connect-src 'none'" in script.headers["Content-Security-Policy"]
+    assert "fetch(" not in script.text
+    assert "XMLHttpRequest" not in script.text
+    assert "WebSocket" not in script.text
+    assert "/v1/" not in script.text
+    # Zwykły interfejs nadal jest ekranem parowania, nie demo.
+    main = client.get("/")
+    assert "Połącz urządzenie" in main.text
+    assert "/demo/demo.js" not in main.text
 
 
 def test_meta_returns_model_roles_and_requires_auth():
