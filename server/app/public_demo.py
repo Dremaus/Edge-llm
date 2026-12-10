@@ -14,10 +14,13 @@ import ipaddress
 import math
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable, Iterable
 from typing import Any
 
 from .security.ratelimit import TokenBucket
+
+MAX_DEMO_BODY_BYTES = 8 * 1024
 
 # Allowlista jest celowo krótka. `VERSUS_PUBLIC_DEMO_MODEL` wybiera dokładnie
 # jeden model; wartość spoza mapy wyłącza demo (503), zamiast iść domyślnym
@@ -57,9 +60,12 @@ class PublicDemoLimiter:
         global_rpm: float = 5.0,
         tokens_per_min: int = 1500,
         clock: Callable[[], float] = time.time,
+        max_buckets: int = 10_000,
     ) -> None:
         self._rate = max(0.1, float(rate_per_min))
-        self._bucket = TokenBucket(rate_per_min, max(1, int(burst)), clock=clock)
+        self._burst = max(1, int(burst))
+        self._buckets: OrderedDict[str, TokenBucket] = OrderedDict()
+        self._max_buckets = max(1, int(max_buckets))
         # P4: demo nie może zjeść zapasu Groq dla profili produktów.
         self._global_rpm = min(5.0, max(0.1, float(global_rpm)))
         self._global_bucket = TokenBucket(
@@ -74,9 +80,23 @@ class PublicDemoLimiter:
         self._tokens: dict[int, tuple[float, int]] = {}
         self._next_id = 1
 
+    @property
+    def bucket_count(self) -> int:
+        with self._lock:
+            return len(self._buckets)
+
     def check(self, key: str) -> tuple[bool, int]:
         """Per IP + globalny RPM + globalny dzienny. Zwraca Retry-After."""
-        if not self._bucket.allow(key):
+        with self._lock:
+            bucket = self._buckets.get(key)
+            if bucket is None:
+                bucket = TokenBucket(self._rate, self._burst, clock=self._clock)
+                self._buckets[key] = bucket
+            else:
+                self._buckets.move_to_end(key)
+            while len(self._buckets) > self._max_buckets:
+                self._buckets.popitem(last=False)
+        if not bucket.allow("ip"):
             return False, max(1, int(math.ceil(60.0 / self._rate)))
         if not self._global_bucket.allow("global"):
             return False, max(1, int(math.ceil(60.0 / self._global_rpm)))
@@ -124,18 +144,40 @@ class PublicDemoLimiter:
                 del self._tokens[reservation]
 
 
-def resolve_client_ip(peer: str, forwarded: str, trusted: Iterable[str]) -> str:
-    """Bierze pierwszy X-Forwarded-For tylko od zaufanego proxy."""
+def resolve_client_ip(
+    peer: str,
+    cf_connecting_ip: str,
+    forwarded: str,
+    trusted: Iterable[str],
+) -> str:
+    """Ustala IP klienta bez ufania lewemu X-Forwarded-For.
+
+    - CF-Connecting-IP tylko od zaufanego bezpośredniego proxy,
+    - inaczej prawy skrajny hop XFF, pomijając zaufane proxy,
+    - nigdy lewy skrajny hop.
+    """
     peer = (peer or "unknown").strip()
-    if forwarded and _is_trusted(peer, trusted):
-        candidate = forwarded.split(",", 1)[0].strip()
-        if candidate:
-            try:
-                ipaddress.ip_address(candidate)
-            except ValueError:
-                return peer[:64]
-            return candidate[:64]
+    if not _is_trusted(peer, trusted):
+        return peer[:64]
+    candidate = _parse_ip(cf_connecting_ip)
+    if candidate:
+        return candidate[:64]
+    hops = [part.strip() for part in forwarded.split(",") if part.strip()]
+    for hop in reversed(hops):
+        clean = _parse_ip(hop)
+        if clean is None:
+            continue
+        if _is_trusted(clean, trusted):
+            continue
+        return clean[:64]
     return peer[:64]
+
+
+def _parse_ip(value: str) -> str | None:
+    try:
+        return str(ipaddress.ip_address((value or "").strip()))
+    except ValueError:
+        return None
 
 
 def _is_trusted(peer: str, trusted: Iterable[str]) -> bool:

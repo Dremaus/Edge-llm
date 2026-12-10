@@ -44,6 +44,7 @@ from .fallback import ModelFallback
 from .github import GitHubClient, GitHubError
 from .profiles import ProfileStore
 from .public_demo import (
+    MAX_DEMO_BODY_BYTES,
     PUBLIC_DEMO_ERROR,
     PUBLIC_DEMO_MODELS,
     PUBLIC_DEMO_SYSTEM,
@@ -376,6 +377,7 @@ def create_app(
         peer = request.client.host if request.client else "unknown"
         return resolve_client_ip(
             peer,
+            request.headers.get("cf-connecting-ip", ""),
             request.headers.get("x-forwarded-for", ""),
             settings.trusted_proxies,
         )
@@ -1522,7 +1524,7 @@ def create_app(
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
     # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.
     # Interaktywne demo ma osobną stronę; /demo pozostaje statycznym demem.
-    demo_dir = Path(__file__).parent / "web" / "public_demo"
+    demo_dir = Path(__file__).parent / "public_demo_web"
 
     @app.get(DEMO_CHAT_PATH)
     @app.get(DEMO_CHAT_PATH + "/")
@@ -1546,13 +1548,25 @@ def create_app(
         """Anonimowy czat demo: bez tokenu, bez zapisu i bez narzędzi."""
         if not settings.public_demo_enabled:
             raise HTTPException(404, "Not Found")
-        key = demo_client_key(request)
-        allowed, retry_after = demo_limiter.check(key)
-        if not allowed:
+        content_type = (
+            request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        )
+        if content_type != "application/json":
             return JSONResponse(
-                {"error": PUBLIC_DEMO_ERROR, "code": "rate_limited"},
-                429,
-                headers={"Retry-After": str(retry_after)},
+                {"error": "Wymagany Content-Type: application/json"}, 415
+            )
+        raw_length = request.headers.get("content-length")
+        if raw_length is None:
+            return JSONResponse({"error": "Wymagany Content-Length"}, 411)
+        try:
+            length = int(raw_length)
+        except ValueError:
+            return JSONResponse({"error": "Nieprawidłowy Content-Length"}, 400)
+        if length < 0:
+            return JSONResponse({"error": "Nieprawidłowy Content-Length"}, 400)
+        if length > MAX_DEMO_BODY_BYTES:
+            return JSONResponse(
+                {"error": "Zapytanie demo jest za duże"}, 413
             )
         if not public_demo_ready():
             return JSONResponse(
@@ -1570,6 +1584,15 @@ def create_app(
             )
         except DemoValidationError as exc:
             return JSONResponse({"error": str(exc)}, 400)
+
+        key = demo_client_key(request)
+        allowed, retry_after = demo_limiter.check(key)
+        if not allowed:
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "rate_limited"},
+                429,
+                headers={"Retry-After": str(retry_after)},
+            )
 
         payload: list[dict[str, Any]] = [
             {"role": "system", "content": PUBLIC_DEMO_SYSTEM}
@@ -1633,14 +1656,13 @@ def create_app(
             return JSONResponse(
                 {"error": PUBLIC_DEMO_ERROR, "code": "upstream"}, 503
             )
-        finally:
-            demo_limiter.settle(reservation, actual_tokens)
 
         reply = mask_all(content or "").strip()
         if not reply:
             return JSONResponse(
                 {"error": PUBLIC_DEMO_ERROR, "code": "empty"}, 503
             )
+        demo_limiter.settle(reservation, actual_tokens)
         # Logujemy tylko rozmiar; treść pytania i odpowiedzi nie trafia do logów.
         log.info("public demo ok chars=%s", len(reply))
         return JSONResponse({"reply": reply, "demo": True})
