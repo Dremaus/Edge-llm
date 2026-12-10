@@ -295,6 +295,48 @@ Statyczne `/versus/demo` zwykle już działa przez istniejący route. `handle_pa
 musi zdjąć `/versus`, bo aplikacja oczekuje `/demo/chat` i `/v1/demo/chat`.
 Bez zdejmowania prefiksu trzeba użyć odpowiedniego `uri strip_prefix /versus`.
 
+## Poranna lista właściciela
+
+1. **Stan wszystkich produktów** (tylko odczyt, bez tokenów i zmian):
+
+   ```bash
+   cd <katalog-repozytorium>/deploy/acer
+   ./connect-product.sh --check-all
+   ```
+
+   Tabela pokazuje `env_file` (tak/NIE), token w env (`jest`/`brak`, bez
+   wartości), profil w `app-profiles.json` i stan kontenera. `NIE` przy
+   `env_file` oznacza, że najpierw potrzebny jest PR w home-server.
+
+2. **Pilot OSK**, potem kolejne produkty — po jednym:
+
+   ```bash
+   sudo ./connect-product.sh osk --dry-run
+   sudo ./connect-product.sh osk --apply
+   # po sprawdzeniu OSK:
+   sudo ./connect-product.sh signalsend --dry-run
+   sudo ./connect-product.sh signalsend --apply
+   ```
+
+   Nie uruchamiaj `--apply` dla wszystkich naraz. Najpierw OSK na fikcyjnych
+   danych, potem SignalSend i kolejne produkty.
+
+3. **Sprawdź status produktu** po `--apply`, np. właściwy endpoint
+   `/api/.../status` (dla OSK `/api/health`):
+
+   ```bash
+   curl -fsS http://<produkt>/api/.../status
+   ```
+
+4. **Jeśli produkt nie działa**, wycofaj tylko ten produkt:
+
+   ```bash
+   sudo ./connect-product.sh <aplikacja> --rollback
+   ```
+
+   Rollback przywraca profil, env i compose Versus oraz unieważnia token
+   utworzony przez skrypt.
+
 ## Limity i dane
 
 Każdy profil produktu ma:

@@ -40,12 +40,16 @@ STATE_ROOT="${VERSUS_STATE_DIR:-/opt/fleet/state/product-connect}"
 DOCKER_BIN="${DOCKER_BIN:-docker}"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
+APPS=(signalsend signalsend-demo osk serwispro eskarbonka epapug osiedle)
+
 usage() {
   cat >&2 <<'EOF'
-Użycie: connect-product.sh <aplikacja> [--dry-run|--apply|--rollback]
+Użycie: connect-product.sh --check-all
+        connect-product.sh <aplikacja> [--dry-run|--apply|--rollback]
 
 Aplikacje: signalsend, signalsend-demo, osk, serwispro, eskarbonka, epapug, osiedle
 Domyślnie: --dry-run. --apply zmienia pliki i restartuje tylko ten produkt.
+--check-all: tylko odczyt stanu wszystkich aplikacji.
 Fleet Tech nie działa na Acerze; ten skrypt go nie obsługuje.
 EOF
 }
@@ -116,6 +120,73 @@ env_token_key() {
     osiedle) printf 'OSIEDLE_VERSUS_TOKEN' ;;
     *) die "brak mapy tokenu dla $1" ;;
   esac
+}
+
+token_in_env_status() {
+  local env_file="$1" key="$2" count
+  if [ ! -f "$env_file" ]; then
+    printf 'brak'
+    return 0
+  fi
+  # Tylko liczba linii z nazwą klucza; wartość nigdy nie jest czytana.
+  count="$(grep -c -- "^${key}=" "$env_file" 2>/dev/null || true)"
+  case "${count:-0}" in
+    0|"") printf 'brak' ;;
+    *) printf 'jest' ;;
+  esac
+}
+
+profile_in_store_status() {
+  local app="$1"
+  if [ ! -f "$PROFILES_FILE" ]; then
+    printf 'nie'
+    return 0
+  fi
+  "$PYTHON_BIN" - "$PROFILES_FILE" "$app" <<'PY'
+import json
+import sys
+
+try:
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        data = json.load(handle)
+except (OSError, ValueError):
+    print("nie")
+    raise SystemExit(0)
+apps = data.get("apps") if isinstance(data, dict) else None
+print("tak" if isinstance(apps, dict) and sys.argv[2] in apps else "nie")
+PY
+}
+
+container_health_status() {
+  local app="$1" service id state
+  service="$(service_name "$app")"
+  id="$("$DOCKER_BIN" ps \
+    --filter "label=com.docker.compose.project=$FLEET_PROJECT" \
+    --filter "label=com.docker.compose.service=$service" \
+    --format '{{.ID}}' 2>/dev/null | sed -n '1p' || true)"
+  if [ -z "$id" ]; then
+    printf 'nie'
+    return 0
+  fi
+  state="$("$DOCKER_BIN" inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id" 2>/dev/null || true)"
+  case "$state" in
+    healthy|running) printf 'tak' ;;
+    *) printf 'nie' ;;
+  esac
+}
+
+check_all() {
+  local app env_file env_status token_status profile_status health_status
+  printf 'aplikacja | env_file | token w env | profil | kontener healthy\n'
+  for app in "${APPS[@]}"; do
+    env_file="$(env_file_for "$app")"
+    if [ -f "$env_file" ]; then env_status="tak"; else env_status="NIE"; fi
+    token_status="$(token_in_env_status "$env_file" "$(env_token_key "$app")")"
+    profile_status="$(profile_in_store_status "$app")"
+    health_status="$(container_health_status "$app")"
+    printf '%s | %s | %s | %s | %s\n' \
+      "$app" "$env_status" "$token_status" "$profile_status" "$health_status"
+  done
 }
 
 state_file_for() {
@@ -785,6 +856,14 @@ do_rollback() {
 }
 
 main() {
+  if [ "${1:-}" = "--check-all" ]; then
+    if [ "$#" -ne 1 ]; then
+      usage
+      die "--check-all nie przyjmuje aplikacji"
+    fi
+    check_all
+    exit 0
+  fi
   APP="${1:-}"
   [ -n "$APP" ] || { usage; exit 2; }
   case "$APP" in
