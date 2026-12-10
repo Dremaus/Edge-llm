@@ -56,6 +56,19 @@ DOCKER_STUB = """#!/usr/bin/env bash
 set -eu
 printf 'docker %s\\n' "$*" >> "${STUB_LOG:?}"
 
+if [ "${1:-}" = "ps" ]; then
+  service=""
+  for arg in "$@"; do
+    case "$arg" in
+      label=com.docker.compose.service=*) service="${arg#*=}" ;;
+    esac
+  done
+  if [ -n "$service" ]; then
+    printf 'cid-%s\\n' "$service"
+  fi
+  exit 0
+fi
+
 if [ "${1:-}" = "compose" ]; then
   joined=" $* "
   case "$joined" in
@@ -598,3 +611,59 @@ def test_unknown_app_is_rejected(harness: Harness) -> None:
     result = harness.run("nieznany", "--dry-run")
     assert result.returncode != 0
     assert "nieznana aplikacja" in result.stderr
+
+
+def test_check_all_reports_table_and_does_not_write(harness: Harness) -> None:
+    harness.env_file_for("osk").write_text(
+        f"OSK_VERSUS_URL=http://versus:8088\nOSK_VERSUS_TOKEN={TOKEN}\nOTHER=1\n",
+        encoding="utf-8",
+    )
+    harness.profiles_file.write_text(
+        json.dumps(
+            {
+                "apps": {
+                    "osk": {
+                        "name": "OSK",
+                        "system": "test",
+                        "models": ["m"],
+                    },
+                    "signalsend": {
+                        "name": "SignalSend",
+                        "system": "test",
+                        "models": ["m"],
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    watched = [
+        harness.profiles_file,
+        harness.env_file_for("osk"),
+        harness.versus_compose,
+    ]
+    before = {str(path): path.read_bytes() for path in watched}
+
+    result = harness.run("--check-all")
+
+    assert result.returncode == 0, result.stderr
+    assert "aplikacja | env_file | token w env | profil | kontener healthy" in result.stdout
+
+    def row(app: str) -> list[str]:
+        line = next(
+            line for line in result.stdout.splitlines() if line.startswith(f"{app} | ")
+        )
+        return [part.strip() for part in line.split("|")]
+
+    assert row("osk") == ["osk", "tak", "jest", "tak", "tak"]
+    assert row("signalsend") == ["signalsend", "NIE", "brak", "tak", "tak"]
+    assert row("serwispro") == ["serwispro", "NIE", "brak", "nie", "tak"]
+    assert TOKEN not in result.stdout
+    assert TOKEN not in result.stderr
+    assert "add-service" not in harness.log_text()
+    assert "up -d" not in harness.log_text()
+
+    after = {str(path): path.read_bytes() for path in watched}
+    assert after == before
+    assert list(harness.state.iterdir()) == []
+    assert list(harness.backups.iterdir()) == []
