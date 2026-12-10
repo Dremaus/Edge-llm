@@ -10,10 +10,11 @@ Demo jest celowo oddzielone od API urządzeń:
 
 from __future__ import annotations
 
+import ipaddress
 import math
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from .security.ratelimit import TokenBucket
@@ -46,27 +47,39 @@ class DemoValidationError(ValueError):
 
 
 class PublicDemoLimiter:
-    """Limit per IP (token bucket) + globalny dzienny licznik w pamięci."""
+    """Limit per IP, globalny RPM, globalny TPM i globalny dzienny licznik."""
 
     def __init__(
         self,
         rate_per_min: float,
         burst: int,
         daily_calls: int,
+        global_rpm: float = 5.0,
+        tokens_per_min: int = 1500,
         clock: Callable[[], float] = time.time,
     ) -> None:
         self._rate = max(0.1, float(rate_per_min))
         self._bucket = TokenBucket(rate_per_min, max(1, int(burst)), clock=clock)
-        self._daily_limit = max(0, int(daily_calls))
+        # P4: demo nie może zjeść zapasu Groq dla profili produktów.
+        self._global_rpm = min(5.0, max(0.1, float(global_rpm)))
+        self._global_bucket = TokenBucket(
+            self._global_rpm, max(1, int(self._global_rpm)), clock=clock
+        )
+        self._tpm = min(1500, max(0, int(tokens_per_min)))
+        self._daily_limit = min(200, max(0, int(daily_calls)))
         self._clock = clock
         self._lock = threading.Lock()
         self._day = -1
         self._count = 0
+        self._tokens: dict[int, tuple[float, int]] = {}
+        self._next_id = 1
 
     def check(self, key: str) -> tuple[bool, int]:
-        """Zwraca (dozwolone, Retry-After w sekundach)."""
+        """Per IP + globalny RPM + globalny dzienny. Zwraca Retry-After."""
         if not self._bucket.allow(key):
             return False, max(1, int(math.ceil(60.0 / self._rate)))
+        if not self._global_bucket.allow("global"):
+            return False, max(1, int(math.ceil(60.0 / self._global_rpm)))
         now = self._clock()
         day = int(now // 86400)
         with self._lock:
@@ -77,6 +90,84 @@ class PublicDemoLimiter:
                 return False, max(1, int(math.ceil(86400 - (now % 86400))))
             self._count += 1
         return True, 0
+
+    def reserve_tokens(self, tokens: int) -> tuple[bool, int, int | None]:
+        """Rezerwuje budżet TPM przed wywołaniem modelu."""
+        reserve = max(1, int(tokens))
+        now = self._clock()
+        with self._lock:
+            self._prune(now)
+            if self._tpm <= 0:
+                return False, 60, None
+            used = sum(value for _, value in self._tokens.values())
+            if used + reserve > self._tpm:
+                oldest = min((ts for ts, _ in self._tokens.values()), default=now)
+                retry = max(1, int(math.ceil(60.0 - (now - oldest))))
+                return False, retry, None
+            reservation = self._next_id
+            self._next_id += 1
+            self._tokens[reservation] = (now, reserve)
+            return True, 0, reservation
+
+    def settle(self, reservation: int | None, tokens: int) -> None:
+        """Po odpowiedzi zamienia rezerwację na rzeczywiste zużycie tokenów."""
+        if reservation is None:
+            return
+        with self._lock:
+            event = self._tokens.get(reservation)
+            if event is not None:
+                self._tokens[reservation] = (event[0], max(0, int(tokens)))
+
+    def _prune(self, now: float) -> None:
+        for reservation, (ts, _) in list(self._tokens.items()):
+            if now - ts >= 60:
+                del self._tokens[reservation]
+
+
+def resolve_client_ip(peer: str, forwarded: str, trusted: Iterable[str]) -> str:
+    """Bierze pierwszy X-Forwarded-For tylko od zaufanego proxy."""
+    peer = (peer or "unknown").strip()
+    if forwarded and _is_trusted(peer, trusted):
+        candidate = forwarded.split(",", 1)[0].strip()
+        if candidate:
+            try:
+                ipaddress.ip_address(candidate)
+            except ValueError:
+                return peer[:64]
+            return candidate[:64]
+    return peer[:64]
+
+
+def _is_trusted(peer: str, trusted: Iterable[str]) -> bool:
+    for item in trusted:
+        item = item.strip()
+        if not item:
+            continue
+        if "/" in item:
+            try:
+                if ipaddress.ip_address(peer) in ipaddress.ip_network(item, strict=False):
+                    return True
+            except ValueError:
+                continue
+        else:
+            try:
+                if ipaddress.ip_address(peer) == ipaddress.ip_address(item):
+                    return True
+            except ValueError:
+                # TestClient używa nazwy "testclient"; dopuszczamy dokładne dopasowanie.
+                if peer == item:
+                    return True
+    return False
+
+
+def estimate_tokens(messages: Iterable[dict[str, Any]]) -> int:
+    """Konserwatywny szacunek tokenów: 3 znaki na token, minimum 1."""
+    total = 0
+    for message in messages:
+        content = message.get("content") if isinstance(message, dict) else ""
+        if isinstance(content, str):
+            total += max(1, int(math.ceil(len(content) / 3)))
+    return max(1, total)
 
 
 def parse_demo_body(body: Any, max_messages: int, max_chars: int) -> list[dict[str, str]]:

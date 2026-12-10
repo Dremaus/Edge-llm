@@ -49,7 +49,9 @@ from .public_demo import (
     PUBLIC_DEMO_SYSTEM,
     DemoValidationError,
     PublicDemoLimiter,
+    estimate_tokens,
     parse_demo_body,
+    resolve_client_ip,
 )
 from .thinking import apply_thinking, is_reasoning_active, strip_reasoning_fields
 from .llm import LLMClient, OllamaClient
@@ -132,13 +134,19 @@ UI_CSP = (
     "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
     "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
-# Publiczne demo jest jedyną stroną, która może łączyć się z API.
+# Statyczne demo pozostaje bez dostępu do API; interaktywne demo ma osobną stronę.
 DEMO_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; "
+    "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+)
+DEMO_CHAT_CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; "
     "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
     "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
 DEMO_PATH = "/demo"
+DEMO_CHAT_PATH = "/demo/chat"
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -258,6 +266,8 @@ def create_app(
         settings.public_demo_rate_per_min,
         settings.public_demo_burst,
         settings.public_demo_daily_calls,
+        settings.public_demo_global_rpm,
+        settings.public_demo_tokens_per_min,
     )
     web_origins = {
         origin.strip()
@@ -305,11 +315,12 @@ def create_app(
     async def guard(request: Request, call_next):
         origin = request.headers.get("origin")
         is_web = request.url.path == "/v1/web/ask"
-        is_demo_path = request.url.path == DEMO_PATH or request.url.path.startswith(
+        is_demo_chat = request.url.path == DEMO_CHAT_PATH or request.url.path.startswith(
+            DEMO_CHAT_PATH + "/"
+        )
+        is_demo_static = request.url.path == DEMO_PATH or request.url.path.startswith(
             DEMO_PATH + "/"
         )
-        if is_demo_path and not settings.public_demo_enabled:
-            return JSONResponse({"error": "Not Found"}, 404, headers=SECURITY_HEADERS)
         if is_web and origin:
             if origin not in web_origins:
                 return JSONResponse(
@@ -334,12 +345,13 @@ def create_app(
             return JSONResponse({"error": "Wymagany nagłówek Content-Length"}, 411, headers=SECURITY_HEADERS)
         response = await call_next(request)
         is_api = request.url.path.startswith("/v1/") or request.url.path in ("/health", "/ready")
-        is_demo = is_demo_path
         for key, value in SECURITY_HEADERS.items():
             if key == "Content-Security-Policy":
                 if is_api:
                     value = API_CSP
-                elif is_demo:
+                elif is_demo_chat:
+                    value = DEMO_CHAT_CSP
+                elif is_demo_static:
                     value = DEMO_CSP
                 else:
                     value = UI_CSP
@@ -359,6 +371,14 @@ def create_app(
             if candidate:
                 return candidate[:64]
         return request.client.host if request.client else "unknown"
+
+    def demo_client_key(request: Request) -> str:
+        peer = request.client.host if request.client else "unknown"
+        return resolve_client_ip(
+            peer,
+            request.headers.get("x-forwarded-for", ""),
+            settings.trusted_proxies,
+        )
 
     def public_demo_ready() -> bool:
         if not settings.public_demo_enabled or demo_provider is None:
@@ -1501,17 +1521,17 @@ def create_app(
 
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
     # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.
-    # Publiczne demo: strona i API. Bez flagi wszystkie ścieżki /demo* są 404.
+    # Interaktywne demo ma osobną stronę; /demo pozostaje statycznym demem.
     demo_dir = Path(__file__).parent / "web" / "public_demo"
 
-    @app.get(DEMO_PATH)
-    @app.get(DEMO_PATH + "/")
+    @app.get(DEMO_CHAT_PATH)
+    @app.get(DEMO_CHAT_PATH + "/")
     async def public_demo_page():
         if not settings.public_demo_enabled:
             raise HTTPException(404, "Not Found")
         return FileResponse(demo_dir / "index.html", media_type="text/html")
 
-    @app.get(DEMO_PATH + "/{asset}")
+    @app.get(DEMO_CHAT_PATH + "/{asset}")
     async def public_demo_asset(asset: str):
         if not settings.public_demo_enabled:
             raise HTTPException(404, "Not Found")
@@ -1526,7 +1546,7 @@ def create_app(
         """Anonimowy czat demo: bez tokenu, bez zapisu i bez narzędzi."""
         if not settings.public_demo_enabled:
             raise HTTPException(404, "Not Found")
-        key = client_key(request)
+        key = demo_client_key(request)
         allowed, retry_after = demo_limiter.check(key)
         if not allowed:
             return JSONResponse(
@@ -1559,16 +1579,45 @@ def create_app(
             for item in messages
         )
         client = demo_client if demo_client is not None else llm
-        try:
-            content = await asyncio.wait_for(
-                client.complete(
-                    demo_model,
-                    payload,
-                    max_tokens=settings.public_demo_max_tokens,
-                    temperature=0.3,
-                ),
-                timeout=settings.public_demo_timeout_s,
+        reserve = settings.public_demo_max_tokens + estimate_tokens(payload)
+        allowed, retry_after, reservation = demo_limiter.reserve_tokens(reserve)
+        if not allowed:
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "rate_limited"},
+                429,
+                headers={"Retry-After": str(retry_after)},
             )
+
+        actual_tokens = 0
+        try:
+            usage_getter = getattr(client, "complete_usage", None)
+            if usage_getter is not None:
+                content, usage = await asyncio.wait_for(
+                    usage_getter(
+                        demo_model,
+                        payload,
+                        max_tokens=settings.public_demo_max_tokens,
+                        temperature=0.3,
+                    ),
+                    timeout=settings.public_demo_timeout_s,
+                )
+                if isinstance(usage, dict):
+                    actual_tokens = int(usage.get("prompt_tokens", 0) or 0) + int(
+                        usage.get("completion_tokens", 0) or 0
+                    )
+            else:
+                content = await asyncio.wait_for(
+                    client.complete(
+                        demo_model,
+                        payload,
+                        max_tokens=settings.public_demo_max_tokens,
+                        temperature=0.3,
+                    ),
+                    timeout=settings.public_demo_timeout_s,
+                )
+                actual_tokens = estimate_tokens(payload) + estimate_tokens(
+                    [{"content": content or ""}]
+                )
         except asyncio.TimeoutError:
             log.warning("public demo timeout")
             return JSONResponse(
@@ -1584,6 +1633,8 @@ def create_app(
             return JSONResponse(
                 {"error": PUBLIC_DEMO_ERROR, "code": "upstream"}, 503
             )
+        finally:
+            demo_limiter.settle(reservation, actual_tokens)
 
         reply = mask_all(content or "").strip()
         if not reply:

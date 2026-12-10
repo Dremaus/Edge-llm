@@ -181,8 +181,10 @@ Acera.
 
 ## Publiczne demo
 
-Demo jest domyślnie wyłączone. Bez `VERSUS_PUBLIC_DEMO=1` trasy `/demo` i
-`/v1/demo/chat` zwracają 404, a reszta API działa jak dotychczas.
+Demo jest domyślnie wyłączone. Bez `VERSUS_PUBLIC_DEMO=1` interaktywna strona
+`/demo/chat` i API `/v1/demo/chat` zwracają 404. Dotychczasowe statyczne demo
+`/demo` i `/demo/*` nadal działa bez zmian. Po włączeniu flagi statyczne demo
+też zostaje, a interaktywne jest dostępne pod `/demo/chat`.
 
 ### Włączenie na Acerze
 
@@ -193,6 +195,8 @@ VERSUS_PUBLIC_DEMO=1
 VERSUS_PUBLIC_DEMO_MODEL=qwen/qwen3.8-27b
 VERSUS_PUBLIC_DEMO_RATE_PER_MIN=3
 VERSUS_PUBLIC_DEMO_BURST=2
+VERSUS_PUBLIC_DEMO_GLOBAL_RPM=5
+VERSUS_PUBLIC_DEMO_TOKENS_PER_MIN=1500
 VERSUS_PUBLIC_DEMO_DAILY_CALLS=200
 ```
 
@@ -218,10 +222,26 @@ VERSUS_PUBLIC_DEMO_TIMEOUT_S=30
 ```
 
 `VERSUS_PUBLIC_DEMO_RATE_PER_MIN` i `VERSUS_PUBLIC_DEMO_BURST` obowiązują per
-IP. `VERSUS_PUBLIC_DEMO_DAILY_CALLS` to globalny limit na dobę. Po przekroczeniu
-API zwraca `429` z `Retry-After`, a strona pokazuje „Asystent chwilowo
-niedostępny”. Liczniki są tylko w pamięci i zerują się po restarcie; dzienny
-licznik resetuje się o północy UTC.
+IP. `VERSUS_PUBLIC_DEMO_GLOBAL_RPM` (max 5) i
+`VERSUS_PUBLIC_DEMO_TOKENS_PER_MIN` (max 1500) są wspólne dla całego demo.
+`VERSUS_PUBLIC_DEMO_DAILY_CALLS` (max 200) to globalny limit na dobę. Po
+przekroczeniu API zwraca `429` z `Retry-After`, a strona pokazuje „Asystent
+chwilowo niedostępny”.
+
+Budżet Groq jest wspólny: 30 RPM, 8 000 TPM i 1 000 zapytań dziennie. Siedem
+profili produktów zajmuje 21 RPM, 5 600 TPM i 700 wywołań, więc demo dostaje
+maksymalnie 5 RPM, 1 500 TPM i 200 wywołań dziennie. Wartości w env mogą być
+niższe; powyższe maksima są twardo egzekwowane w kodzie. Dzięki temu demo nie
+zabiera zapasu produktom.
+
+Limity per IP i globalne są tylko w pamięci i **zerują się po restarcie**.
+Dzienny licznik resetuje się o północy UTC.
+
+Za Caddy `request.client.host` to adres Caddy, a nie użytkownika. Dlatego
+`X-Forwarded-For` jest używany tylko wtedy, gdy bezpośredni peer jest na liście
+`VERSUS_TRUSTED_PROXIES` (IP lub CIDR, po przecinku). Domyślnie są to
+`127.0.0.1,::1`. Jeśli Caddy działa w kontenerze, dopisz jego adres lub CIDR;
+bez tego wszyscy użytkownicy dzielą limit jednego adresu Caddy.
 
 Demo nie wymaga parowania ani tokenu urządzenia, nie ma dostępu do plików,
 repozytoriów, pamięci ani narzędzi i nie zapisuje rozmów, plików ani treści w
@@ -235,7 +255,7 @@ demo działa bez zmian. Jeśli Caddy ma tylko wybrane ścieżki, trzeba dodać
 trasę (opis, nie zmiana w tym PR):
 
 ```caddyfile
-handle_path /versus/demo* {
+handle_path /versus/demo/chat* {
     reverse_proxy versus:8088
 }
 handle_path /versus/v1/demo/* {
@@ -243,9 +263,9 @@ handle_path /versus/v1/demo/* {
 }
 ```
 
-`handle_path` musi zdjąć `/versus`, bo aplikacja oczekuje `/demo` i
-`/v1/demo/chat`. Bez zdejmowania prefiksu trzeba użyć odpowiedniego
-`uri strip_prefix /versus`.
+Statyczne `/versus/demo` zwykle już działa przez istniejący route. `handle_path`
+musi zdjąć `/versus`, bo aplikacja oczekuje `/demo/chat` i `/v1/demo/chat`.
+Bez zdejmowania prefiksu trzeba użyć odpowiedniego `uri strip_prefix /versus`.
 
 ## Limity i dane
 

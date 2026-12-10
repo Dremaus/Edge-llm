@@ -505,11 +505,14 @@ def test_web_ui_is_served_with_ui_csp():
     assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
 
 
-def test_demo_routes_are_hidden_without_public_demo_flag():
+def test_static_demo_stays_public_and_only_api_is_hidden_without_flag():
     client, *_ = make_client(public_demo_enabled=False)
-    assert client.get("/demo/").status_code == 404
-    assert client.get("/demo/demo.js").status_code == 404
+    page = client.get("/demo/")
+    assert page.status_code == 200
+    assert "Demo - odpowiedzi przygotowane" in page.text
+    assert client.get("/demo/demo.js").status_code == 200
     assert client.post("/v1/demo/chat", json={"message": "x"}).status_code == 404
+    assert client.get("/demo/chat").status_code == 404
     # Zwykły interfejs nadal jest ekranem parowania, nie demo.
     main = client.get("/")
     assert "Połącz urządzenie" in main.text
