@@ -114,12 +114,12 @@
       "locale": "pl",
       "notice": "Szkic AI do zatwierdzenia. Dane mieszkańców tylko lokalnie. Dane produkcyjne: Groq."
     },
-    "fleettech": {
-      "name": "Fleet Tech",
-      "system": "Jesteś asystentem diagnostyki Fleet Tech. Odpowiadasz wyłącznie na podstawie odczytów i dokumentacji z sekcji DANE. Nie proponujesz sterowania pojazdem ani zdalnych komend. Gdy danych brakuje, piszesz wprost: brak danych. Odpowiadasz po polsku, krótko i technicznie.",
+    "signalsend-demo": {
+      "name": "SignalSend (demo)",
+      "system": "Jesteś redaktorem odpowiedzi B2B w SignalSend. Piszesz po polsku, krótko, rzeczowo i uprzejmie. Używasz wyłącznie faktów z sekcji DANE. Nie wymyślasz klientów, liczb, terminów, referencji ani obietnic. Szkic zatwierdza człowiek; nic nie jest wysyłane automatycznie. To demo na fikcyjnych danych.",
       "models": ["qwen/qwen3.8-27b"],
       "provider": "groq",
-      "data_class": "production",
+      "data_class": "demo",
       "max_tokens": 1200,
       "temperature": 0.2,
       "rate_per_min": 3,
@@ -131,7 +131,7 @@
       "redact": true,
       "allow_identifiers": false,
       "locale": "pl",
-      "notice": "Diagnostyka tylko do odczytu. Brak sterowania pojazdem. Dane produkcyjne: Groq."
+      "notice": "Demo na fikcyjnych danych. Szkic AI wymaga zatwierdzenia. Dane demo: Groq."
     }
   }
 }

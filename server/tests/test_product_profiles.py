@@ -9,7 +9,15 @@ from app.profiles import load_profiles
 
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS_FILE = ROOT / "deploy" / "acer" / "app-profiles.products.json"
-APPS = {"signalsend", "osk", "serwispro", "eskarbonka", "epapug", "osiedle", "fleettech"}
+APPS = {
+    "signalsend",
+    "signalsend-demo",
+    "osk",
+    "serwispro",
+    "eskarbonka",
+    "epapug",
+    "osiedle",
+}
 
 
 def test_products_file_has_all_apps_groq_only_and_no_secrets() -> None:
@@ -25,7 +33,8 @@ def test_products_file_has_all_apps_groq_only_and_no_secrets() -> None:
         assert profile.scopes == ("chat",)
 
     assert profiles["osk"].data_class == "demo"
-    for key in APPS - {"osk"}:
+    assert profiles["signalsend-demo"].data_class == "demo"
+    for key in APPS - {"osk", "signalsend-demo"}:
         assert profiles[key].data_class == "production"
 
     for marker in ("gsk_", "nvapi-", "vs_", "sk-"):
