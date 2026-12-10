@@ -1,0 +1,166 @@
+name: Versus image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publikuj obraz do GHCR"
+        required: false
+        default: false
+        type: boolean
+      first_publish_ack:
+        description: "Potwierdzam pierwszą publikację i sprawdzę prywatność pakietu"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: versus-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/dremaus/versus-online
+
+jobs:
+  image:
+    name: Build, smoke, publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set image tag
+        id: vars
+        run: echo "sha7=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up buildx
+        uses: docker/setup-buildx-action@f7ce87c1d6bead3e36075b2ce75da1f6cc28aaca # v3.9.0
+
+      - name: Log in to GHCR
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build image
+        run: |
+          set -euo pipefail
+          docker buildx build \
+            --file server/Dockerfile \
+            --tag "${IMAGE}:${{ steps.vars.outputs.sha7 }}" \
+            --tag "${IMAGE}:main" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.title=Versus" \
+            --label "org.opencontainers.image.description=Versus online" \
+            --load \
+            server
+
+      - name: Smoke test image
+        run: |
+          set -euo pipefail
+          ref="${{ env.IMAGE }}:${{ steps.vars.outputs.sha7 }}"
+          data="$RUNNER_TEMP/versus-smoke"
+          rm -rf "$data"
+          mkdir -p "$data/files" "$data/sandbox"
+          chmod -R 0777 "$data"
+
+          [ "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.source" }}' "$ref")" = "https://github.com/${GITHUB_REPOSITORY}" ]
+          [ "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$ref")" = "${GITHUB_SHA}" ]
+
+          docker rm -f versus-smoke >/dev/null 2>&1 || true
+          docker run -d --name versus-smoke \
+            -p 127.0.0.1:18088:8088 \
+            -v "$data:/data" \
+            -e EDGE_PROVIDER=ollama \
+            -e EDGE_PUBLIC_DEMO=0 \
+            -e EDGE_APP_PROFILES_FILE=/data/app-profiles.json \
+            "$ref" >/dev/null
+          trap 'status=$?; if [ "$status" -ne 0 ]; then docker logs versus-smoke || true; fi; docker rm -f versus-smoke >/dev/null 2>&1 || true; exit "$status"' EXIT
+
+          state=""
+          for _ in $(seq 1 60); do
+            state="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' versus-smoke 2>/dev/null || true)"
+            [ "$state" = "healthy" ] && break
+            sleep 2
+          done
+          if [ "$state" != "healthy" ]; then
+            echo "container health: ${state:-brak}"
+            exit 1
+          fi
+
+          health="$(curl -fsS http://127.0.0.1:18088/health)"
+          echo "$health"
+          echo "$health" | grep -q '"status":"ok"'
+
+          demo_code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18088/demo/)"
+          [ "$demo_code" = "200" ] || { echo "GET /demo/ = $demo_code"; exit 1; }
+
+          api_code="$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json' --data '{"message":"smoke"}' \
+            http://127.0.0.1:18088/v1/demo/chat)"
+          [ "$api_code" = "404" ] || { echo "POST /v1/demo/chat = $api_code"; exit 1; }
+
+      - name: Publish requires main
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error title=Publikacja::workflow_dispatch z publish=true jest dozwolony tylko z gałęzi main"
+          exit 1
+
+      - name: Check package visibility
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FIRST_PUBLISH_ACK: ${{ inputs.first_publish_ack }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER}"
+          package="versus-online"
+          response="$(mktemp)"
+          status="$(curl -sS -o "$response" -w '%{http_code}' \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/users/${owner}/packages/container/${package}")"
+          case "$status" in
+            200)
+              visibility="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("visibility", ""))' "$response")"
+              if [ "$visibility" != "private" ]; then
+                echo "::error title=Publikacja::Pakiet ${package} ma visibility=${visibility:-brak}; oczekiwano private. Nie publikuję."
+                exit 1
+              fi
+              echo "Pakiet ${package}: private"
+              ;;
+            404)
+              if [ "${FIRST_PUBLISH_ACK:-false}" != "true" ]; then
+                echo "::error title=Publikacja::Brak pakietu ${package}. Pierwsza publikacja wymaga first_publish_ack=true."
+                exit 1
+              fi
+              echo "Brak pakietu ${package}; first_publish_ack=true, pozwalam na pierwszy push."
+              ;;
+            *)
+              echo "::error title=Publikacja::Nie można sprawdzić pakietu ${package}: HTTP ${status}"
+              exit 1
+              ;;
+          esac
+
+      - name: Push image
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          docker push "${{ env.IMAGE }}:${{ steps.vars.outputs.sha7 }}"
+          docker push "${{ env.IMAGE }}:main"

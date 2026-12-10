@@ -17,6 +17,10 @@
 
 ## Deploy / aktualizacja
 
+> Zalecana ścieżka to obraz z GHCR (`:<sha7>` z workflow **Versus image**),
+> opisany w [DEPLOY_ACER.md](DEPLOY_ACER.md). Lokalny build poniżej jest tylko
+> awaryjny.
+
 Z Lenovo (klucz `fleet_vps_admin`):
 
 ```powershell
