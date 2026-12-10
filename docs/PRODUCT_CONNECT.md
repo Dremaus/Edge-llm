@@ -158,6 +158,95 @@ Compose czyta pliki `env_file` przy każdym uruchomieniu, więc zmienne zapisane
 przez `connect-product.sh` przetrwają aktualizację. Warunkiem jest wpis
 `env_file` w usłudze; dlatego `--apply` odmawia pracy, gdy go brakuje.
 
+## Fleet Tech na VPS
+
+Fleet Tech nie działa na Acerze i nie ma go w usługach `fleet-home`. Jego
+publiczny Versus to `https://dremauslab.pl/versus`.
+
+Token usługowy tworzy właściciel na VPS, nie `connect-product.sh`:
+
+```bash
+docker exec versus python -m app.security.tokens add-service fleettech "Fleet Tech" --scopes chat --out /tmp/fleettech.token
+```
+
+Token jest w pliku `0600` w kontenerze. Przenieś go do env aplikacji Fleet Tech,
+usuń plik i nie wklejaj tokenu do repo, czatu ani logów. Po stronie Fleet Tech
+ustaw `VERSUS_URL=https://dremauslab.pl/versus` oraz `VERSUS_TOKEN` zgodnie z
+nazwami, których używa klient Fleet Tech.
+
+`connect-product.sh fleettech` celowo odmawia: skrypt obsługuje wyłącznie
+usługi z `/opt/fleet/compose/docker-compose.yml` na Acerze, a Fleet Tech jest
+osobnym wdrożeniem na VPS. Dzięki temu nie powstanie token ani wpis w compose
+Acera.
+
+## Publiczne demo
+
+Demo jest domyślnie wyłączone. Bez `VERSUS_PUBLIC_DEMO=1` trasy `/demo` i
+`/v1/demo/chat` zwracają 404, a reszta API działa jak dotychczas.
+
+### Włączenie na Acerze
+
+W `/opt/versus/versus.env` (0600) ustaw flagę i jeden model z allowlisty:
+
+```bash
+VERSUS_PUBLIC_DEMO=1
+VERSUS_PUBLIC_DEMO_MODEL=qwen/qwen3.8-27b
+VERSUS_PUBLIC_DEMO_RATE_PER_MIN=3
+VERSUS_PUBLIC_DEMO_BURST=2
+VERSUS_PUBLIC_DEMO_DAILY_CALLS=200
+```
+
+Następnie odtwórz kontener Versus:
+
+```bash
+docker compose -f /opt/versus/docker-compose.yml up -d
+```
+
+Dozwolone modele (`VERSUS_PUBLIC_DEMO_MODEL`): `qwen/qwen3.8-27b` (Groq),
+`nvidia/nemotron-3.5-bolt-e4b`, `nvidia/nemotron-3-ultra-550b-a55b` (NVIDIA)
+oraz `qwen3.5:4b` (lokalna Ollama). Wybierany jest dokładnie jeden model. Wartość
+spoza listy albo brak klucza dostawcy daje `503` z komunikatem
+„Asystent chwilowo niedostępny”, bez fallbacku na inny model.
+
+Pozostałe limity:
+
+```bash
+VERSUS_PUBLIC_DEMO_MAX_TOKENS=300
+VERSUS_PUBLIC_DEMO_MAX_CHARS=1200
+VERSUS_PUBLIC_DEMO_MAX_MESSAGES=6
+VERSUS_PUBLIC_DEMO_TIMEOUT_S=30
+```
+
+`VERSUS_PUBLIC_DEMO_RATE_PER_MIN` i `VERSUS_PUBLIC_DEMO_BURST` obowiązują per
+IP. `VERSUS_PUBLIC_DEMO_DAILY_CALLS` to globalny limit na dobę. Po przekroczeniu
+API zwraca `429` z `Retry-After`, a strona pokazuje „Asystent chwilowo
+niedostępny”. Liczniki są tylko w pamięci i zerują się po restarcie; dzienny
+licznik resetuje się o północy UTC.
+
+Demo nie wymaga parowania ani tokenu urządzenia, nie ma dostępu do plików,
+repozytoriów, pamięci ani narzędzi i nie zapisuje rozmów, plików ani treści w
+logach. Nie podawaj tam danych osobowych.
+
+### Caddy
+
+Publiczny adres to `https://dremauslab.pl/versus`. Jeśli istniejący route Caddy
+przekazuje całe `/versus/*` do `versus:8088` i zdejmuje prefiks (`handle_path`),
+demo działa bez zmian. Jeśli Caddy ma tylko wybrane ścieżki, trzeba dodać
+trasę (opis, nie zmiana w tym PR):
+
+```caddyfile
+handle_path /versus/demo* {
+    reverse_proxy versus:8088
+}
+handle_path /versus/v1/demo/* {
+    reverse_proxy versus:8088
+}
+```
+
+`handle_path` musi zdjąć `/versus`, bo aplikacja oczekuje `/demo` i
+`/v1/demo/chat`. Bez zdejmowania prefiksu trzeba użyć odpowiedniego
+`uri strip_prefix /versus`.
+
 ## Limity i dane
 
 Każdy profil produktu ma:

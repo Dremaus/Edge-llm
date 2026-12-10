@@ -12,6 +12,7 @@ Warstwy ochrony (szczegóły: docs/security.md):
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import hashlib
@@ -26,7 +27,7 @@ from typing import Any
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from .agent import sandbox
@@ -42,6 +43,14 @@ from .extract import ExtractError, extract_text
 from .fallback import ModelFallback
 from .github import GitHubClient, GitHubError
 from .profiles import ProfileStore
+from .public_demo import (
+    PUBLIC_DEMO_ERROR,
+    PUBLIC_DEMO_MODELS,
+    PUBLIC_DEMO_SYSTEM,
+    DemoValidationError,
+    PublicDemoLimiter,
+    parse_demo_body,
+)
 from .thinking import apply_thinking, is_reasoning_active, strip_reasoning_fields
 from .llm import LLMClient, OllamaClient
 from .nvidia import NvidiaError
@@ -123,10 +132,10 @@ UI_CSP = (
     "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
     "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
-# Demo jest w pełni statyczne: nie może otworzyć żadnego połączenia z API.
+# Publiczne demo jest jedyną stroną, która może łączyć się z API.
 DEMO_CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; "
-    "img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; "
+    "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
     "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
 DEMO_PATH = "/demo"
@@ -158,8 +167,15 @@ def create_app(
 ) -> FastAPI:
     settings = settings or get_settings()
     profiles = profiles if profiles is not None else ProfileStore(settings.app_profiles_file)
+    demo_model = settings.public_demo_model.strip()
+    demo_provider = PUBLIC_DEMO_MODELS.get(demo_model)
+    demo_client: LLMClient | None = None
+    demo_client_required = llm is None
     if llm is None:
         clients = build_provider_clients(settings)
+        if settings.public_demo_enabled and demo_provider:
+            # Demo dostaje surowego klienta wybranego dostawcy, bez ModelFallback.
+            demo_client = clients.get(demo_provider)
         if settings.provider == "nvidia":
             primary = clients["nvidia"]
             mapping: dict[str, str] = {}
@@ -238,6 +254,11 @@ def create_app(
         settings.web_queue_timeout_s,
     )
     web_limiter = TokenBucket(settings.web_rate_per_min, settings.web_burst)
+    demo_limiter = PublicDemoLimiter(
+        settings.public_demo_rate_per_min,
+        settings.public_demo_burst,
+        settings.public_demo_daily_calls,
+    )
     web_origins = {
         origin.strip()
         for origin in settings.web_origins.split(",")
@@ -284,6 +305,11 @@ def create_app(
     async def guard(request: Request, call_next):
         origin = request.headers.get("origin")
         is_web = request.url.path == "/v1/web/ask"
+        is_demo_path = request.url.path == DEMO_PATH or request.url.path.startswith(
+            DEMO_PATH + "/"
+        )
+        if is_demo_path and not settings.public_demo_enabled:
+            return JSONResponse({"error": "Not Found"}, 404, headers=SECURITY_HEADERS)
         if is_web and origin:
             if origin not in web_origins:
                 return JSONResponse(
@@ -308,7 +334,7 @@ def create_app(
             return JSONResponse({"error": "Wymagany nagłówek Content-Length"}, 411, headers=SECURITY_HEADERS)
         response = await call_next(request)
         is_api = request.url.path.startswith("/v1/") or request.url.path in ("/health", "/ready")
-        is_demo = request.url.path == DEMO_PATH or request.url.path.startswith(DEMO_PATH + "/")
+        is_demo = is_demo_path
         for key, value in SECURITY_HEADERS.items():
             if key == "Content-Security-Policy":
                 if is_api:
@@ -333,6 +359,13 @@ def create_app(
             if candidate:
                 return candidate[:64]
         return request.client.host if request.client else "unknown"
+
+    def public_demo_ready() -> bool:
+        if not settings.public_demo_enabled or demo_provider is None:
+            return False
+        if demo_client_required and demo_client is None:
+            return False
+        return True
 
     app_limiters: dict[str, TokenBucket] = {}
 
@@ -1468,6 +1501,99 @@ def create_app(
 
     # Interfejs webowy (ten sam origin co API). Montowany na końcu, żeby nie
     # przechwytywał tras /v1/*. `html=True` obsługuje też stronę główną.
+    # Publiczne demo: strona i API. Bez flagi wszystkie ścieżki /demo* są 404.
+    demo_dir = Path(__file__).parent / "web" / "public_demo"
+
+    @app.get(DEMO_PATH)
+    @app.get(DEMO_PATH + "/")
+    async def public_demo_page():
+        if not settings.public_demo_enabled:
+            raise HTTPException(404, "Not Found")
+        return FileResponse(demo_dir / "index.html", media_type="text/html")
+
+    @app.get(DEMO_PATH + "/{asset}")
+    async def public_demo_asset(asset: str):
+        if not settings.public_demo_enabled:
+            raise HTTPException(404, "Not Found")
+        if asset == "app.css":
+            return FileResponse(demo_dir / "app.css", media_type="text/css")
+        if asset == "app.js":
+            return FileResponse(demo_dir / "app.js", media_type="text/javascript")
+        raise HTTPException(404, "Not Found")
+
+    @app.post("/v1/demo/chat")
+    async def public_demo_chat(request: Request):
+        """Anonimowy czat demo: bez tokenu, bez zapisu i bez narzędzi."""
+        if not settings.public_demo_enabled:
+            raise HTTPException(404, "Not Found")
+        key = client_key(request)
+        allowed, retry_after = demo_limiter.check(key)
+        if not allowed:
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "rate_limited"},
+                429,
+                headers={"Retry-After": str(retry_after)},
+            )
+        if not public_demo_ready():
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "demo_unavailable"}, 503
+            )
+        try:
+            body = json.loads(await request.body())
+        except ValueError:
+            return JSONResponse({"error": "Nieprawidłowe zapytanie"}, 400)
+        try:
+            messages = parse_demo_body(
+                body,
+                settings.public_demo_max_messages,
+                settings.public_demo_max_chars,
+            )
+        except DemoValidationError as exc:
+            return JSONResponse({"error": str(exc)}, 400)
+
+        payload: list[dict[str, Any]] = [
+            {"role": "system", "content": PUBLIC_DEMO_SYSTEM}
+        ]
+        payload.extend(
+            {"role": item["role"], "content": mask_all(item["content"])}
+            for item in messages
+        )
+        client = demo_client if demo_client is not None else llm
+        try:
+            content = await asyncio.wait_for(
+                client.complete(
+                    demo_model,
+                    payload,
+                    max_tokens=settings.public_demo_max_tokens,
+                    temperature=0.3,
+                ),
+                timeout=settings.public_demo_timeout_s,
+            )
+        except asyncio.TimeoutError:
+            log.warning("public demo timeout")
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "timeout"}, 504
+            )
+        except NvidiaError as exc:
+            log.warning("public demo upstream status=%s", exc.status_code)
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "upstream"}, 503
+            )
+        except Exception as exc:  # noqa: BLE001 - nie pokazujemy treści błędu
+            log.warning("public demo failed type=%s", type(exc).__name__)
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "upstream"}, 503
+            )
+
+        reply = mask_all(content or "").strip()
+        if not reply:
+            return JSONResponse(
+                {"error": PUBLIC_DEMO_ERROR, "code": "empty"}, 503
+            )
+        # Logujemy tylko rozmiar; treść pytania i odpowiedzi nie trafia do logów.
+        log.info("public demo ok chars=%s", len(reply))
+        return JSONResponse({"reply": reply, "demo": True})
+
     web_dir = Path(__file__).parent / "web"
     if web_dir.is_dir():
         app.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")

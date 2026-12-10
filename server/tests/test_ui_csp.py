@@ -14,10 +14,11 @@ def test_ui_csp_does_not_need_unsafe_inline_styles():
     assert "'unsafe-inline'" not in UI_CSP
 
 
-def test_demo_csp_blocks_all_network_connections():
+def test_demo_csp_allows_only_self_connections():
     assert "script-src 'self'" in DEMO_CSP
     assert "style-src 'self'" in DEMO_CSP
-    assert "connect-src 'none'" in DEMO_CSP
+    assert "connect-src 'self'" in DEMO_CSP
+    assert "connect-src 'none'" not in DEMO_CSP
     assert "'unsafe-inline'" not in DEMO_CSP
 
 
@@ -32,6 +33,8 @@ def test_web_sources_have_no_inline_style_attributes_or_style_elements():
         "tutorial/tutorial.js",
         "demo/index.html",
         "demo/demo.js",
+        "public_demo/index.html",
+        "public_demo/app.js",
     ):
         text = (WEB / name).read_text(encoding="utf-8").lower()
         assert "style=" not in text, name
