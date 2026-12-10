@@ -11,10 +11,12 @@ publicznego demo bez parowania (decyzja właściciela).
   nie ustawia tras ani danych.
 - Panel jest boczną kolumną na szerokim ekranie. Poniżej 1180 px jest sekcją
   **pod nagłówkiem** (nagłówek zostaje pierwszy i klikalny), a nad treścią;
-  przesuwa ją, nie nakrywa. Na telefonie ma ograniczoną wysokość i własny
-  scroll. Nie jest modalem i nie ma pułapki fokusu.
-- Na 320 px tytuły kart mają własną linię, pełną szerokość i zawijają się tylko
-  na spacjach; font pozostaje 13,5 px (bez zmniejszania).
+  przesuwa ją, nie nakrywa. Na telefonie pokazuje **tylko bieżące zadanie**
+  (pierwsze nieukończone), licznik i „Pokaż wszystkie zadania”. Rozwinięta lista
+  jest w normalnym przepływie strony — panel nie ma własnego scrolla. Nie jest
+  modalem i nie ma pułapki fokusu.
+- Na 320/375 px tytuły kart mają własną linię, pełną szerokość i zawijają się
+  tylko na spacjach; font pozostaje 13,5 px (bez zmniejszania).
 - Stan panelu i postęp: `localStorage["versus.tutorial.v1"]` tylko z listą `id`
   i flagą `dismissed`. Reset czyści wyłącznie samouczek.
 
@@ -59,15 +61,20 @@ Lighthouse mobile bez otwartego panelu: **LCP 960 ms, TBT 8–10 ms, score 100**
 - kotwice z pliku kroków istnieją i są unikalne,
 - pełna ścieżka klawiaturą (Enter/strzałki, Escape),
 - axe: **0 naruszeń** przy otwartym panelu i podświetleniu, jasny/ciemny,
-  320 i 1280 px,
+  1280/375/320 px (także po rozwinięciu listy),
 - **0 naruszeń CSP** (nagłówki jak z produkcji),
-- **320 px:** panel pod nagłówkiem, nagłówek widoczny i klikalny (menu boczne),
-  brak poziomego przewijania, tytuły kart bez przycięcia,
-- czas ścieżki: **~1,2–1,5 s** na lokalnym mocku.
+- **320 i 375 px:** panel pod nagłówkiem, nagłówek widoczny i klikalny (menu
+  boczne), brak elementu z `overflow-y: auto` w panelu, karta nieucięta,
+  composer (formularz) widoczny w pierwszym ekranie, brak poziomego przewijania,
+- „Pokaż wszystkie zadania” ma `aria-expanded`, min. 24 px, rozwija 4 karty bez
+  wewnętrznego scrolla; „Pokaż tylko bieżące” zwija z powrotem,
+- czas ścieżki: **~1,2–1,3 s** na lokalnym mocku.
 
 Raport: `tutorial-report.json`. Zrzuty: `panel-dark-1280.jpg`,
 `panel-light-1280.jpg`, `panel-dark-320.jpg`, `panel-light-320.jpg`,
-`highlight-dark-320.jpg`, `highlight-dark-1280.jpg`, `complete-dark-1280.jpg`.
+`panel-dark-375.jpg`, `panel-light-375.jpg`, `panel-dark-320-expanded.jpg`,
+`panel-dark-375-expanded.jpg`, `highlight-dark-320.jpg`,
+`highlight-dark-1280.jpg`, `complete-dark-1280.jpg`.
 
 ## Uruchomienie
 
