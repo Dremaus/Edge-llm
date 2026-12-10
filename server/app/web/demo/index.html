@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="description" content="Versus demo: statyczny czat z przygotowanymi odpowiedziami. Bez parowania, modelu i API.">
+  <title>Versus - demo</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script type="module" src="./demo.js"></script>
+</head>
+<body>
+  <a id="skip-link" class="skip" href="#input">Przejdź do pola wiadomości</a>
+
+  <div id="app" class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="Rozmowy demo">
+      <div class="sidebar-head">
+        <div class="brand brand-small">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span>Versus</span>
+        </div>
+        <button id="close-sidebar" class="icon-btn only-mobile" type="button" aria-label="Zamknij menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <button id="new-chat" class="btn btn-secondary btn-block" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Nowa rozmowa
+      </button>
+      <button id="open-github" class="btn btn-quiet btn-block github-btn" type="button" data-tour="open-github">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.3 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 00-6.4 0C6.3 2.8 5.2 3.1 5.2 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 003.8 9.5c0 4.6 2.7 5.6 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+        Repozytoria (demo)
+      </button>
+
+      <p class="sidebar-label">Rozmowy</p>
+      <label class="sr-only" for="conv-search">Szukaj rozmów</label>
+      <input id="conv-search" class="conv-search" type="search" placeholder="Szukaj…" autocomplete="off">
+      <nav id="conversations" class="conversations" aria-label="Historia rozmów demo"></nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-actions">
+          <button id="open-settings" class="text-btn" type="button">Ustawienia</button>
+        </div>
+        <a class="text-btn demo-full-link" href="../">Pełna wersja (wymaga parowania)</a>
+      </div>
+    </aside>
+
+    <div id="scrim" class="scrim" hidden></div>
+
+    <main class="main is-empty">
+      <header class="topbar">
+        <button id="open-sidebar" class="icon-btn only-mobile" type="button" aria-label="Otwórz menu" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1 id="chat-title">Nowa rozmowa</h1>
+          <p class="demo-sub">Versus demo</p>
+        </div>
+        <div class="status-chip" role="status" aria-live="polite">
+          <span id="status-text" class="status-text" data-state="loading">Demo</span>
+        </div>
+        <button id="open-tutorial" class="text-btn tutorial-toggle" type="button" aria-expanded="false" aria-controls="tutorial">
+          Samouczek
+          <span id="tutorial-badge" class="tutorial-badge">0/4</span>
+        </button>
+      </header>
+
+      <section id="tutorial" class="tutorial" aria-labelledby="tutorial-title" hidden>
+        <div class="tutorial-head">
+          <div>
+            <p class="tutorial-kicker">Pierwsze kroki</p>
+            <h2 id="tutorial-title">Samouczek</h2>
+          </div>
+          <button id="tutorial-hide" class="text-btn" type="button">Ukryj</button>
+        </div>
+        <p class="tutorial-lede">Wykonaj zadania - odhaczą się same.</p>
+        <p id="tutorial-count" class="tutorial-count">0 z 4</p>
+        <button id="tutorial-expand" class="text-btn tutorial-expand" type="button" aria-expanded="false" aria-controls="tutorial-steps" hidden>Pokaż wszystkie zadania</button>
+        <ol id="tutorial-steps" class="tutorial-list"></ol>
+        <p id="tutorial-complete" class="tutorial-complete" hidden>Wszystkie zadania gotowe. Wróć do rozmowy, kiedy chcesz.</p>
+        <button id="tutorial-close" class="btn btn-secondary" type="button" hidden>Zamknij samouczek</button>
+        <div class="tutorial-foot">
+          <button id="tutorial-reset" class="text-btn" type="button">Zacznij od nowa</button>
+        </div>
+        <p id="tutorial-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+
+      <div class="main-content">
+        <p class="demo-banner" role="status">
+          <strong>Demo - odpowiedzi przygotowane.</strong>
+          Wszystkie rozmowy są fikcyjne. Nic nie jest wysyłane na serwer.
+        </p>
+
+        <section id="messages" class="messages" aria-label="Wiadomości">
+          <div id="welcome" class="welcome">
+            <h2>O co chcesz zapytać?</h2>
+            <p class="lede">To statyczne demo. Wybierz model, zadaj pytanie albo wczytaj rozmowę z historii. Odpowiedzi są przygotowane z góry - bez modelu i bez API.</p>
+          </div>
+        </section>
+
+        <div id="composer" class="composer">
+          <form id="chat-form" class="composer-box">
+            <div class="composer-top">
+              <label class="model-picker">
+                <span class="sr-only">Model demonstracyjny</span>
+                <select id="model-select" aria-label="Model demonstracyjny" data-tour="model-select">
+                  <option value="auto">Automatyczny dobór (demo)</option>
+                  <option value="ultra">Ultra 550B (demo)</option>
+                  <option value="super">Super VL 120B (demo)</option>
+                  <option value="bolt">Bolt E4B (demo)</option>
+                </select>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+              </label>
+              <span id="composer-hint" class="composer-hint">Enter wysyła - Shift+Enter nowa linia</span>
+            </div>
+            <label class="sr-only" for="input">Wiadomość</label>
+            <textarea id="input" rows="1" placeholder="Napisz wiadomość…" autocomplete="off" enterkeyhint="send" data-tour="composer-input"></textarea>
+            <div class="composer-actions">
+              <button id="send" class="send-btn" type="submit" aria-label="Wyślij">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 8 6 8-16-8z"/></svg>
+              </button>
+              <button id="stop" class="send-btn stop-btn" type="button" aria-label="Zatrzymaj" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+              </button>
+            </div>
+          </form>
+          <div id="suggestions" class="suggestions" aria-label="Podpowiedzi">
+            <button type="button" data-prompt="Wyjaśnij w pięciu punktach, czym jest edge computing i kiedy ma sens.">Wyjaśnij pojęcie</button>
+            <button type="button" data-prompt="Napisz w Pythonie funkcję, która dzieli listę na paczki po n elementów. Dodaj testy.">Napisz kod</button>
+            <button type="button" data-prompt="Porównaj Tailscale i Cloudflare Tunnel do wystawienia lokalnego API. Podaj trzy różnice.">Porównaj opcje</button>
+            <button type="button" data-prompt="Streść poniższy pomysł w trzech zdaniach i wskaż największe ryzyko: lokalny asystent AI dla małej firmy.">Streść tekst</button>
+          </div>
+          <p class="composer-note">Demo: odpowiedzi są przygotowane, mogą zawierać błędy. Sprawdzaj kod i dane przed użyciem.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="settings" class="settings">
+    <form method="dialog" class="settings-panel">
+      <div class="settings-head">
+        <h2>Ustawienia demo</h2>
+        <button class="icon-btn" value="close" aria-label="Zamknij ustawienia">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="field">
+        <span>Motyw</span>
+        <select id="setting-theme" data-tour="setting-theme">
+          <option value="system">Systemowy</option>
+          <option value="light">Jasny</option>
+          <option value="dark">Ciemny</option>
+        </select>
+      </label>
+      <p class="field-note">Motyw zapisuje się tylko w tej przeglądarce. Demo nie zapisuje rozmów.</p>
+
+      <div class="settings-foot">
+        <button class="btn btn-secondary" value="close">Anuluj</button>
+        <button class="btn btn-primary" type="button" id="save-settings">Zapisz</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="github-dialog" class="github">
+    <form method="dialog" class="github-panel">
+      <div class="settings-head">
+        <h2>Repozytoria demo</h2>
+        <button class="icon-btn" value="close" aria-label="Zamknij repozytoria">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="github-toolbar">
+        <label class="github-repo-label">
+          <span class="sr-only">Repozytorium demonstracyjne</span>
+          <select id="github-repo" aria-label="Repozytorium demonstracyjne">
+            <option value="versus">Dremaus/Versus (demo)</option>
+          </select>
+        </label>
+        <button id="github-refresh" class="icon-btn" type="button" aria-label="Odśwież drzewo demo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+      </div>
+      <div class="github-pathbar">
+        <button id="github-up" class="text-btn" type="button">← W górę</button>
+        <span id="github-path">/</span>
+      </div>
+      <div id="github-list" class="github-list" aria-live="polite"></div>
+      <div id="github-preview" class="github-preview" hidden>
+        <div class="github-preview-head">
+          <strong id="github-preview-name"></strong>
+          <button id="github-insert" class="btn btn-secondary" type="button">Wstaw do czatu</button>
+        </div>
+        <pre id="github-preview-text"></pre>
+      </div>
+      <p id="github-note" class="github-note">Dane demonstracyjne. Nic nie jest pobierane z GitHuba.</p>
+    </form>
+  </dialog>
+
+  <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

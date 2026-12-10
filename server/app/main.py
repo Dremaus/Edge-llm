@@ -118,6 +118,13 @@ UI_CSP = (
     "img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; "
     "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
+# Demo jest w pełni statyczne: nie może otworzyć żadnego połączenia z API.
+DEMO_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; "
+    "media-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+)
+DEMO_PATH = "/demo"
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -288,9 +295,15 @@ def create_app(
             return JSONResponse({"error": "Wymagany nagłówek Content-Length"}, 411, headers=SECURITY_HEADERS)
         response = await call_next(request)
         is_api = request.url.path.startswith("/v1/") or request.url.path in ("/health", "/ready")
+        is_demo = request.url.path == DEMO_PATH or request.url.path.startswith(DEMO_PATH + "/")
         for key, value in SECURITY_HEADERS.items():
-            if key == "Content-Security-Policy" and not is_api:
-                value = UI_CSP
+            if key == "Content-Security-Policy":
+                if is_api:
+                    value = API_CSP
+                elif is_demo:
+                    value = DEMO_CSP
+                else:
+                    value = UI_CSP
             response.headers.setdefault(key, value)
         if is_web and origin in web_origins:
             for key, value in cors_headers(origin).items():

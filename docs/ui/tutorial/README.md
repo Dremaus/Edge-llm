@@ -1,8 +1,9 @@
 # Samouczek Versus (web, po sparowaniu)
 
 Zgodnie ze wspólną specyfikacją `Dremaus/home-server/docs/demo-tutorial/SPEC.md`
-(rewizja 1). Zakres: Versus web po sparowaniu; Android poza zakresem. Bez
-publicznego demo bez parowania (decyzja właściciela).
+(rewizja 1). Zakres: Versus web po sparowaniu; Android poza zakresem. Demo bez
+parowania jest osobnym, statycznym ekranem pod `/versus/demo/` (patrz
+`docs/ui/demo/README.md`); ten samouczek działa w nim w trybie `demo: true`.
 
 ## Wejście
 
@@ -32,6 +33,10 @@ publicznego demo bez parowania (decyzja właściciela).
 Pierwszy krok mówi wprost: **„Tryb online wysyła treść pytania do NVIDIA. Nie
 wpisuj danych wrażliwych.”** Krok repozytorium znika, gdy konto nie ma dostępu
 do repozytoriów (wtedy licznik pokazuje 3 zadania).
+
+Statyczne demo (`initTutorial({ demo: true })`) używa pola `demoWhy` z
+`steps.js` dla pierwszych dwóch kroków. Dzięki temu nie twierdzi, że pytanie
+trafia do NVIDIA, i nadal pokazuje wybrany model nad odpowiedzią.
 
 ## Zachowanie
 
